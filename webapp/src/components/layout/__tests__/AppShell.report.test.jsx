@@ -23,7 +23,7 @@ vi.mock('../../history/HistoryView.jsx', () => ({ default: () => null }))
 vi.mock('../../admin/AdminView.jsx', () => ({ default: () => <div data-testid="admin" /> }))
 vi.mock('../../video/VideoFeed.jsx', () => ({ PublicFeed: () => <div data-testid="public-feed" /> }))
 vi.mock('../../report/ReportPage.jsx', () => ({
-  default: ({ fromPage }) => <div data-testid="report" data-from={fromPage} />,
+  default: ({ fromPage, fromPath }) => <div data-testid="report" data-from={fromPage ?? ''} data-path={fromPath ?? ''} />,
 }))
 
 function renderShell() {
@@ -69,6 +69,22 @@ describe('AppShell Report nav', () => {
     renderShell()
     fireEvent.click(within(sidenav()).getByText('Báo lỗi'))
     expect(screen.getByTestId('report').dataset.from).toBe('explore')
+    expect(screen.getByTestId('report').dataset.path).toBe('/')
+  })
+
+  it('detects the screen however it was reached, with its full path', () => {
+    window.history.replaceState(null, '', '/library/3/v/8')
+    renderShell()
+    fireEvent.click(within(sidenav()).getByText('Báo lỗi'))
+    expect(window.location.pathname).toBe('/report')
+    expect(screen.getByTestId('report').dataset.from).toBe('library')
+    expect(screen.getByTestId('report').dataset.path).toBe('/library/3/v/8')
+  })
+
+  it('a report page opened directly claims no previous screen', () => {
+    window.history.replaceState(null, '', '/report')
+    renderShell()
+    expect(screen.getByTestId('report').dataset.from).toBe('')
   })
 
   it('mobile menu lists Report before Settings', () => {

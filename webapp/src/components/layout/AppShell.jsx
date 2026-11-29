@@ -68,7 +68,6 @@ export default function AppShell() {
   const [mfaModal,      setMfaModal]      = useState({ show: false, pendingData: null })
   const [profileOpen,   setProfileOpen]   = useState(false)
   const [suggestOpen,   setSuggestOpen]   = useState(false)
-  const [prevNav,        setPrevNav]        = useState('home')
   const [donateNonce,     setDonateNonce]     = useState(0)
   const [deleteModal,   setDeleteModal]   = useState({ show: false, video: null })
 
@@ -130,6 +129,9 @@ export default function AppShell() {
   // Back/forward onto /v/<id> reopens the feed on that video (pushes/replaces set the deep link themselves)
   // (adjusted during render, like the session notice above, so the feed mounts with the link already set)
   const [seenKey, setSeenKey] = useState(location.key)
+  // Last screen that is not the Report page, whatever moved there (nav, Back, a link): Report auto-detects it
+  const [lastScreen, setLastScreen] = useState(() => (activeNav === 'report' ? null : { nav: activeNav, path: location.pathname }))
+  if (activeNav !== 'report' && lastScreen?.path !== location.pathname) setLastScreen({ nav: activeNav, path: location.pathname })
   if (seenKey !== location.key) {
     setSeenKey(location.key)
     if (navType === 'POP' && route.videoId) {
@@ -178,7 +180,6 @@ export default function AppShell() {
   }
 
   function goNav(key, opts) {
-    if (key !== activeNav) setPrevNav(activeNav)
     // Home while already on the feed keeps the current video (and its /v/<id> URL)
     if (key === 'home' && activeNav === 'home') return
     const to = pathFor(key, opts)
@@ -440,7 +441,7 @@ export default function AppShell() {
         ) : activeNav === 'admin' && user?.isAdmin ? (
           <AdminView tab={route.adminTab} onTabChange={tab => navigate(pathFor('admin', { adminTab: tab }))} />
         ) : activeNav === 'report' && reporter ? (
-          <ReportPage fromPage={prevNav} />
+          <ReportPage fromPage={lastScreen?.nav} fromPath={lastScreen?.path} />
         ) : activeNav === 'settings' && isLoggedIn ? (
           <SettingsPage onBuyPremium={paymentsEnabled ? () => openDonate('premium') : undefined} />
         ) : activeNav === 'donate' ? (

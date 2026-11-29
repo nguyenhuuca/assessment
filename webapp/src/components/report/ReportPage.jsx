@@ -53,7 +53,8 @@ function StateBadge({ report, t }) {
   return <span className={`admin-badge ${cls}`}>{state}{reason}</span>
 }
 
-export default function ReportPage({ fromPage }) {
+// fromPage/fromPath: the screen the user came from (the shell tracks it; this page has its own URL, /report)
+export default function ReportPage({ fromPage, fromPath }) {
   const { t } = useTranslation('report')
   const { user } = useAuth()
   const superAdmin = isSuperAdmin(user?.role)
@@ -81,7 +82,7 @@ export default function ReportPage({ fromPage }) {
   const context = {
     // 'other': the reporter names the screen in the description, so send no page
     page: screen === 'other' ? null : (screen || fromPage || null),
-    path: window.location.pathname,
+    path: fromPath ?? window.location.pathname,
     appVersion: __APP_BUILD__,
     userAgent: navigator.userAgent.slice(0, USER_AGENT_MAX),
     screenWidth: window.innerWidth,
