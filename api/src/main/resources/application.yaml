@@ -87,6 +87,11 @@ server:
   # 192.168/16, 169.254/16, ::1), so a request from a public IP cannot spoof the header. The proxy MUST overwrite
   # (not append blindly to) X-Forwarded-For.
   forward-headers-strategy: native
+  tomcat:
+    # Exposes tomcat_* metrics (threads, sessions, bytes, errors) for the Grafana "funny-app Statistics" Tomcat row.
+    # Off by default in Spring Boot to save a few MB of heap.
+    mbeanregistry:
+      enabled: true
 #  tomcat:
 #    threads:
 #      max: 10
