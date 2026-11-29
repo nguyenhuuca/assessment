@@ -9561,6 +9561,17 @@
 <td>2026-11-29: <code>/</code>=Explore, <code>/feed</code>, <code>/v/&lt;id&gt;</code>, <code>/library/&lt;id&gt;</code>, <code>/admin/&lt;tab&gt;</code>; nginx SPA fallback</td>
 </tr>
 <tr>
+<td><strong>nginx serves HLS segments</strong></td>
+<td>—</td>
+<td><a href="../adr/0042-nginx-serves-hls-segments/">0042 ✅</a></td>
+<td><a href="../specs/spec-nginx-hls-segments/">Spec ✅</a></td>
+<td>—</td>
+<td><a href="../plans/plan-nginx-hls-segments/">Plan ✅</a></td>
+<td>—</td>
+<td>✅</td>
+<td>2026-11-29: segments from disk via nginx (server-only config), playlist stays in Spring; JVM CPU per segment → 0</td>
+</tr>
+<tr>
 <td><strong>Gradle Build (Maven → Gradle)</strong></td>
 <td>—</td>
 <td><a href="../adr/0040-gradle-build/">0040 📝</a></td>
@@ -9984,6 +9995,11 @@
 <tr>
 <td>0041</td>
 <td>Path-Based URLs for Every Page and Video (React Router)</td>
+<td>✅ Accepted</td>
+</tr>
+<tr>
+<td>0042</td>
+<td>nginx Serves HLS Segments Straight From Disk</td>
 <td>✅ Accepted</td>
 </tr>
 </tbody>

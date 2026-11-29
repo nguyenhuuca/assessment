@@ -9390,6 +9390,9 @@
 <li>The flag is global. The Harness target is the caller or <code>system</code> (guest), and that does not change the result.</li>
 </ul>
 <h3 id="d6-endpoints">D6. Endpoints<a class="headerlink" href="#d6-endpoints" title="Permanent link">&para;</a></h3>
+<blockquote>
+<p><strong>2026-11-29:</strong> on prod, nginx now serves the segment endpoint straight from disk (<a href="../0042-nginx-serves-hls-segments/">ADR-0042</a>). Spring keeps the playlist and keeps its segment endpoint as the fallback.</p>
+</blockquote>
 <table>
 <thead>
 <tr>
