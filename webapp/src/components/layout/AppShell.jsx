@@ -197,6 +197,12 @@ export default function AppShell() {
     else setSuggestOpen(true)
   }
 
+  // Player back button: undo the step that opened it (card list or collection); a shared link has none, so go to the collection
+  function closeCollectionPlayer() {
+    if (window.history.state?.idx > 0) navigate(-1)
+    else navigate(pathFor('library', { collectionId: route.collectionId }), { replace: true })
+  }
+
   function showMsg(text, type = 'error') {
     setMessage({ text, type })
     setTimeout(() => setMessage(null), 5000)
@@ -449,6 +455,14 @@ export default function AppShell() {
           <LibraryView
             collectionId={route.collectionId}
             onOpenCollection={id => navigate(pathFor('library', { collectionId: id }))}
+            playing={route.collectionPlay ? { collectionId: route.collectionId, videoId: route.collectionVideoId } : null}
+            onPlay={(id, videoId) => navigate(pathFor('library', { collectionId: id, videoId, play: true }))}
+            onPlayerBack={closeCollectionPlayer}
+            onPlayingVideoChange={video => {
+              if (String(video.id) !== route.collectionVideoId) {
+                navigate(pathFor('library', { collectionId: route.collectionId, videoId: video.id }), { replace: true })
+              }
+            }}
             muted={muted}
             onMutedChange={setMuted}
             onShowComments={showComments}

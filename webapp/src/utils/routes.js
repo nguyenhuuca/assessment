@@ -2,6 +2,7 @@
 //   /                     Explore (landing)
 //   /feed                 Home feed            /v/<id>[?c=<commentId>]  feed on that video
 //   /library[/<id>]       Library / collection /history /settings /report
+//   /library/<id>/play    collection player from its first video, then /library/<id>/v/<videoId> (follows the swiper)
 //   /donate[/premium]     Support / Premium    /admin[/<tab-slug>]      Admin tab
 
 const SIMPLE = { library: 'library', history: 'history', settings: 'settings', report: 'report', donate: 'donate', admin: 'admin', feed: 'home' }
@@ -14,24 +15,31 @@ function seg(s) {
 }
 
 export function parsePath(pathname = '/') {
-  const [first = '', second] = pathname.split('/').filter(Boolean)
-  const route = { nav: 'explore', videoId: null, collectionId: null, adminTab: null, donateTab: 'donate' }
+  const [first = '', second, third, fourth] = pathname.split('/').filter(Boolean)
+  const route = { nav: 'explore', videoId: null, collectionId: null, collectionPlay: false, collectionVideoId: null, adminTab: null, donateTab: 'donate' }
   if (first === 'v' && second) return { ...route, nav: 'home', videoId: seg(second) }
   const nav = SIMPLE[first]
   if (!nav) return route
   route.nav = nav
   if (!second) return route
-  if (nav === 'library') route.collectionId = seg(second)
+  if (nav === 'library') {
+    route.collectionId = seg(second)
+    if (third === 'play') route.collectionPlay = true
+    else if (third === 'v' && fourth) { route.collectionPlay = true; route.collectionVideoId = seg(fourth) }
+  }
   else if (nav === 'admin') route.adminTab = adminTabFromSlug(seg(second))
   else if (nav === 'donate' && second === 'premium') route.donateTab = 'premium'
   return route
 }
 
-export function pathFor(nav, { videoId, collectionId, adminTab, donateTab } = {}) {
+export function pathFor(nav, { videoId, collectionId, play, adminTab, donateTab } = {}) {
   const id = v => encodeURIComponent(String(v))
   switch (nav) {
     case 'home':    return videoId ? `/v/${id(videoId)}` : '/feed'
-    case 'library': return collectionId ? `/library/${id(collectionId)}` : '/library'
+    case 'library':
+      if (!collectionId) return '/library'
+      if (videoId) return `/library/${id(collectionId)}/v/${id(videoId)}`
+      return play ? `/library/${id(collectionId)}/play` : `/library/${id(collectionId)}`
     case 'admin':   return adminTab ? `/admin/${adminTabSlug(adminTab)}` : '/admin'
     case 'donate':  return donateTab === 'premium' ? '/donate/premium' : '/donate'
     case 'history': case 'settings': case 'report': return `/${nav}`

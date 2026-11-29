@@ -13,7 +13,9 @@ describe('parsePath', () => {
   })
 
   it('reads the collection, admin tab and donate tab', () => {
-    expect(parsePath('/library/7')).toMatchObject({ nav: 'library', collectionId: '7' })
+    expect(parsePath('/library/7')).toMatchObject({ nav: 'library', collectionId: '7', collectionPlay: false })
+    expect(parsePath('/library/7/play')).toMatchObject({ nav: 'library', collectionId: '7', collectionPlay: true, collectionVideoId: null })
+    expect(parsePath('/library/7/v/9')).toMatchObject({ nav: 'library', collectionId: '7', collectionPlay: true, collectionVideoId: '9' })
     expect(parsePath('/admin/import-video')).toMatchObject({ nav: 'admin', adminTab: 'IMPORT_VIDEO' })
     expect(parsePath('/donate/premium')).toMatchObject({ nav: 'donate', donateTab: 'premium' })
     expect(parsePath('/donate')).toMatchObject({ nav: 'donate', donateTab: 'donate' })
@@ -32,6 +34,11 @@ describe('pathFor', () => {
       if (opts.collectionId) expect(r.collectionId).toBe(opts.collectionId)
       if (opts.adminTab) expect(r.adminTab).toBe(opts.adminTab)
     }
+  })
+
+  it('builds the collection player paths', () => {
+    expect(pathFor('library', { collectionId: '7', play: true })).toBe('/library/7/play')
+    expect(pathFor('library', { collectionId: '7', videoId: '9' })).toBe('/library/7/v/9')
   })
 
   it('encodes ids', () => {

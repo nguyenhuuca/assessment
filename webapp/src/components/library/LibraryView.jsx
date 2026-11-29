@@ -192,7 +192,7 @@ function ReorderGrid({ collectionId, visibility }) {
 const PLAYER_BOX = { position: 'relative', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }
 
 /** Plays a list of videos in the swiper, with a back button to the grid it came from. */
-function PlayerView({ videos, index, onBack, muted, onMutedChange, onShowComments, currentUser, onPlayerChange }) {
+function PlayerView({ videos, index, onBack, muted, onMutedChange, onShowComments, currentUser, onPlayerChange, onActiveVideoChange }) {
   const { t } = useTranslation('common')
   // Tells the shell a reel is on screen, so it switches to the same overlay layout as Home
   useEffect(() => {
@@ -211,13 +211,14 @@ function PlayerView({ videos, index, onBack, muted, onMutedChange, onShowComment
         onMutedChange={onMutedChange}
         onShowComments={onShowComments}
         currentUser={currentUser}
+        onActiveVideoChange={onActiveVideoChange}
       />
     </div>
   )
 }
 
-/** "Phát" on a card: loads the whole collection and plays it from the first video. */
-function CollectionPlayer({ collectionId, onBack, muted, onMutedChange, onShowComments, currentUser, onPlayerChange }) {
+/** Plays the whole collection, from `startVideoId` (a tile) or the first video ("Phát" on a card). */
+function CollectionPlayer({ collectionId, startVideoId, onBack, muted, onMutedChange, onShowComments, currentUser, onPlayerChange, onActiveVideoChange }) {
   const { t } = useTranslation('library')
   const { data: videos = [], isLoading, error } = useCollectionPlaylist(collectionId)
   // Same box as the player, so the spinner sits where the video will appear
@@ -234,24 +235,25 @@ function CollectionPlayer({ collectionId, onBack, muted, onMutedChange, onShowCo
       </div>
     )
   }
+  const start = startVideoId == null ? 0 : Math.max(0, videos.findIndex(v => String(v.id) === String(startVideoId)))
   return (
     <PlayerView
       videos={videos}
-      index={0}
+      index={start}
       onBack={onBack}
       muted={muted}
       onMutedChange={onMutedChange}
       onShowComments={onShowComments}
       currentUser={currentUser}
       onPlayerChange={onPlayerChange}
+      onActiveVideoChange={onActiveVideoChange}
     />
   )
 }
 
-function CollectionDetail({ collection, collectionId, onBack, onEdit, onDelete, deleting, muted, onMutedChange, onShowComments, currentUser, onPlayerChange }) {
+function CollectionDetail({ collection, collectionId, onBack, onEdit, onDelete, deleting, onPlayVideo }) {
   const { t } = useTranslation(['library', 'common'])
   const [page, setPage] = useState(0)
-  const [playIndex, setPlayIndex] = useState(null)
   const [adding, setAdding] = useState(false)
   const [sorting, setSorting] = useState(false)
   const { data, isLoading, error } = useCollectionVideos(collectionId, page)
@@ -262,22 +264,6 @@ function CollectionDetail({ collection, collectionId, onBack, onEdit, onDelete, 
 
   // Removing the last video of the last page would leave an empty page behind: step back
   if (totalPages > 0 && page > totalPages - 1) setPage(totalPages - 1)
-
-  // Play inside the collection itself: the swiper runs over this page's videos
-  if (playIndex !== null && videos.length > 0) {
-    return (
-      <PlayerView
-        videos={videos}
-        index={playIndex}
-        onBack={() => setPlayIndex(null)}
-        muted={muted}
-        onMutedChange={onMutedChange}
-        onShowComments={onShowComments}
-        currentUser={currentUser}
-        onPlayerChange={onPlayerChange}
-      />
-    )
-  }
 
   function share() {
     const url = shareUrl(pathFor('library', { collectionId }))
@@ -328,11 +314,11 @@ function CollectionDetail({ collection, collectionId, onBack, onEdit, onDelete, 
           </p>
         ) : (
           <div className="explore-reels-grid">
-            {videos.map((v, i) => (
+            {videos.map(v => (
               <VideoTile
                 key={v.id}
                 video={v}
-                onPlay={() => setPlayIndex(i)}
+                onPlay={() => onPlayVideo(v.id)}
                 onRemove={canManage ? () => toggle.mutate({ id: collectionId, videoId: v.id, inCollection: true, visibility: collection?.visibility }) : null}
                 removing={toggle.isPending && toggle.variables?.videoId === v.id}
               />
@@ -357,9 +343,12 @@ function CollectionDetail({ collection, collectionId, onBack, onEdit, onDelete, 
   )
 }
 
-// collectionId/onOpenCollection: the open collection is driven by the URL (/library/<id>, ADR-0041);
-// without them the view keeps it in local state
-export default function LibraryView({ initialCollectionId = null, collectionId, onOpenCollection, muted, onMutedChange, onShowComments, onPlayerChange }) {
+// collectionId/onOpenCollection, playing/onPlay/onPlayerBack/onPlayingVideoChange: the open collection and its
+// player are driven by the URL (/library/<id>[/play|/v/<videoId>], ADR-0041); without them the view keeps local state
+export default function LibraryView({
+  initialCollectionId = null, collectionId, onOpenCollection, playing, onPlay, onPlayerBack, onPlayingVideoChange,
+  muted, onMutedChange, onShowComments, onPlayerChange,
+}) {
   const { t } = useTranslation(['library', 'common'])
   const { isLoggedIn, user } = useAuth()
   const [confirm, confirmDialog] = useConfirm()
@@ -371,7 +360,12 @@ export default function LibraryView({ initialCollectionId = null, collectionId, 
   const openId = controlled ? (collectionId ?? null) : ownOpenId
   const setOpenId = controlled ? onOpenCollection : setOwnOpenId
   const [formState, setFormState] = useState(null) // { collection? }
-  const [playId, setPlayId] = useState(null)
+  const [ownPlay, setOwnPlay] = useState(null) // { collectionId, videoId }
+  const play = controlled ? (playing ?? null) : ownPlay
+  const startPlay = controlled ? onPlay : (id, videoId = null) => setOwnPlay({ collectionId: id, videoId })
+  // Back from the player: to the collection it was opened from (tile), or the list ("Phát" on a card)
+  const stopPlay = controlled ? onPlayerBack : () => setOwnPlay(null)
+  const setPlayId = id => startPlay(id, null)
 
   const publicList = publicQuery.data ?? []
   // Admins also receive public collections in "mine"; keep this section to private ones
@@ -388,11 +382,13 @@ export default function LibraryView({ initialCollectionId = null, collectionId, 
     if (ok) remove.mutate(c.id, { onSuccess: () => setOpenId(null) })
   }
 
-  if (playId) {
+  if (play) {
     return (
       <CollectionPlayer
-        collectionId={playId}
-        onBack={() => setPlayId(null)}
+        collectionId={play.collectionId}
+        startVideoId={play.videoId}
+        onActiveVideoChange={controlled ? onPlayingVideoChange : undefined}
+        onBack={stopPlay}
         muted={muted}
         onMutedChange={onMutedChange}
         onShowComments={onShowComments}
@@ -412,11 +408,7 @@ export default function LibraryView({ initialCollectionId = null, collectionId, 
           onEdit={() => setFormState({ collection: current })}
           onDelete={() => handleDelete(current)}
           deleting={remove.isPending}
-          muted={muted}
-          onMutedChange={onMutedChange}
-          onShowComments={onShowComments}
-          currentUser={user}
-          onPlayerChange={onPlayerChange}
+          onPlayVideo={videoId => startPlay(openId, videoId)}
         />
         {formState && <CollectionFormModal collection={formState.collection} onClose={() => setFormState(null)} />}
         {confirmDialog}

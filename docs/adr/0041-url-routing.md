@@ -27,6 +27,7 @@ The owner wants the address bar to name what is on screen, like YouTube or Faceb
    | `/feed` | Home feed |
    | `/v/<videoId>` | Home feed on that video; `?c=<commentId>` opens its comments |
    | `/library`, `/library/<collectionId>` | Library, one collection |
+   | `/library/<collectionId>/play`, `/library/<collectionId>/v/<videoId>` | Collection player; the URL follows the video while swiping, like the feed |
    | `/history`, `/settings`, `/report` | those pages |
    | `/donate`, `/donate/premium` | Support, Premium tab |
    | `/admin`, `/admin/<tab>` | Admin, tab as kebab case (`/admin/import-video`) |

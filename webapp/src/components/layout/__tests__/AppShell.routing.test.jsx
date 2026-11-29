@@ -33,10 +33,14 @@ vi.mock('../../payments/DonatePage.jsx', () => ({
   ),
 }))
 vi.mock('../../library/LibraryView.jsx', () => ({
-  default: ({ collectionId, onOpenCollection }) => (
-    <div data-testid="library" data-collection={collectionId ?? ''}>
+  default: ({ collectionId, onOpenCollection, playing, onPlay, onPlayerBack, onPlayingVideoChange }) => (
+    <div data-testid="library" data-collection={collectionId ?? ''} data-playing={playing ? `${playing.collectionId}:${playing.videoId ?? ''}` : ''}>
       <button onClick={() => onOpenCollection('3')}>open-3</button>
       <button onClick={() => onOpenCollection(null)}>close</button>
+      <button onClick={() => onPlay('3', null)}>play-3</button>
+      <button onClick={() => onPlay('3', '8')}>play-3-from-8</button>
+      <button onClick={() => onPlayingVideoChange({ id: 21 })}>swipe-to-21</button>
+      <button onClick={() => onPlayerBack()}>player-back</button>
     </div>
   ),
 }))
@@ -136,6 +140,35 @@ describe('AppShell URL routing (ADR-0041)', () => {
     expect(window.location.pathname).toBe('/library/3')
     fireEvent.click(screen.getByText('close'))
     expect(window.location.pathname).toBe('/library')
+  })
+
+  it('"Phát" on a collection puts the player and the video on screen in the URL', async () => {
+    renderShell('/library')
+    fireEvent.click(screen.getByText('play-3'))
+    expect(window.location.pathname).toBe('/library/3/play')
+    expect(screen.getByTestId('library').dataset.playing).toBe('3:')
+    const before = window.history.length
+    fireEvent.click(screen.getByText('swipe-to-21'))
+    expect(window.location.pathname).toBe('/library/3/v/21')
+    expect(window.history.length).toBe(before)
+    expect(screen.getByTestId('library').dataset.playing).toBe('3:21')
+    fireEvent.click(screen.getByText('player-back'))
+    await waitFor(() => expect(window.location.pathname).toBe('/library'))
+    expect(screen.getByTestId('library').dataset.playing).toBe('')
+  })
+
+  it('a tile opens the player on that video', () => {
+    renderShell('/library/3')
+    fireEvent.click(screen.getByText('play-3-from-8'))
+    expect(window.location.pathname).toBe('/library/3/v/8')
+    expect(screen.getByTestId('library').dataset.playing).toBe('3:8')
+  })
+
+  it('the player back button of a shared link goes to its collection', () => {
+    renderShell('/library/3/v/8')
+    expect(screen.getByTestId('library').dataset.playing).toBe('3:8')
+    fireEvent.click(screen.getByText('player-back'))
+    expect(window.location.pathname).toBe('/library/3')
   })
 
   it('the admin tab lives in the URL', () => {
