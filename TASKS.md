@@ -798,4 +798,4 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **UR-4** Library collection, Admin tab, Donate tab driven by the URL
 - [x] **UR-5** Share links use paths; magic-link handler uses `navigate`
 - [x] **UR-6** Tests + vitest/lint/build green
-- [ ] **UR-7** Prod nginx SPA fallback (owner sees diff), deploy, smoke test
+- [x] **UR-7** Prod nginx SPA fallback + `/assets/` 404 (backup `/etc/nginx/canh-labs.com.bak-20261129`); deployed e83b6a0e; prod smoke OK 2026-11-29

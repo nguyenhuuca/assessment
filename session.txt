@@ -1,9 +1,8 @@
 task: Path-based URLs for pages and videos (webapp)
-status: blocked
-progress: 80
-done: UR-1..UR-6 routes, shell, feed URL, library/admin/donate tabs, tests
+status: done
+progress: 100
+done: UR-1..UR-6 routing e83b6a0e; UR-7 nginx fallback + prod smoke OK
 doing: -
-next: UR-7 prod nginx try_files fallback, then push + smoke test
+next: -
 plan: docs/plans/plan-url-routing.md
-blocker: owner approval for the prod nginx change and the push
-updated: 2026-11-29 11:26
+updated: 2026-11-29 11:29
