@@ -2,7 +2,7 @@
 
 ## Metadata
 
-**Status:** Draft · **Date:** 2026-11-29 · **Owner:** nguyenhuuca
+**Status:** Implemented (2026-11-29) · **Date:** 2026-11-29 · **Owner:** nguyenhuuca
 **Related ADR:** [ADR-0042](../adr/0042-nginx-serves-hls-segments.md) · **Builds on:** [spec-hls-streaming](spec-hls-streaming.md) · **Plan:** [plan-nginx-hls-segments](../plans/plan-nginx-hls-segments.md)
 
 ---
@@ -135,14 +135,16 @@ sequenceDiagram
 
 ## Acceptance Criteria
 
-- [ ] `nginx -t` passes; reload causes no downtime.
-- [ ] A real segment returns 200, `content-type: video/mp2t`, the immutable `cache-control`, and `access-control-allow-origin: https://funnyapp.canh-labs.com` for that origin; body bytes equal the file on disk (same size and sha256).
-- [ ] The request appears in the nginx access log and **not** in the Spring log/trace (no `server-timing: traceparent` header).
-- [ ] Origin `https://evil.example` gets no `access-control-allow-origin`.
-- [ ] `seg_99999.ts` on a valid id → 404; `seg_1.m3u8` and `<id>.tmp/seg_0.ts` → 400 from Spring; `..`/`%2e%2e` paths are never served from disk (4xx from Spring).
-- [ ] The playlist still comes from Spring (has `server-timing`), and a hidden video's playlist is still 404.
-- [ ] An HLS video plays end to end in the browser with no fallback to Range.
+- [x] `nginx -t` passes; reload causes no downtime.
+- [x] A real segment returns 200, `content-type: video/mp2t`, the immutable `cache-control`, and `access-control-allow-origin: https://funnyapp.canh-labs.com` for that origin; body bytes equal the file on disk (same size and sha256).
+- [x] The request appears in the nginx access log and **not** in the Spring log/trace (no `server-timing: traceparent` header).
+- [x] Origin `https://evil.example` gets no `access-control-allow-origin`.
+- [x] `seg_99999.ts` on a valid id → 404; `seg_1.m3u8` and `<id>.tmp/seg_0.ts` → 400 from Spring; `..`/`%2e%2e` paths are never served from disk (4xx from Spring).
+- [x] The playlist still comes from Spring (has `server-timing`), and a hidden video's playlist is still 404.
+- [x] An HLS video plays end to end in the browser with no fallback to Range.
 - [ ] Removing the block and reloading restores Spring-served segments (rollback check, done on a copy with `nginx -t`, not on prod traffic).
+
+Results 2026-11-29: segment sha256 identical (`7cf975fe…`), no `server-timing` on segments, evil origin no CORS header, `seg_99999.ts` 404, `seg_1.m3u8` / `.tmp` 400, `%2e%2e` 4xx from Spring, symlink 403, `localhost:*` origin allowed, browser playback of video 48 over HLS with no Range fallback. Rollback was not exercised on prod; the backup is `/etc/nginx/canh-labs.com.bak-20261129-hls`.
 
 ## Open Questions
 
@@ -153,3 +155,4 @@ sequenceDiagram
 | Date | Change |
 |---|---|
 | 2026-11-29 | Draft |
+| 2026-11-29 | Implemented on prod |

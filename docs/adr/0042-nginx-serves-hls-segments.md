@@ -2,7 +2,7 @@
 
 ## Metadata
 
-**Status:** Proposed · **Date:** 2026-11-29 · **Deciders:** nguyenhuuca · **Tags:** infrastructure, nginx, streaming, performance
+**Status:** Accepted (2026-11-29, applied on prod) · **Date:** 2026-11-29 · **Deciders:** nguyenhuuca · **Tags:** infrastructure, nginx, streaming, performance
 **Related:** [ADR-0031](0031-hls-streaming.md) (HLS streaming) · [spec-nginx-hls-segments](../specs/spec-nginx-hls-segments.md) · [plan-nginx-hls-segments](../plans/plan-nginx-hls-segments.md) · **Supersedes:** part of ADR-0031 D6 (who serves the segment endpoint) · **Superseded By:** N/A
 
 **Tech Strategy:** ✅ Follows Golden Path. nginx is already the reverse proxy on the VM and already serves static files (the funnyapp SPA, `images.canh-labs.com` thumbnails). No new component.
@@ -87,6 +87,7 @@ Names that fail the regex do not match the nginx block, fall through to `locatio
 
 ## Consequences
 
+- Measured on prod (2026-11-29): Spring served a 1.1 MB segment in about 4 ms at the origin, while a viewer waited 1–4 s through Cloudflare. The gain is JVM load, not viewer latency: 10 segments cost about 60 ms of JVM CPU before and 0 after. Viewer latency needs the Cloudflare cache (Option 5).
 - Positive: segment requests no longer touch the JVM. The VM's heap and virtual threads only see the playlist (one request per view) and the Range fallback.
 - Negative: two copies of the segment rules (Java and nginx). The spec lists them, and a smoke test checks both behave the same.
 - Negative: the change lives in `/etc/nginx/sites-available/canh-labs.com` only. A server rebuild must reapply it, like ADR-0041. The plan stores the exact block in the repo docs.

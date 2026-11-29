@@ -151,6 +151,8 @@ Rules for both commands:
 
 ### D6. Endpoints
 
+> **2026-11-29:** on prod, nginx now serves the segment endpoint straight from disk ([ADR-0042](0042-nginx-serves-hls-segments.md)). Spring keeps the playlist and keeps its segment endpoint as the fallback.
+
 | Path | Access | Notes |
 |------|--------|-------|
 | `GET /v1/funny-app/video-stream/hls/{fileId}/playlist.m3u8` | Public (existing `/video-stream/**` rule) | `application/vnd.apple.mpegurl`, short cache |

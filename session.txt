@@ -1,9 +1,8 @@
 task: nginx serves HLS segments (ADR-0042)
-status: blocked
-progress: 20
-done: ADR-0042 + spec + plan drafted
+status: done
+progress: 100
+done: ADR-0042 + spec + plan f0079e93; NH-1..NH-6 nginx applied on prod, checks pass
 doing: -
-next: owner reviews ADR-0042/spec/plan; then NH-1 backup + baseline
+next: -
 plan: docs/plans/plan-nginx-hls-segments.md
-blocker: owner review of ADR-0042, spec and plan
-updated: 2026-11-29 21:45
+updated: 2026-11-29 21:56
