@@ -9149,8 +9149,8 @@
 <ol>
 <li>The user's saved choice, from <code>localStorage['lang']</code>, which the switcher writes.</li>
 <li>For logged-in users, <code>user_settings.locale</code> from the server, when set. It is applied after login and overrides (1).</li>
-<li>The browser language: <code>navigator.language</code> starting with <code>vi</code> gives <code>vi</code>, anything else gives <code>en</code>.</li>
-<li>Fallback is <code>en</code>.</li>
+<li>~~The browser language~~ (removed 2026-11-29 at the owner's request: the site defaults to Vietnamese whatever the browser language).</li>
+<li>Fallback is <code>vi</code>.</li>
 </ol>
 <p><code>supportedLngs: ['vi', 'en']</code> and <code>nonExplicitSupportedLngs: true</code>, so <code>vi-VN</code> maps to <code>vi</code>. On every change the app sets <code>document.documentElement.lang</code>.</p>
 <h3 id="d3-api-contract-accept-language">D3. API contract: <code>Accept-Language</code><a class="headerlink" href="#d3-api-contract-accept-language" title="Permanent link">&para;</a></h3>
