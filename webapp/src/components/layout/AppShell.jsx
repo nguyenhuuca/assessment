@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react'
+import { Navigate, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { legacyRedirect, parsePath, pathFor } from '../../utils/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useTheme } from '../../hooks/useTheme.js'
 import LoginForm from '../auth/LoginForm.jsx'
@@ -67,23 +69,24 @@ export default function AppShell() {
   const [profileOpen,   setProfileOpen]   = useState(false)
   const [suggestOpen,   setSuggestOpen]   = useState(false)
   const [prevNav,        setPrevNav]        = useState('home')
-  const [adminTab,       setAdminTab]       = useState(null)
-  const [adminNonce,     setAdminNonce]     = useState(0)
-  const [donateTab,       setDonateTab]       = useState('donate')
   const [donateNonce,     setDonateNonce]     = useState(0)
   const [deleteModal,   setDeleteModal]   = useState({ show: false, video: null })
-  // Deep link from the URL: ?v={videoId}[&c={commentId}] or ?l={collectionId} — read once, then strip from the address bar
+
+  // The URL decides the page (ADR-0041). '/' is Explore, not the autoplay feed: the feed preloads several videos.
+  const location = useLocation()
+  const navigate = useNavigate()
+  const navType = useNavigationType()
+  // Old share links (/?v=, /?l=) are rewritten to their path before anything renders
+  const legacyTo = location.pathname === '/' ? legacyRedirect(location.search) : null
+  // Video/comment deep link of the first URL: /v/<id>[?c=<commentId>] (or its legacy form)
   const [initialLink] = useState(() => {
-    const params = new URLSearchParams(window.location.search)
-    const v = params.get('v')
-    const c = params.get('c')
-    const l = params.get('l')
-    if (v || l) window.history.replaceState({}, document.title, window.location.pathname)
-    return { v: v || null, c: v && c ? c : null, l: !v && l ? l : null }
+    const url = new URL(legacyTo ?? `${location.pathname}${location.search}`, window.location.origin)
+    const v = parsePath(url.pathname).videoId
+    const c = url.searchParams.get('c')
+    return { v, c: v && c ? c : null }
   })
-  // Landing page is Explore (light grid), not the autoplay feed: the feed preloads several videos and burns bandwidth.
-  // A ?v= deep link still opens the feed on that video; ?l= opens the library.
-  const [activeNav,     setActiveNav]     = useState(() => (initialLink.v ? 'home' : initialLink.l ? 'library' : 'explore'))
+  const route = parsePath(location.pathname)
+  const activeNav = route.nav
   const [commentVideo,    setCommentVideo]    = useState(() => (initialLink.c ? { id: initialLink.v } : null))
   const [highlightCommentId, setHighlightCommentId] = useState(initialLink.c)
   const [feedKey,         setFeedKey]         = useState(0)
@@ -120,6 +123,32 @@ export default function AppShell() {
   function closeComments() {
     setCommentVideo(null)
     setHighlightCommentId(null)
+    // Drop ?c=<commentId> once the panel is closed, so a reload does not reopen it
+    if (location.search) navigate(location.pathname, { replace: true })
+  }
+
+  // Back/forward onto /v/<id> reopens the feed on that video (pushes/replaces set the deep link themselves)
+  // (adjusted during render, like the session notice above, so the feed mounts with the link already set)
+  const [seenKey, setSeenKey] = useState(location.key)
+  if (seenKey !== location.key) {
+    setSeenKey(location.key)
+    if (navType === 'POP' && route.videoId) {
+      setDeepLinkId(route.videoId)
+      setDeepLinkStartAt(null)
+      setFeedKey(k => k + 1)
+    }
+  }
+
+  // The feed reports the video on screen: the address bar follows it without a history entry per swipe
+  function handleActiveVideo(video) {
+    if (video?.id == null || route.videoId === String(video.id)) return
+    navigate(pathFor('home', { videoId: video.id }), { replace: true })
+  }
+
+  function openFeedAt(id) {
+    setDeepLinkId(String(id))
+    setFeedKey(k => k + 1)
+    navigate(pathFor('home', { videoId: id }))
   }
 
   // Notification click: jump to the video, open its comments and highlight the comment
@@ -135,44 +164,37 @@ export default function AppShell() {
       playVideo(n.videoId)
       return
     }
-    setActiveNav('home')
-    setDeepLinkId(String(n.videoId))
     setDeepLinkStartAt(null)
-    setFeedKey(k => k + 1)
     setHighlightCommentId(n.commentId ? String(n.commentId) : null)
     setCommentVideo({ id: String(n.videoId) })
+    openFeedAt(n.videoId)
   }
 
   // Jump to a video in the home feed (no comment panel)
   function playVideo(id, opts) {
     setSuggestOpen(false)
-    setActiveNav('home')
-    setDeepLinkId(String(id))
     setDeepLinkStartAt(opts?.startAt > 0 ? opts.startAt : null)
-    setFeedKey(k => k + 1)
+    openFeedAt(id)
   }
 
-  function goNav(key) {
-    setAdminTab(null)
+  function goNav(key, opts) {
     if (key !== activeNav) setPrevNav(activeNav)
-    setActiveNav(key)
+    // Home while already on the feed keeps the current video (and its /v/<id> URL)
+    if (key === 'home' && activeNav === 'home') return
+    const to = pathFor(key, opts)
+    // Clicking the page already open adds no history entry
+    if (to !== location.pathname) navigate(to)
   }
 
   function openDonate(tab) {
-    setDonateTab(tab)
     setDonateNonce(n => n + 1)
-    goNav('donate')
+    goNav('donate', { donateTab: tab })
   }
 
   // "+" button: users suggest a video; admins go straight to the Import tab
   function handleFab() {
-    if (user?.isAdmin) {
-      setAdminTab('IMPORT_VIDEO')
-      setAdminNonce(n => n + 1)
-      setActiveNav('admin')
-    } else {
-      setSuggestOpen(true)
-    }
+    if (user?.isAdmin) goNav('admin', { adminTab: 'IMPORT_VIDEO' })
+    else setSuggestOpen(true)
   }
 
   function showMsg(text, type = 'error') {
@@ -182,7 +204,7 @@ export default function AppShell() {
 
   function handleExploreNavigate(index) {
     setJumpIndex(index)
-    setActiveNav('home')
+    goNav('home')
   }
 
   const mobileMenu = [
@@ -218,6 +240,8 @@ export default function AppShell() {
       </button>
     )
   }
+
+  if (legacyTo) return <Navigate to={legacyTo} replace />
 
   return (
     <>
@@ -408,18 +432,23 @@ export default function AppShell() {
         {activeNav === 'explore' ? (
           <ExploreView onNavigateToVideo={handleExploreNavigate} />
         ) : activeNav === 'admin' && user?.isAdmin ? (
-          <AdminView key={`admin-${adminNonce}`} initialTab={adminTab ?? undefined} />
+          <AdminView tab={route.adminTab} onTabChange={tab => navigate(pathFor('admin', { adminTab: tab }))} />
         ) : activeNav === 'report' && reporter ? (
           <ReportPage fromPage={prevNav} />
         ) : activeNav === 'settings' && isLoggedIn ? (
           <SettingsPage onBuyPremium={paymentsEnabled ? () => openDonate('premium') : undefined} />
         ) : activeNav === 'donate' ? (
-          <DonatePage key={`donate-${donateNonce}`} initialTab={donateTab} />
+          <DonatePage
+            key={`donate-${donateNonce}`}
+            tab={route.donateTab}
+            onTabChange={tab => navigate(pathFor('donate', { donateTab: tab }), { replace: true })}
+          />
         ) : activeNav === 'settings' && !isLoggedIn ? (
           <ComingSoon page="settings" />
         ) : activeNav === 'library' ? (
           <LibraryView
-            initialCollectionId={initialLink.l}
+            collectionId={route.collectionId}
+            onOpenCollection={id => navigate(pathFor('library', { collectionId: id }))}
             muted={muted}
             onMutedChange={setMuted}
             onShowComments={showComments}
@@ -437,6 +466,7 @@ export default function AppShell() {
             deepLinkId={deepLinkId}
             deepLinkStartAt={deepLinkStartAt}
             onDeepLinkResolved={() => { setDeepLinkId(null); setDeepLinkStartAt(null) }}
+            onActiveVideoChange={handleActiveVideo}
             muted={muted}
             onMutedChange={setMuted}
             mobileSearchOpen={mobileSearchOpen}

@@ -16,8 +16,8 @@ export default function MagicLinkHandler({ onMfaRequired, onError }) {
     const token = params.get('token')
     if (!token) return
 
-    // Clean the token from URL immediately
-    window.history.replaceState({}, document.title, window.location.pathname)
+    // Clean the token from URL immediately (through the router, so it keeps its history state)
+    navigate(window.location.pathname, { replace: true })
 
     authApi.verifyMagic(token)
       .then((res) => {

@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import AppShell from '../AppShell.jsx'
+import { BrowserRouter } from 'react-router-dom'
 import { notificationsApi } from '../../../api/notifications.js'
 import { suggestionsApi } from '../../../api/suggestions.js'
 
@@ -31,7 +32,7 @@ vi.mock('../../settings/SettingsPage.jsx', () => ({ default: () => null }))
 vi.mock('../../library/LibraryView.jsx', () => ({ default: () => null }))
 vi.mock('../../history/HistoryView.jsx', () => ({ default: () => <div data-testid="history" /> }))
 vi.mock('../../admin/AdminView.jsx', () => ({
-  default: ({ initialTab }) => <div data-testid="admin" data-tab={initialTab ?? ''} />,
+  default: ({ tab }) => <div data-testid="admin" data-tab={tab ?? ''} />,
 }))
 vi.mock('../../video/VideoFeed.jsx', () => ({
   PublicFeed: ({ deepLinkId }) => <div data-testid="public-feed" data-deeplink={deepLinkId ?? ''} />,
@@ -46,7 +47,7 @@ function renderShell() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={client}>
-      <AppShell />
+      <BrowserRouter><AppShell /></BrowserRouter>
     </QueryClientProvider>,
   )
 }
@@ -110,6 +111,7 @@ describe('AppShell "+" button', () => {
     renderShell()
     fireEvent.click(document.querySelector('.fab'))
     expect(screen.getByTestId('admin').dataset.tab).toBe('IMPORT_VIDEO')
+    expect(window.location.pathname).toBe('/admin/import-video')
     expect(screen.queryByRole('dialog', { name: 'Đề xuất video' })).toBeNull()
   })
 

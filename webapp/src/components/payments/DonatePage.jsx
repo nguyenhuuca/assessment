@@ -135,9 +135,13 @@ function PremiumPlans({ onBuy, busy }) {
   )
 }
 
-export default function DonatePage({ initialTab = 'donate' }) {
+// tab/onTabChange: the tab is driven by the URL (/donate[/premium], ADR-0041); without them it is local state
+export default function DonatePage({ initialTab = 'donate', tab: urlTab, onTabChange }) {
   const { t } = useTranslation('payments')
-  const [tab, setTab] = useState(initialTab)
+  const [ownTab, setOwnTab] = useState(initialTab)
+  const controlled = onTabChange !== undefined
+  const tab = controlled ? (urlTab === 'premium' ? 'premium' : 'donate') : ownTab
+  const setTab = controlled ? onTabChange : setOwnTab
   const [order, setOrder] = useState(null)
   const createOrder = useCreateOrder()
 

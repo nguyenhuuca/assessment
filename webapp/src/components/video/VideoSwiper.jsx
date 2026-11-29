@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { useSwipeable } from 'react-swipeable'
 import { useTranslation } from 'react-i18next'
+import { pathFor, shareUrl } from '../../utils/routes.js'
 import VideoPlayer from './VideoPlayer.jsx'
 import VoteButtons from './VoteButtons.jsx'
 import { buildStreamUrl } from '../../utils/videoModel.js'
 import SearchModal from '../modals/SearchModal.jsx'
 import AddToCollectionModal from '../library/AddToCollectionModal.jsx'
 
-export default function VideoSwiper({ videos = [], searchVideos = videos, initialIndex = 0, resume = null, muted = true, onMutedChange, mobileSearchOpen = false, onCloseMobileSearch, onShowComments, onDeleteVideo, currentUser }) {
+export default function VideoSwiper({ videos = [], searchVideos = videos, initialIndex = 0, resume = null, muted = true, onMutedChange, mobileSearchOpen = false, onCloseMobileSearch, onShowComments, onDeleteVideo, currentUser, onActiveVideoChange }) {
   const { t } = useTranslation('feed')
   const [index, setIndex] = useState(() => Math.min(initialIndex, Math.max(0, videos.length - 1)))
   const [direction, setDirection] = useState('next')
@@ -17,6 +18,13 @@ export default function VideoSwiper({ videos = [], searchVideos = videos, initia
   const [resumePoint, setResumePoint] = useState(resume)
   const [startIndex] = useState(index)
   if (resumePoint && index !== startIndex) setResumePoint(null)
+
+  // Tell the parent which video is on screen (the shell puts it in the URL, ADR-0041)
+  const activeVideo = videos[index]
+  // Fires once per video change only (the callback identity changes on every shell render)
+  useEffect(() => {
+    if (activeVideo) onActiveVideoChange?.(activeVideo)
+  }, [activeVideo?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const next = useCallback(() => {
     setDirection('next')
@@ -167,17 +175,17 @@ export default function VideoSwiper({ videos = [], searchVideos = videos, initia
           <span className="icon material-symbols-outlined" aria-hidden="true">bookmark_add</span>
         </button>
 
-        {/* Share — generates ?v={id} deep-link URL */}
+        {/* Share — /v/{id} deep-link URL (ADR-0041) */}
         <button
           className="action-btn"
           title={t('share')}
           aria-label={t('share')}
           onClick={() => {
-            const shareUrl = `${window.location.origin}${window.location.pathname}?v=${video?.id}`
+            const url = shareUrl(pathFor('home', { videoId: video?.id }))
             if (navigator.share) {
-              navigator.share({ title: video?.title, text: video?.desc, url: shareUrl }).catch(() => {})
+              navigator.share({ title: video?.title, text: video?.desc, url }).catch(() => {})
             } else {
-              navigator.clipboard?.writeText(shareUrl).catch(() => {})
+              navigator.clipboard?.writeText(url).catch(() => {})
             }
           }}
         >

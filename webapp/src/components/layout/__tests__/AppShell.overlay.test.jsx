@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import AppShell from '../AppShell.jsx'
+import { BrowserRouter } from 'react-router-dom'
 
 vi.mock('../../../hooks/useAuth.js', () => ({
   useAuth: () => ({ user: null, jwt: null, isLoggedIn: false, logout: vi.fn() }),
@@ -26,7 +27,7 @@ function renderShell() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={client}>
-      <AppShell />
+      <BrowserRouter><AppShell /></BrowserRouter>
     </QueryClientProvider>,
   )
 }

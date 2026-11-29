@@ -28,9 +28,13 @@ const TAB_QUERY = {
   DONATIONS:     ['admin', 'payments'],
 }
 
-export default function AdminView({ initialTab }) {
+// tab/onTabChange: the active tab is driven by the URL (/admin/<tab>, ADR-0041); without them it is local state
+export default function AdminView({ initialTab, tab, onTabChange }) {
   const { t } = useTranslation('admin')
-  const [activeTab, setActiveTab] = useState(TABS.includes(initialTab) ? initialTab : 'VIDEO_VAULT')
+  const [ownTab, setOwnTab] = useState(TABS.includes(initialTab) ? initialTab : 'VIDEO_VAULT')
+  const controlled = onTabChange !== undefined
+  const activeTab = controlled ? (TABS.includes(tab) ? tab : 'VIDEO_VAULT') : ownTab
+  const setActiveTab = controlled ? onTabChange : setOwnTab
   const qc = useQueryClient()
   const refreshing = useIsFetching({ queryKey: TAB_QUERY[activeTab] }) > 0
 

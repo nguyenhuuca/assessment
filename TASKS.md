@@ -790,3 +790,12 @@ Report: docs/reports/system-health-2026-11-08.md
 - [ ] **GR-2** Local scripts (`startLocal`, `unittest`, `qa-twice`, `claude-autopilot-merge`) use `./gradlew` — blocked by GR-1
 - [ ] **GR-3** CI (`funnyapp-ci.yml`, `autopilot.yml`), Dockerfile, Sonar, aic path on Gradle; push after approval; prod shows `prod-<sha>` — blocked by GR-1
 - [ ] **GR-4** Delete `pom.xml`; update tech-strategy, CLAUDE.md, AGENTS.md, README, autopilot skill, templates, living docs; ADR-0040 Accepted — blocked by GR-2, GR-3
+
+## Feature: Path-based URLs (2026-11-29, [plan](docs/plans/plan-url-routing.md), [ADR-0041](docs/adr/0041-url-routing.md))
+- [x] **UR-1** `utils/routes.js` path ↔ nav mapping + legacy `?v=`/`?l=` rewrite + tests
+- [x] **UR-2** `AppShell` nav from `useLocation`, `navigate()` everywhere, `/v/:id` deep link on load and POP
+- [x] **UR-3** Feed URL follows the visible video (`/v/<id>`, replace)
+- [x] **UR-4** Library collection, Admin tab, Donate tab driven by the URL
+- [x] **UR-5** Share links use paths; magic-link handler uses `navigate`
+- [x] **UR-6** Tests + vitest/lint/build green
+- [ ] **UR-7** Prod nginx SPA fallback (owner sees diff), deploy, smoke test

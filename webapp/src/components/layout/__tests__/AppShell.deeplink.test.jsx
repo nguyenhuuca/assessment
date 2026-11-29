@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import AppShell from '../AppShell.jsx'
+import { BrowserRouter } from 'react-router-dom'
 import { commentsApi } from '../../../api/comments.js'
 import { notificationsApi } from '../../../api/notifications.js'
 
@@ -47,7 +48,7 @@ function renderShell() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={client}>
-      <AppShell />
+      <BrowserRouter><AppShell /></BrowserRouter>
     </QueryClientProvider>,
   )
 }
@@ -80,7 +81,9 @@ describe('AppShell deep link ?v=&c=', () => {
     expect(row.classList.contains('comment-highlight')).toBe(true)
     expect(document.querySelectorAll('.comment-highlight')).toHaveLength(1)
     expect(screen.getByTestId('public-feed').dataset.deeplink).toBe('7')
-    expect(window.location.search).toBe('')
+    // The legacy link is rewritten to its path (ADR-0041)
+    expect(window.location.pathname).toBe('/v/7')
+    expect(window.location.search).toBe('?c=r5')
   })
 
   it('does not open the panel for ?v= alone', async () => {

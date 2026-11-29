@@ -7,6 +7,7 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useTranslation } from 'react-i18next'
+import { pathFor, shareUrl } from '../../utils/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useConfirm } from '../../hooks/useConfirm.jsx'
 import {
@@ -279,7 +280,7 @@ function CollectionDetail({ collection, collectionId, onBack, onEdit, onDelete, 
   }
 
   function share() {
-    const url = `${window.location.origin}${window.location.pathname}?l=${collectionId}`
+    const url = shareUrl(pathFor('library', { collectionId }))
     if (navigator.share) navigator.share({ title: collection ? collectionName(collection) : undefined, url }).catch(() => {})
     else navigator.clipboard?.writeText(url).catch(() => {})
   }
@@ -356,14 +357,19 @@ function CollectionDetail({ collection, collectionId, onBack, onEdit, onDelete, 
   )
 }
 
-export default function LibraryView({ initialCollectionId = null, muted, onMutedChange, onShowComments, onPlayerChange }) {
+// collectionId/onOpenCollection: the open collection is driven by the URL (/library/<id>, ADR-0041);
+// without them the view keeps it in local state
+export default function LibraryView({ initialCollectionId = null, collectionId, onOpenCollection, muted, onMutedChange, onShowComments, onPlayerChange }) {
   const { t } = useTranslation(['library', 'common'])
   const { isLoggedIn, user } = useAuth()
   const [confirm, confirmDialog] = useConfirm()
   const publicQuery = usePublicCollections()
   const mine = useMyCollections(isLoggedIn)
   const remove = useDeleteCollection()
-  const [openId, setOpenId] = useState(initialCollectionId)
+  const [ownOpenId, setOwnOpenId] = useState(initialCollectionId)
+  const controlled = onOpenCollection !== undefined
+  const openId = controlled ? (collectionId ?? null) : ownOpenId
+  const setOpenId = controlled ? onOpenCollection : setOwnOpenId
   const [formState, setFormState] = useState(null) // { collection? }
   const [playId, setPlayId] = useState(null)
 

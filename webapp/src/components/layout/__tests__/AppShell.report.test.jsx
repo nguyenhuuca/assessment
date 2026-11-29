@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import AppShell from '../AppShell.jsx'
+import { BrowserRouter } from 'react-router-dom'
 
 let auth
 vi.mock('../../../hooks/useAuth.js', () => ({ useAuth: () => auth }))
@@ -27,7 +28,7 @@ vi.mock('../../report/ReportPage.jsx', () => ({
 
 function renderShell() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  return render(<QueryClientProvider client={client}><AppShell /></QueryClientProvider>)
+  return render(<QueryClientProvider client={client}><BrowserRouter><AppShell /></BrowserRouter></QueryClientProvider>)
 }
 const sidenav = () => document.querySelector('.desktop-sidenav')
 

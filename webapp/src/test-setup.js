@@ -9,6 +9,8 @@ import i18n from './i18n/index.js'
 // changeLanguage is synchronous here because all resources are bundled.
 beforeEach(() => {
   i18n.changeLanguage('vi')
+  // Routed components read the real URL (BrowserRouter): every test starts at '/'
+  window.history.replaceState(null, '', '/')
   localStorage.removeItem('lang') // changeLanguage caches into localStorage; keep tests isolated
 })
 i18n.changeLanguage('vi')

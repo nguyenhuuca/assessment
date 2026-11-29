@@ -6,7 +6,7 @@ import { videosApi } from '../../api/videos.js'
 import { mapApiVideo } from '../../utils/videoModel.js'
 import VideoSwiper from './VideoSwiper.jsx'
 
-export function PublicFeed({ category, initialIndex, deepLinkId, deepLinkStartAt, onDeepLinkResolved, muted, onMutedChange, mobileSearchOpen, onCloseMobileSearch, onShowComments, onDeleteVideo, currentUser }) {
+export function PublicFeed({ category, initialIndex, deepLinkId, deepLinkStartAt, onDeepLinkResolved, muted, onMutedChange, mobileSearchOpen, onCloseMobileSearch, onShowComments, onDeleteVideo, currentUser, onActiveVideoChange }) {
   const { data: videos = [], isLoading, error } = useVideos(category)
 
   // Deep-linked video, its resume point and (when it is not in the feed) the fetched video, captured when the
@@ -68,6 +68,7 @@ export function PublicFeed({ category, initialIndex, deepLinkId, deepLinkStartAt
       onShowComments={onShowComments}
       onDeleteVideo={onDeleteVideo}
       currentUser={currentUser}
+      onActiveVideoChange={onActiveVideoChange}
     />
   )
 }
