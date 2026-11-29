@@ -799,4 +799,4 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **UR-5** Share links use paths; magic-link handler uses `navigate`
 - [x] **UR-6** Tests + vitest/lint/build green
 - [x] **UR-7** Prod nginx SPA fallback + `/assets/` 404 (backup `/etc/nginx/canh-labs.com.bak-20261129`); deployed e83b6a0e; prod smoke OK 2026-11-29
-- [ ] **UR-8** Collection player in the URL (`/library/<id>/play` → `/library/<id>/v/<videoId>`, follows swipes; tile click plays the whole collection from that video)
+- [x] **UR-8** Collection player in the URL (`/library/<id>/play` → `/library/<id>/v/<videoId>`, follows swipes; tile click plays the whole collection from that video); 4f11718a, prod smoke OK 2026-11-29

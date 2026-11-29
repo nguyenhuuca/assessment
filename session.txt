@@ -1,8 +1,8 @@
 task: Path-based URLs for pages and videos (webapp)
 status: done
 progress: 100
-done: UR-1..UR-6 routing e83b6a0e; UR-7 nginx fallback + prod smoke OK
+done: UR-1..UR-7 routing + nginx e83b6a0e; UR-8 collection player URL 4f11718a
 doing: -
 next: -
 plan: docs/plans/plan-url-routing.md
-updated: 2026-11-29 11:29
+updated: 2026-11-29 11:55
