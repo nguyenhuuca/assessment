@@ -16,7 +16,7 @@ export const SUPPORTED_LANGUAGES = ['vi', 'en']
 
 function syncHtmlLang(lng) {
   if (typeof document !== 'undefined') {
-    document.documentElement.lang = (lng || 'en').split('-')[0]
+    document.documentElement.lang = (lng || 'vi').split('-')[0]
   }
 }
 
@@ -29,13 +29,14 @@ i18n
     supportedLngs: SUPPORTED_LANGUAGES,
     nonExplicitSupportedLngs: true,
     load: 'languageOnly',
-    fallbackLng: 'en',
+    // Vietnamese by default; English only when the user picks it (switcher or saved setting)
+    fallbackLng: 'vi',
     defaultNS: 'common',
     interpolation: { escapeValue: false },
     react: { useSuspense: false },
     returnNull: false,
     detection: {
-      order: ['localStorage', 'navigator'],
+      order: ['localStorage'],
       lookupLocalStorage: 'lang',
       caches: ['localStorage'],
     },

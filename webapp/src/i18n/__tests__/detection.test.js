@@ -13,22 +13,18 @@ describe('language detection', () => {
   beforeEach(() => vi.restoreAllMocks())
   afterEach(() => vi.restoreAllMocks())
 
-  it('navigator vi-VN loads Vietnamese', async () => {
-    const i18n = await freshI18n('vi-VN')
-    expect(i18n.resolvedLanguage).toBe('vi')
-    expect(i18n.t('logout')).toBe('Đăng xuất')
-    expect(document.documentElement.lang).toBe('vi')
+  it('defaults to Vietnamese whatever the browser language', async () => {
+    for (const nav of ['vi-VN', 'en-US', 'fr-FR']) {
+      const i18n = await freshI18n(nav)
+      expect(i18n.resolvedLanguage).toBe('vi')
+      expect(i18n.t('logout')).toBe('Đăng xuất')
+      expect(document.documentElement.lang).toBe('vi')
+    }
   })
 
-  it('navigator en-US loads English', async () => {
-    const i18n = await freshI18n('en-US')
+  it('a saved English choice is kept', async () => {
+    const i18n = await freshI18n('vi-VN', 'en')
     expect(i18n.resolvedLanguage).toBe('en')
-    expect(i18n.t('logout')).toBe('Log out')
-    expect(document.documentElement.lang).toBe('en')
-  })
-
-  it('unsupported navigator language falls back to English', async () => {
-    const i18n = await freshI18n('fr-FR')
     expect(i18n.t('logout')).toBe('Log out')
   })
 

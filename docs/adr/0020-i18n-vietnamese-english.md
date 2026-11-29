@@ -70,8 +70,8 @@ The owner chose (2026-10-14):
 
 1. The user's saved choice, from `localStorage['lang']`, which the switcher writes.
 2. For logged-in users, `user_settings.locale` from the server, when set. It is applied after login and overrides (1).
-3. The browser language: `navigator.language` starting with `vi` gives `vi`, anything else gives `en`.
-4. Fallback is `en`.
+3. ~~The browser language~~ (removed 2026-11-29 at the owner's request: the site defaults to Vietnamese whatever the browser language).
+4. Fallback is `vi`.
 
 `supportedLngs: ['vi', 'en']` and `nonExplicitSupportedLngs: true`, so `vi-VN` maps to `vi`. On every change the app sets `document.documentElement.lang`.
 
