@@ -800,3 +800,11 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **UR-6** Tests + vitest/lint/build green
 - [x] **UR-7** Prod nginx SPA fallback + `/assets/` 404 (backup `/etc/nginx/canh-labs.com.bak-20261129`); deployed e83b6a0e; prod smoke OK 2026-11-29
 - [x] **UR-8** Collection player in the URL (`/library/<id>/play` → `/library/<id>/v/<videoId>`, follows swipes; tile click plays the whole collection from that video); 4f11718a, prod smoke OK 2026-11-29
+
+## Feature: nginx serves HLS segments (2026-11-29, [plan](docs/plans/plan-nginx-hls-segments.md), [spec](docs/specs/spec-nginx-hls-segments.md), [ADR-0042](docs/adr/0042-nginx-serves-hls-segments.md))
+- [ ] **NH-1** Backup site file + baseline (segment headers, sha256, invalid-name responses)
+- [ ] **NH-2** Write the `location` + CORS `map`, show the owner the diff
+- [ ] **NH-3** Apply, `nginx -t`, reload
+- [ ] **NH-4** Curl acceptance checks from the spec
+- [ ] **NH-5** Browser playback check (segments without `server-timing`, no Range fallback)
+- [ ] **NH-6** Docs: ADR-0042 Accepted, ADR-0031 note, spec Implemented, tracking, memory

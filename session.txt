@@ -1,8 +1,9 @@
-task: Path-based URLs for pages and videos (webapp)
-status: done
-progress: 100
-done: UR-1..UR-7 routing + nginx e83b6a0e; UR-8 collection player URL 4f11718a; Report previous-screen fix b848ac65
+task: nginx serves HLS segments (ADR-0042)
+status: blocked
+progress: 20
+done: ADR-0042 + spec + plan drafted
 doing: -
-next: -
-plan: docs/plans/plan-url-routing.md
-updated: 2026-11-29 20:59
+next: owner reviews ADR-0042/spec/plan; then NH-1 backup + baseline
+plan: docs/plans/plan-nginx-hls-segments.md
+blocker: owner review of ADR-0042, spec and plan
+updated: 2026-11-29 21:45
