@@ -38,6 +38,7 @@ beforeEach(() => {
 describe('AppShell desktop header over the Home reel', () => {
   it('Home: header is transparent and the main area runs full height behind it', () => {
     renderShell()
+    fireEvent.click(within(document.querySelector('.mobile-nav')).getByRole('button', { name: /Trang chủ/ }))
     const header = document.querySelector('header')
     const main = document.querySelector('main')
     expect(header).toHaveClass('topnav-overlay')

@@ -67,7 +67,7 @@ describe('AppShell Report nav', () => {
   it('opens the page with the previous nav key', () => {
     renderShell()
     fireEvent.click(within(sidenav()).getByText('Báo lỗi'))
-    expect(screen.getByTestId('report').dataset.from).toBe('home')
+    expect(screen.getByTestId('report').dataset.from).toBe('explore')
   })
 
   it('mobile menu lists Report before Settings', () => {

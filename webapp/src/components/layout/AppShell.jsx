@@ -81,7 +81,9 @@ export default function AppShell() {
     if (v || l) window.history.replaceState({}, document.title, window.location.pathname)
     return { v: v || null, c: v && c ? c : null, l: !v && l ? l : null }
   })
-  const [activeNav,     setActiveNav]     = useState(() => (initialLink.l ? 'library' : 'home'))
+  // Landing page is Explore (light grid), not the autoplay feed: the feed preloads several videos and burns bandwidth.
+  // A ?v= deep link still opens the feed on that video; ?l= opens the library.
+  const [activeNav,     setActiveNav]     = useState(() => (initialLink.v ? 'home' : initialLink.l ? 'library' : 'explore'))
   const [commentVideo,    setCommentVideo]    = useState(() => (initialLink.c ? { id: initialLink.v } : null))
   const [highlightCommentId, setHighlightCommentId] = useState(initialLink.c)
   const [feedKey,         setFeedKey]         = useState(0)

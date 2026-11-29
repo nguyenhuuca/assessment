@@ -106,8 +106,15 @@ describe('AppShell deep link ?v=&c=', () => {
 })
 
 describe('AppShell navigation', () => {
+  it('lands on Explore, not the autoplay feed, when the URL has no deep link', () => {
+    renderShell()
+    expect(screen.queryByTestId('public-feed')).toBeNull()
+    expect(within(document.querySelector('.mobile-nav')).getByRole('button', { name: /Khám phá/ })).toHaveAttribute('aria-current', 'page')
+  })
+
   it('has no Popular / Funny / Private feed tabs; Home shows the single feed', () => {
     renderShell()
+    fireEvent.click(within(document.querySelector('.mobile-nav')).getByRole('button', { name: /Trang chủ/ }))
     expect(screen.getByTestId('public-feed')).toBeTruthy()
     for (const label of ['Popular', 'Funny', 'Private']) {
       expect(screen.queryByRole('button', { name: label })).toBeNull()
