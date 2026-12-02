@@ -172,6 +172,7 @@
   "searchAccountsPlaceholder": "Tìm theo email…",
   "noSearchResults": "Không có kết quả cho “{{q}}”",
   "clearSearch": "Xóa tìm kiếm",
+  "searchButton": "Tìm",
   "searchPlaceholder": "Tìm bình luận…",
   "bulkActions": "Thao tác hàng loạt",
   "selectedBar": "Đã chọn {{count}}",

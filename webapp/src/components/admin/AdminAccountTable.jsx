@@ -5,7 +5,6 @@ import { useBulkSelection } from '../../hooks/useBulkSelection.js'
 import { buildBulkNotice } from '../../utils/bulkResult.js'
 import BulkResultNotice from './BulkResultNotice.jsx'
 import AdminSearchInput from './AdminSearchInput.jsx'
-import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
 import { usePageResetOn } from '../../hooks/usePageResetOn.js'
 import { useConfirm } from '../../hooks/useConfirm.jsx'
 import { isBusyFor } from '../../utils/mutationBusy.js'
@@ -27,7 +26,8 @@ export default function AdminAccountTable() {
   const myRank = rank(user?.role)
   const viewerIsSuper = isSuperAdmin(user?.role)
   const [search, setSearch] = useState('')
-  const q = useDebouncedValue(search).trim()
+  // Searched term: set only on submit (Enter / Search button), so typing sends no requests
+  const [q, setQ] = useState('')
   const [page, setPage] = usePageResetOn(q)
   const { data, isLoading } = useAdminAccounts(page, q)
   const updateRole    = useUpdateAccountRole()
@@ -106,6 +106,7 @@ export default function AdminAccountTable() {
         <AdminSearchInput
           value={search}
           onChange={setSearch}
+          onSubmit={setQ}
           placeholder={t('searchAccountsPlaceholder')}
           label={t('searchAccounts')}
         />

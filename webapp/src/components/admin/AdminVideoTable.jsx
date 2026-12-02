@@ -15,7 +15,6 @@ import { buildBulkNotice } from '../../utils/bulkResult.js'
 import { formatBytes } from '../../utils/formatBytes.js'
 import BulkResultNotice from './BulkResultNotice.jsx'
 import AdminSearchInput from './AdminSearchInput.jsx'
-import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
 import { usePageResetOn } from '../../hooks/usePageResetOn.js'
 
 const BULK_MAX = 100
@@ -143,7 +142,9 @@ export default function AdminVideoTable({ statusFilter }) {
   const [bulkAddOpen, setBulkAddOpen] = useState(false)
   const [saveState, setSaveState] = useState({}) // { [`${id}:${field}`]: 'saving' | 'saved' | 'error' }
   const [search, setSearch] = useState('')
-  const q = useDebouncedValue(search).trim()
+  // Searched term: set only on submit (Enter / Search button), so typing sends no requests. "#48" → id 48.
+  const [q, setQ] = useState('')
+  const submitSearch = term => setQ(term.replace(/^#(?=\d+$)/, ''))
   const [page, setPage] = usePageResetOn(q)
   const { data, isLoading } = useAdminVideos(page, statusFilter, q)
   const updateStatus   = useUpdateVideoStatus()
@@ -246,6 +247,7 @@ export default function AdminVideoTable({ statusFilter }) {
         <AdminSearchInput
           value={search}
           onChange={setSearch}
+          onSubmit={submitSearch}
           placeholder={t('searchVideosPlaceholder')}
           label={t('searchVideos')}
         />

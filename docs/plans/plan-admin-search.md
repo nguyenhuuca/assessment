@@ -34,6 +34,7 @@ Reusable patterns:
 - **No index / `pg_trgm`:** tables are small (tens of videos, few users); a sequential scan is fine. Revisit only if the admin list gets slow.
 - **Client:** extract the inline debounce into `hooks/useDebouncedValue.js` (3rd use → shared hook) and switch `AdminCommentTable` to it. Search term is local state (not in the URL). Use `placeholderData: keepPreviousData` so typing does not flash the full-page spinner. Page resets to 0 when `q` changes.
 - Empty result shows a "No results for “…”" row, not the empty-table state.
+- **Change 2026-12-02 (owner):** Video Vault and User Accounts search on **submit only** (Search button or Enter; clear resets), not on debounce, to keep server load down. `#48` searches id 48. Comments keeps its debounced search.
 
 ## Tasks
 

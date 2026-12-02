@@ -179,6 +179,7 @@
   "searchAccountsPlaceholder": "Search email…",
   "noSearchResults": "No results for “{{q}}”",
   "clearSearch": "Clear search",
+  "searchButton": "Search",
   "searchPlaceholder": "Search comments…",
   "bulkActions": "Bulk actions",
   "selectedBar": "{{count}} selected",
