@@ -21,6 +21,8 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class AdminAccountServiceImpl implements AdminAccountService {
 
+    private static final int MAX_QUERY_LENGTH = 100;
+
     private UserRepo userRepo;
     private CredentialsVersionCache credentialsVersionCache;
     private IncognitoCache incognitoCache;
@@ -41,8 +43,15 @@ public class AdminAccountServiceImpl implements AdminAccountService {
     }
 
     @Override
-    public Page<AdminAccountDto> getAccounts(Pageable pageable) {
-        return userRepo.findAll(pageable).map(this::toDto);
+    public Page<AdminAccountDto> getAccounts(String q, Pageable pageable) {
+        if (q == null || q.isBlank()) {
+            return userRepo.findAll(pageable).map(this::toDto);
+        }
+        String term = q.trim();
+        if (term.length() > MAX_QUERY_LENGTH) {
+            term = term.substring(0, MAX_QUERY_LENGTH);
+        }
+        return userRepo.findByUserNameContainingIgnoreCase(term, pageable).map(this::toDto);
     }
 
     @Override

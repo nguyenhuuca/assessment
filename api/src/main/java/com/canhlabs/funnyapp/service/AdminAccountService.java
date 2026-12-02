@@ -6,7 +6,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface AdminAccountService {
-    Page<AdminAccountDto> getAccounts(Pageable pageable);
+    /** @param q optional email fragment (case-insensitive contains); null or blank lists all accounts */
+    Page<AdminAccountDto> getAccounts(String q, Pageable pageable);
     /** Fresh read of one account; throws ResourceNotFoundException (a 400 on single-row endpoints) when missing. */
     AdminAccountDto getAccount(Long id);
     void updateRole(Long targetId, Long currentUserId, UserRole role);

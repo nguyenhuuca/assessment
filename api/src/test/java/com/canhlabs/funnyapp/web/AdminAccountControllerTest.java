@@ -43,20 +43,29 @@ class AdminAccountControllerTest {
     @Test
     void getAccounts_returnsOkWithPage() {
         Page<AdminAccountDto> page = new PageImpl<>(List.of(adminAccountDto(1L, UserRole.USER)));
-        when(adminAccountService.getAccounts(any())).thenReturn(page);
+        when(adminAccountService.getAccounts(any(), any())).thenReturn(page);
 
         ResponseEntity<ResultObjectInfo<Page<AdminAccountDto>>> response =
-                controller.getAccounts(PageRequest.of(0, 20));
+                controller.getAccounts(null, PageRequest.of(0, 20));
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(1, response.getBody().getData().getContent().size());
     }
 
     @Test
+    void getAccounts_passesQueryToService() {
+        when(adminAccountService.getAccounts("bob", PageRequest.of(0, 20))).thenReturn(Page.empty());
+
+        controller.getAccounts("bob", PageRequest.of(0, 20));
+
+        verify(adminAccountService).getAccounts("bob", PageRequest.of(0, 20));
+    }
+
+    @Test
     void getAccounts_defaultsToStableIdSort() throws NoSuchMethodException {
         // Regression: no default sort meant no ORDER BY, so an account moved after its role/permissions changed
-        var param = AdminAccountController.class.getMethod("getAccounts", org.springframework.data.domain.Pageable.class)
-                .getParameters()[0];
+        var param = AdminAccountController.class.getMethod("getAccounts", String.class, org.springframework.data.domain.Pageable.class)
+                .getParameters()[1];
         var defaults = param.getAnnotation(org.springframework.data.web.PageableDefault.class);
         assertNotNull(defaults);
         assertArrayEquals(new String[]{"id"}, defaults.sort());

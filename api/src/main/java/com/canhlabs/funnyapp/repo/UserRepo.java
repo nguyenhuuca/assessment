@@ -16,6 +16,9 @@ public interface UserRepo extends JpaRepository<User, Long> {
     User findAllByUserName(String email);
     User findAllById(Long id);
 
+    /** Admin account search: case-insensitive contains on the email (stored in userName). */
+    org.springframework.data.domain.Page<User> findByUserNameContainingIgnoreCase(String q, org.springframework.data.domain.Pageable pageable);
+
     /** Row lock for entitlement changes (Premium extension) so two payments cannot overwrite each other. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u where u.id = :id")

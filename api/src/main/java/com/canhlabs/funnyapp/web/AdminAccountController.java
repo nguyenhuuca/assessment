@@ -30,6 +30,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
@@ -54,9 +55,10 @@ public class AdminAccountController {
 
     @GetMapping("/accounts")
     public ResponseEntity<ResultObjectInfo<Page<AdminAccountDto>>> getAccounts(
+            @RequestParam(required = false) String q,
             // Fixed sort: without ORDER BY Postgres returns rows in physical order, so an updated account jumped around
             @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
-        Page<AdminAccountDto> data = adminAccountService.getAccounts(pageable);
+        Page<AdminAccountDto> data = adminAccountService.getAccounts(q, pageable);
         return ResponseEntity.ok(ResultObjectInfo.<Page<AdminAccountDto>>builder()
                 .status(ResultStatus.SUCCESS)
                 .data(data)

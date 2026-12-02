@@ -51,7 +51,7 @@ class AdminAccountServiceImplTest {
         Pageable pageable = PageRequest.of(0, 20);
         when(userRepo.findAll(pageable)).thenReturn(new PageImpl<>(List.of(user)));
 
-        Page<AdminAccountDto> result = service.getAccounts(pageable);
+        Page<AdminAccountDto> result = service.getAccounts(null, pageable);
 
         assertEquals(1, result.getContent().size());
         AdminAccountDto dto = result.getContent().get(0);
@@ -67,9 +67,32 @@ class AdminAccountServiceImplTest {
         Pageable pageable = PageRequest.of(0, 20);
         when(userRepo.findAll(pageable)).thenReturn(Page.empty());
 
-        Page<AdminAccountDto> result = service.getAccounts(pageable);
+        Page<AdminAccountDto> result = service.getAccounts("  ", pageable);
 
         assertTrue(result.getContent().isEmpty());
+    }
+
+    @Test
+    void getAccounts_nonBlankQuery_usesSearchWithTrimmedTerm() {
+        Pageable pageable = PageRequest.of(0, 20);
+        when(userRepo.findByUserNameContainingIgnoreCase("alice", pageable))
+                .thenReturn(new PageImpl<>(List.of(user(1L, "alice@example.com", UserRole.USER, false))));
+
+        Page<AdminAccountDto> result = service.getAccounts("  alice ", pageable);
+
+        assertEquals(1, result.getContent().size());
+        verify(userRepo, never()).findAll(any(Pageable.class));
+    }
+
+    @Test
+    void getAccounts_longQuery_isCappedAt100Chars() {
+        Pageable pageable = PageRequest.of(0, 20);
+        String capped = "a".repeat(100);
+        when(userRepo.findByUserNameContainingIgnoreCase(capped, pageable)).thenReturn(Page.empty());
+
+        service.getAccounts("a".repeat(150), pageable);
+
+        verify(userRepo).findByUserNameContainingIgnoreCase(capped, pageable);
     }
 
     // ── updateRole ────────────────────────────────────────────────────────────
