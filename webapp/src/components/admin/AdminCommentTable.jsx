@@ -8,6 +8,8 @@ import { formatDate as formatDateI18n } from '../../i18n/format.js'
 import ModalHeader from '../common/ModalHeader.jsx'
 import BulkActionBar from './BulkActionBar.jsx'
 import { useBulkSelection } from '../../hooks/useBulkSelection.js'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
+import { usePageResetOn } from '../../hooks/usePageResetOn.js'
 
 const NOTE_MAX = 500
 const BULK_MAX = 100
@@ -75,10 +77,8 @@ export default function AdminCommentTable() {
     return c.authorEmail || '—'
   }
 
-  const [page, setPage] = useState(0)
   const [status, setStatus] = useState('ALL')
   const [search, setSearch] = useState('')
-  const [q, setQ] = useState('')
   const [expanded, setExpanded] = useState({})
   const [target, setTarget] = useState(null) // comment object, or 'BULK'
   const [error, setError] = useState('')
@@ -86,15 +86,8 @@ export default function AdminCommentTable() {
   const headerBox = useRef(null)
 
   // Debounce keyword search (300ms) and reset to the first page when it changes.
-  // Nothing to apply when the term already matches (e.g. on mount), so a fresh selection is kept.
-  useEffect(() => {
-    if (search === q) return undefined
-    const t = setTimeout(() => {
-      setQ(search)
-      setPage(0)
-    }, 300)
-    return () => clearTimeout(t)
-  }, [search, q])
+  const q = useDebouncedValue(search)
+  const [page, setPage] = usePageResetOn(q)
 
   const { data, isLoading } = useAdminComments({
     page,

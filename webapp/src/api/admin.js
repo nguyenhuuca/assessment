@@ -12,7 +12,11 @@ function buildUrl(path, params) {
   return query ? `${path}?${query}` : path
 }
 
-export const getVideos         = (params) => api.get(buildUrl('/admin/videos', params))
+// Empty q (and other empty values) are dropped so the query string stays minimal.
+const dropEmpty = (params = {}) =>
+  Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v !== null && v !== undefined))
+
+export const getVideos         = (params) => api.get(buildUrl('/admin/videos', dropEmpty(params)))
 export const updateVideoStatus = (id, status) => patch(`/admin/videos/${id}/status`, { status })
 export const updateVideoPriority = (id, priority) => patch(`/admin/videos/${id}/priority`, { priority })
 export const updateVideoDetails = (id, { title, description }) => patch(`/admin/videos/${id}/details`, { title, description })
@@ -28,7 +32,7 @@ export const deleteVideo       = (id, { deleteLocalFile = false, deleteDriveFile
     deleteLocalFile: deleteLocalFile || null,
     deleteDriveFile: deleteDriveFile || null,
   }))
-export const getAccounts       = (params) => api.get(buildUrl('/admin/accounts', params))
+export const getAccounts       = (params) => api.get(buildUrl('/admin/accounts', dropEmpty(params)))
 export const updateAccountRole = (id, role) => patch(`/admin/accounts/${id}/role`, { role })
 export const updateAccountPermissions = (id, permissions) => patch(`/admin/accounts/${id}/permissions`, { permissions })
 export const deleteAccount     = (id) => api.delete(`/admin/accounts/${id}`)

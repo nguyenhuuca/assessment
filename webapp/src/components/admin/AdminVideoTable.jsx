@@ -14,6 +14,9 @@ import { useBulkSelection } from '../../hooks/useBulkSelection.js'
 import { buildBulkNotice } from '../../utils/bulkResult.js'
 import { formatBytes } from '../../utils/formatBytes.js'
 import BulkResultNotice from './BulkResultNotice.jsx'
+import AdminSearchInput from './AdminSearchInput.jsx'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
+import { usePageResetOn } from '../../hooks/usePageResetOn.js'
 
 const BULK_MAX = 100
 
@@ -136,11 +139,13 @@ function SaveIndicator({ state }) {
 
 export default function AdminVideoTable({ statusFilter }) {
   const { t } = useTranslation('admin')
-  const [page, setPage] = useState(0)
   const [collectionVideo, setCollectionVideo] = useState(null)
   const [bulkAddOpen, setBulkAddOpen] = useState(false)
   const [saveState, setSaveState] = useState({}) // { [`${id}:${field}`]: 'saving' | 'saved' | 'error' }
-  const { data, isLoading } = useAdminVideos(page, statusFilter)
+  const [search, setSearch] = useState('')
+  const q = useDebouncedValue(search).trim()
+  const [page, setPage] = usePageResetOn(q)
+  const { data, isLoading } = useAdminVideos(page, statusFilter, q)
   const updateStatus   = useUpdateVideoStatus()
   const updatePriority = useUpdateVideoPriority()
   const updateVisibility = useUpdateVideoVisibility()
@@ -237,6 +242,14 @@ export default function AdminVideoTable({ statusFilter }) {
           onDone={res => { setBulkError(''); showResult(res); setBulkAddOpen(false) }}
         />
       )}
+      <div className="admin-filters">
+        <AdminSearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder={t('searchVideosPlaceholder')}
+          label={t('searchVideos')}
+        />
+      </div>
       {bulkError && <div className="app-alert error" role="alert" style={{ marginBottom: 12 }}>{bulkError}</div>}
       {notice && <BulkResultNotice notice={notice} style={{ marginBottom: 12 }} />}
       <BulkActionBar count={sel.count} onClear={sel.clear}>
@@ -288,6 +301,9 @@ export default function AdminVideoTable({ statusFilter }) {
             </tr>
           </thead>
           <tbody>
+            {videos.length === 0 && q && (
+              <tr><td colSpan={10} className="admin-cell-muted" style={{ textAlign: 'center', padding: 24 }}>{t('noSearchResults', { q })}</td></tr>
+            )}
             {videos.map(v => {
               const visibility = visibilityOf(v)
               return (

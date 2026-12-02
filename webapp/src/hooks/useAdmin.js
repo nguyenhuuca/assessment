@@ -12,10 +12,11 @@ function hlsInFlight(data) {
   return rows.some(v => v.hlsStatus === 'PENDING' || v.hlsStatus === 'PROCESSING')
 }
 
-export function useAdminVideos(page = 0, status = null) {
+export function useAdminVideos(page = 0, status = null, q = '') {
   return useQuery({
-    queryKey: ['admin', 'videos', page, status],
-    queryFn: () => adminApi.getVideos({ page, size: 20, ...(status ? { status } : {}) }),
+    queryKey: ['admin', 'videos', page, status, q],
+    queryFn: () => adminApi.getVideos({ page, size: 20, ...(status ? { status } : {}), q }),
+    placeholderData: keepPreviousData,
     refetchInterval: query => (hlsInFlight(query.state.data) ? HLS_POLL_MS : false),
   })
 }
@@ -28,10 +29,11 @@ export function useToggleVideoHls() {
   })
 }
 
-export function useAdminAccounts(page = 0) {
+export function useAdminAccounts(page = 0, q = '') {
   return useQuery({
-    queryKey: ['admin', 'accounts', page],
-    queryFn: () => adminApi.getAccounts({ page, size: 20 }),
+    queryKey: ['admin', 'accounts', page, q],
+    queryFn: () => adminApi.getAccounts({ page, size: 20, q }),
+    placeholderData: keepPreviousData,
   })
 }
 

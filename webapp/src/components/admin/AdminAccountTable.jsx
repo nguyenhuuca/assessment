@@ -4,6 +4,9 @@ import BulkActionBar from './BulkActionBar.jsx'
 import { useBulkSelection } from '../../hooks/useBulkSelection.js'
 import { buildBulkNotice } from '../../utils/bulkResult.js'
 import BulkResultNotice from './BulkResultNotice.jsx'
+import AdminSearchInput from './AdminSearchInput.jsx'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue.js'
+import { usePageResetOn } from '../../hooks/usePageResetOn.js'
 import { useConfirm } from '../../hooks/useConfirm.jsx'
 import { isBusyFor } from '../../utils/mutationBusy.js'
 import { useAuth } from '../../hooks/useAuth.js'
@@ -20,11 +23,13 @@ const rank = (role) => ROLE_RANK[role] ?? 0
 
 export default function AdminAccountTable() {
   const { t } = useTranslation('admin')
-  const [page, setPage] = useState(0)
   const { user } = useAuth()
   const myRank = rank(user?.role)
   const viewerIsSuper = isSuperAdmin(user?.role)
-  const { data, isLoading } = useAdminAccounts(page)
+  const [search, setSearch] = useState('')
+  const q = useDebouncedValue(search).trim()
+  const [page, setPage] = usePageResetOn(q)
+  const { data, isLoading } = useAdminAccounts(page, q)
   const updateRole    = useUpdateAccountRole()
   const updatePerms   = useUpdateAccountPermissions()
   const deleteAccount = useDeleteAccount()
@@ -97,6 +102,14 @@ export default function AdminAccountTable() {
   return (
     <div className="admin-table-wrap">
       {confirmDialog}
+      <div className="admin-filters">
+        <AdminSearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder={t('searchAccountsPlaceholder')}
+          label={t('searchAccounts')}
+        />
+      </div>
       {bulkError && <div className="app-alert error" role="alert" style={{ margin: 12 }}>{bulkError}</div>}
       {notice && <BulkResultNotice notice={notice} style={{ margin: 12 }} />}
       <BulkActionBar count={sel.count} onClear={sel.clear}>
@@ -130,6 +143,9 @@ export default function AdminAccountTable() {
             </tr>
           </thead>
           <tbody>
+            {accounts.length === 0 && q && (
+              <tr><td colSpan={7} className="admin-cell-muted" style={{ textAlign: 'center', padding: 24 }}>{t('noSearchResults', { q })}</td></tr>
+            )}
             {accounts.map(a => {
               const isSelf = a.email === user?.email
               const isSuper = a.role === 'SUPER_ADMIN'
