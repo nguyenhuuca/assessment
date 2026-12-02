@@ -1,8 +1,8 @@
-task: nginx serves HLS segments (ADR-0042)
-status: done
-progress: 100
-done: ADR-0042 + spec + plan f0079e93; NH-1..NH-6 nginx applied on prod, checks pass
+task: Admin search (Video Vault + User Accounts)
+status: in_progress
+progress: 10
+done: plan docs/plans/plan-admin-search.md
 doing: -
-next: -
-plan: docs/plans/plan-nginx-hls-segments.md
-updated: 2026-11-29 21:56
+next: AS-1 BE videos search; AS-2 BE accounts search; AS-3 FE search box
+plan: docs/plans/plan-admin-search.md
+updated: 2026-12-02 21:49

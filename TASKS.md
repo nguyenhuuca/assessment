@@ -808,3 +808,9 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **NH-4** Curl acceptance checks from the spec — all spec checks pass
 - [x] **NH-5** Browser playback check (segments without `server-timing`, no Range fallback) — video 48 plays over HLS
 - [x] **NH-6** Docs: ADR-0042 Accepted, ADR-0031 note, spec Implemented, tracking, memory
+
+## Feature: Admin search — Video Vault + User Accounts (2026-12-02, [plan](docs/plans/plan-admin-search.md))
+- [ ] **AS-1** BE videos search: `q` on `GET /admin/videos` (title / sourceId / numeric id, AND status), `Specification` + shared `escapeLike` util, tests
+- [ ] **AS-2** BE accounts search: `q` on `GET /admin/accounts` (`findByUserNameContainingIgnoreCase`), tests
+- [ ] **AS-3** FE: `useDebouncedValue` hook (Comments refactored onto it), `q` in API/hooks + `keepPreviousData`, search box in both tables, no-results row, i18n en/vi, vitest
+- [ ] **AS-4** Verify (tests, coverage, vitest, build), push after approval, prod smoke, tracking — blocked by AS-1, AS-2, AS-3
