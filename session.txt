@@ -1,8 +1,8 @@
 task: Admin search (Video Vault + User Accounts)
 status: done
 progress: 100
-done: AS-1 videos search 0e1a5833; AS-2 accounts search e0d7a0e7; AS-3 FE search fdd6cd1c; AS-4 deployed b5f194c1
+done: AS-1 videos search 0e1a5833; AS-2 accounts search e0d7a0e7; AS-3 FE search fdd6cd1c; AS-4 deployed b5f194c1; search button b3b13ed0
 doing: -
-next: owner checks search in /admin/video-vault and /admin/user-accounts
+next: owner checks search button in /admin/video-vault and /admin/user-accounts
 plan: docs/plans/plan-admin-search.md
-updated: 2026-12-02 22:11
+updated: 2026-12-02 22:17
