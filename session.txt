@@ -1,8 +1,9 @@
 task: Admin search (Video Vault + User Accounts)
-status: in_progress
-progress: 10
-done: plan docs/plans/plan-admin-search.md
-doing: -
-next: AS-1 BE videos search; AS-2 BE accounts search; AS-3 FE search box
+status: blocked
+progress: 80
+done: plan fccbcbe3; AS-1 videos search 0e1a5833; AS-2 accounts search e0d7a0e7; AS-3 FE search fdd6cd1c
+doing: AS-4 verify + land
+next: push after owner approval; watch CI; prod smoke /admin/video-vault, /admin/user-accounts
+blocker: owner approval for git push
 plan: docs/plans/plan-admin-search.md
-updated: 2026-12-02 21:49
+updated: 2026-12-02 22:02
