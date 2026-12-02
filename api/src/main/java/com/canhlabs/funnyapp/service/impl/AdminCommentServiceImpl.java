@@ -17,6 +17,7 @@ import com.canhlabs.funnyapp.repo.VideoCommentRepository;
 import com.canhlabs.funnyapp.repo.VideoSourceRepository;
 import com.canhlabs.funnyapp.service.AdminCommentService;
 import com.canhlabs.funnyapp.utils.AppUtils;
+import com.canhlabs.funnyapp.utils.LikePattern;
 import com.canhlabs.funnyapp.utils.CommentAuthorUtils;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
@@ -46,7 +47,6 @@ import java.util.UUID;
 @Slf4j
 public class AdminCommentServiceImpl implements AdminCommentService {
 
-    private static final char LIKE_ESCAPE = '\\';
 
     private final VideoCommentRepository commentRepository;
     private final VideoSourceRepository videoSourceRepository;
@@ -221,18 +221,14 @@ public class AdminCommentServiceImpl implements AdminCommentService {
                 predicates.add(cb.equal(root.get("status"), status));
             }
             if (q != null && !q.isBlank()) {
-                String pattern = "%" + escapeLike(q.trim().toLowerCase()) + "%";
-                predicates.add(cb.like(cb.lower(root.get("content")), pattern, LIKE_ESCAPE));
+                String pattern = LikePattern.contains(q);
+                predicates.add(cb.like(cb.lower(root.get("content")), pattern, LikePattern.ESCAPE));
             }
             if (videoId != null && !videoId.isBlank()) {
                 predicates.add(cb.equal(root.get("videoId"), videoId.trim()));
             }
             return cb.and(predicates.toArray(new Predicate[0]));
         };
-    }
-
-    static String escapeLike(String raw) {
-        return raw.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
     private Map<String, String> loadTitles(List<VideoComment> comments) {

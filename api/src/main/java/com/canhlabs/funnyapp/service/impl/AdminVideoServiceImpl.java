@@ -19,6 +19,7 @@ import com.canhlabs.funnyapp.repo.VideoSourceRepository;
 import com.canhlabs.funnyapp.service.AdminVideoService;
 import com.canhlabs.funnyapp.service.VideoStorageService;
 import com.canhlabs.funnyapp.utils.Contract;
+import com.canhlabs.funnyapp.utils.LikePattern;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -26,6 +27,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import jakarta.persistence.criteria.Predicate;
+import org.springframework.data.jpa.domain.Specification;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 @Service
@@ -35,6 +41,7 @@ public class AdminVideoServiceImpl implements AdminVideoService {
     private static final String DRIVE_SOURCE = "google_drive";
     private static final int MAX_TITLE = 200;
     private static final int MAX_DESC = 2000;
+    private static final int MAX_ID_DIGITS = 18;
 
     private VideoSourceRepository videoSourceRepository;
     private UserRepo userRepo;
@@ -86,11 +93,31 @@ public class AdminVideoServiceImpl implements AdminVideoService {
     }
 
     @Override
-    public Page<AdminVideoDto> getVideos(Pageable pageable, VideoStatus status) {
-        Page<VideoSource> page = (status != null)
-                ? videoSourceRepository.findAllByStatus(status, pageable)
-                : videoSourceRepository.findAll(pageable);
+    public Page<AdminVideoDto> getVideos(VideoStatus status, String q, Pageable pageable) {
+        Page<VideoSource> page;
+        if (q == null || q.isBlank()) {
+            page = (status != null)
+                    ? videoSourceRepository.findAllByStatus(status, pageable)
+                    : videoSourceRepository.findAll(pageable);
+        } else {
+            page = videoSourceRepository.findAll(searchSpec(status, q), pageable);
+        }
         return page.map(this::toDto);
+    }
+
+    private static Specification<VideoSource> searchSpec(VideoStatus status, String q) {
+        return (root, query, cb) -> {
+            String pattern = LikePattern.contains(q);
+            List<Predicate> match = new ArrayList<>();
+            match.add(cb.like(cb.lower(root.get("title")), pattern, LikePattern.ESCAPE));
+            match.add(cb.like(cb.lower(root.get("sourceId")), pattern, LikePattern.ESCAPE));
+            String term = q.trim();
+            if (term.length() <= MAX_ID_DIGITS && term.chars().allMatch(c -> c >= '0' && c <= '9')) {
+                match.add(cb.equal(root.get("id"), Long.parseLong(term)));
+            }
+            Predicate any = cb.or(match.toArray(new Predicate[0]));
+            return status == null ? any : cb.and(cb.equal(root.get("status"), status), any);
+        };
     }
 
     @Override

@@ -9,7 +9,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 public interface AdminVideoService {
-    Page<AdminVideoDto> getVideos(Pageable pageable, VideoStatus status);
+    /** Blank {@code q} lists everything; otherwise matches title or source id (contains, case-insensitive), or the id when {@code q} is all digits. */
+    Page<AdminVideoDto> getVideos(VideoStatus status, String q, Pageable pageable);
     /** @return false when the video already had that status (nothing saved). */
     boolean updateStatus(Long id, VideoStatus status);
     void updatePriority(Long id, int priority);

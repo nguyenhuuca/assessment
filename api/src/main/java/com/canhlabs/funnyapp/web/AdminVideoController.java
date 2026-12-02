@@ -60,8 +60,9 @@ public class AdminVideoController {
     @GetMapping("/videos")
     public ResponseEntity<ResultObjectInfo<Page<AdminVideoDto>>> getVideos(
             @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.DESC) Pageable pageable,
-            @RequestParam(required = false) VideoStatus status) {
-        Page<AdminVideoDto> data = adminVideoService.getVideos(pageable, status);
+            @RequestParam(required = false) VideoStatus status,
+            @RequestParam(required = false) String q) {
+        Page<AdminVideoDto> data = adminVideoService.getVideos(status, q, pageable);
         return ResponseEntity.ok(ResultObjectInfo.<Page<AdminVideoDto>>builder()
                 .status(ResultStatus.SUCCESS)
                 .data(data)

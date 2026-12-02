@@ -45,10 +45,10 @@ class AdminVideoControllerTest {
     @Test
     void getVideos_noStatusFilter_returnsOkWithPage() {
         Page<AdminVideoDto> page = new PageImpl<>(List.of(adminVideoDto(1L, VideoStatus.PUBLISHED)));
-        when(adminVideoService.getVideos(any(), eq(null))).thenReturn(page);
+        when(adminVideoService.getVideos(eq(null), eq(null), any())).thenReturn(page);
 
         ResponseEntity<ResultObjectInfo<Page<AdminVideoDto>>> response =
-                controller.getVideos(PageRequest.of(0, 20), null);
+                controller.getVideos(PageRequest.of(0, 20), null, null);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(ResultStatus.SUCCESS, response.getBody().getStatus());
@@ -56,12 +56,21 @@ class AdminVideoControllerTest {
     }
 
     @Test
+    void getVideos_withQ_passesQToService() {
+        when(adminVideoService.getVideos(eq(VideoStatus.FLAGGED), eq("cat"), any())).thenReturn(Page.empty());
+
+        controller.getVideos(PageRequest.of(0, 20), VideoStatus.FLAGGED, "cat");
+
+        verify(adminVideoService).getVideos(eq(VideoStatus.FLAGGED), eq("cat"), any());
+    }
+
+    @Test
     void getVideos_withStatusFilter_passesStatusToService() {
-        when(adminVideoService.getVideos(any(), eq(VideoStatus.FLAGGED))).thenReturn(Page.empty());
+        when(adminVideoService.getVideos(eq(VideoStatus.FLAGGED), eq(null), any())).thenReturn(Page.empty());
 
-        controller.getVideos(PageRequest.of(0, 20), VideoStatus.FLAGGED);
+        controller.getVideos(PageRequest.of(0, 20), VideoStatus.FLAGGED, null);
 
-        verify(adminVideoService).getVideos(any(), eq(VideoStatus.FLAGGED));
+        verify(adminVideoService).getVideos(eq(VideoStatus.FLAGGED), eq(null), any());
     }
 
     // ── PATCH /videos/{id}/status ─────────────────────────────────────────────

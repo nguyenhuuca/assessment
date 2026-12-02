@@ -175,11 +175,6 @@ class AdminCommentServiceImplTest {
         verify(cb, never()).like(any(Expression.class), anyString(), any(Character.class));
     }
 
-    @Test
-    void escapeLike_escapesBackslashPercentUnderscore() {
-        assertThat(AdminCommentServiceImpl.escapeLike("a\\b%c_d")).isEqualTo("a\\\\b\\%c\\_d");
-    }
-
     // ── moderate ──────────────────────────────────────────────────────────────
 
     @Test

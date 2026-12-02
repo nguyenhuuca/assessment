@@ -67,7 +67,7 @@ class AdminVideoServiceImplTest {
         Pageable pageable = PageRequest.of(0, 20);
         when(videoSourceRepository.findAll(pageable)).thenReturn(Page.empty());
 
-        service.getVideos(pageable, null);
+        service.getVideos(null, null, pageable);
 
         verify(videoSourceRepository).findAll(pageable);
         verify(videoSourceRepository, never()).findAllByStatus(any(), any());
@@ -78,7 +78,7 @@ class AdminVideoServiceImplTest {
         Pageable pageable = PageRequest.of(0, 20);
         when(videoSourceRepository.findAllByStatus(VideoStatus.FLAGGED, pageable)).thenReturn(Page.empty());
 
-        service.getVideos(pageable, VideoStatus.FLAGGED);
+        service.getVideos(VideoStatus.FLAGGED, null, pageable);
 
         verify(videoSourceRepository).findAllByStatus(VideoStatus.FLAGGED, pageable);
         verify(videoSourceRepository, never()).findAll(any(Pageable.class));
@@ -92,7 +92,7 @@ class AdminVideoServiceImplTest {
         Pageable pageable = PageRequest.of(0, 20);
         when(videoSourceRepository.findAll(pageable)).thenReturn(new PageImpl<>(List.of(source)));
 
-        Page<AdminVideoDto> result = service.getVideos(pageable, null);
+        Page<AdminVideoDto> result = service.getVideos(null, null, pageable);
 
         assertEquals(1, result.getContent().size());
         AdminVideoDto dto = result.getContent().get(0);
@@ -316,7 +316,7 @@ class AdminVideoServiceImplTest {
         Pageable pageable = PageRequest.of(0, 10);
         when(videoSourceRepository.findAll(pageable)).thenReturn(new PageImpl<>(List.of(source)));
 
-        assertEquals("the desc", service.getVideos(pageable, null).getContent().get(0).getDescription());
+        assertEquals("the desc", service.getVideos(null, null, pageable).getContent().get(0).getDescription());
     }
 
     // ── deleteVideo ───────────────────────────────────────────────────────────
@@ -531,12 +531,131 @@ class AdminVideoServiceImplTest {
         Pageable pageable = PageRequest.of(0, 20);
         when(videoSourceRepository.findAll(pageable)).thenReturn(new PageImpl<>(List.of(drive, yt)));
 
-        List<AdminVideoDto> out = service.getVideos(pageable, null).getContent();
+        List<AdminVideoDto> out = service.getVideos(null, null, pageable).getContent();
 
         assertEquals(HlsStatus.ERROR, out.get(0).getHlsStatus());
         assertEquals("TIMEOUT", out.get(0).getHlsError());
         assertNull(out.get(1).getHlsStatus());
         assertNull(out.get(1).getHlsError());
+    }
+
+    // ── getVideos search ──────────────────────────────────────────────────────
+
+    private static final class SpecProbe {
+        final jakarta.persistence.criteria.CriteriaBuilder cb = org.mockito.Mockito.mock(jakarta.persistence.criteria.CriteriaBuilder.class);
+        final jakarta.persistence.criteria.Path<Object> title = pathMock();
+        final jakarta.persistence.criteria.Path<Object> sourceId = pathMock();
+        final jakarta.persistence.criteria.Path<Object> id = pathMock();
+        final jakarta.persistence.criteria.Path<Object> status = pathMock();
+        final jakarta.persistence.criteria.Expression<String> lowTitle = exprMock();
+        final jakarta.persistence.criteria.Expression<String> lowSource = exprMock();
+        final jakarta.persistence.criteria.Predicate predicate = org.mockito.Mockito.mock(jakarta.persistence.criteria.Predicate.class);
+
+        @SuppressWarnings("unchecked")
+        private static jakarta.persistence.criteria.Path<Object> pathMock() {
+            return org.mockito.Mockito.mock(jakarta.persistence.criteria.Path.class);
+        }
+
+        @SuppressWarnings("unchecked")
+        private static jakarta.persistence.criteria.Expression<String> exprMock() {
+            return org.mockito.Mockito.mock(jakarta.persistence.criteria.Expression.class);
+        }
+
+        @SuppressWarnings({"unchecked", "rawtypes"})
+        void apply(org.springframework.data.jpa.domain.Specification<VideoSource> spec) {
+            jakarta.persistence.criteria.Root root = org.mockito.Mockito.mock(jakarta.persistence.criteria.Root.class);
+            org.mockito.Mockito.lenient().when(root.get("title")).thenReturn(title);
+            org.mockito.Mockito.lenient().when(root.get("sourceId")).thenReturn(sourceId);
+            org.mockito.Mockito.lenient().when(root.get("id")).thenReturn(id);
+            org.mockito.Mockito.lenient().when(root.get("status")).thenReturn(status);
+            org.mockito.Mockito.lenient().when(cb.lower((jakarta.persistence.criteria.Expression) title)).thenReturn(lowTitle);
+            org.mockito.Mockito.lenient().when(cb.lower((jakarta.persistence.criteria.Expression) sourceId)).thenReturn(lowSource);
+            org.mockito.Mockito.lenient().when(cb.like(org.mockito.ArgumentMatchers.<jakarta.persistence.criteria.Expression<String>>any(),
+                    org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.eq('\\'))).thenReturn(predicate);
+            org.mockito.Mockito.lenient().when(cb.equal(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(Object.class))).thenReturn(predicate);
+            org.mockito.Mockito.lenient().when(cb.or(org.mockito.ArgumentMatchers.<jakarta.persistence.criteria.Predicate[]>any())).thenReturn(predicate);
+            org.mockito.Mockito.lenient().when(cb.and(org.mockito.ArgumentMatchers.<jakarta.persistence.criteria.Predicate[]>any())).thenReturn(predicate);
+            spec.toPredicate(root, org.mockito.Mockito.mock(jakarta.persistence.criteria.CriteriaQuery.class), cb);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private SpecProbe runSearch(VideoStatus status, String q) {
+        Pageable pageable = PageRequest.of(0, 20);
+        when(videoSourceRepository.findAll(any(org.springframework.data.jpa.domain.Specification.class), any(Pageable.class)))
+                .thenReturn(Page.empty());
+        service.getVideos(status, q, pageable);
+        org.mockito.ArgumentCaptor<org.springframework.data.jpa.domain.Specification<VideoSource>> cap =
+                org.mockito.ArgumentCaptor.forClass(org.springframework.data.jpa.domain.Specification.class);
+        verify(videoSourceRepository).findAll(cap.capture(), eq(pageable));
+        SpecProbe probe = new SpecProbe();
+        probe.apply(cap.getValue());
+        return probe;
+    }
+
+    @Test
+    void getVideos_blankQ_keepsOldBehaviour() {
+        Pageable pageable = PageRequest.of(0, 20);
+        when(videoSourceRepository.findAllByStatus(VideoStatus.FLAGGED, pageable)).thenReturn(Page.empty());
+        when(videoSourceRepository.findAll(pageable)).thenReturn(Page.empty());
+
+        service.getVideos(VideoStatus.FLAGGED, "   ", pageable);
+        service.getVideos(null, "", pageable);
+
+        verify(videoSourceRepository).findAllByStatus(VideoStatus.FLAGGED, pageable);
+        verify(videoSourceRepository).findAll(pageable);
+        verify(videoSourceRepository, never()).findAll(any(org.springframework.data.jpa.domain.Specification.class), any(Pageable.class));
+    }
+
+    @Test
+    void getVideos_titleMatchIsCaseInsensitiveContains() {
+        SpecProbe p = runSearch(null, "  Funny CAT ");
+
+        verify(p.cb).like(p.lowTitle, "%funny cat%", '\\');
+        verify(p.cb, never()).equal(any(), any(Object.class));
+    }
+
+    @Test
+    void getVideos_matchesSourceId() {
+        SpecProbe p = runSearch(null, "dQw4w9WgXcQ");
+
+        verify(p.cb).like(p.lowSource, "%dqw4w9wgxcq%", '\\');
+    }
+
+    @Test
+    void getVideos_numericQ_alsoMatchesId() {
+        SpecProbe p = runSearch(null, " 42 ");
+
+        verify(p.cb).equal(p.id, 42L);
+    }
+
+    @Test
+    void getVideos_overlongDigits_doesNotMatchId() {
+        SpecProbe p = runSearch(null, "9".repeat(30));
+
+        verify(p.cb, never()).equal(any(), any(Object.class));
+    }
+
+    @Test
+    void getVideos_wildcardsAreLiteral() {
+        SpecProbe p = runSearch(null, "50%_Off");
+
+        verify(p.cb).like(p.lowTitle, "%50\\%\\_off%", '\\');
+    }
+
+    @Test
+    void getVideos_qCombinedWithStatus() {
+        SpecProbe p = runSearch(VideoStatus.FLAGGED, "cat");
+
+        verify(p.cb).equal(p.status, VideoStatus.FLAGGED);
+        verify(p.cb).like(p.lowTitle, "%cat%", '\\');
+    }
+
+    @Test
+    void getVideos_longQ_isTruncatedTo100() {
+        SpecProbe p = runSearch(null, "a".repeat(150));
+
+        verify(p.cb).like(p.lowTitle, "%" + "a".repeat(100) + "%", '\\');
     }
 
     // ── getStats ──────────────────────────────────────────────────────────────
