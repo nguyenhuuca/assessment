@@ -8986,7 +8986,7 @@
 <tbody>
 <tr>
 <td>Status</td>
-<td>📋 Ready (planned 2026-12-02)</td>
+<td>✅ Done (deployed b5f194c1, 2026-12-02)</td>
 </tr>
 <tr>
 <td>Date</td>
@@ -9055,6 +9055,7 @@
 <li><strong>No index / <code>pg_trgm</code>:</strong> tables are small (tens of videos, few users); a sequential scan is fine. Revisit only if the admin list gets slow.</li>
 <li><strong>Client:</strong> extract the inline debounce into <code>hooks/useDebouncedValue.js</code> (3rd use → shared hook) and switch <code>AdminCommentTable</code> to it. Search term is local state (not in the URL). Use <code>placeholderData: keepPreviousData</code> so typing does not flash the full-page spinner. Page resets to 0 when <code>q</code> changes.</li>
 <li>Empty result shows a "No results for “…”" row, not the empty-table state.</li>
+<li><strong>Change 2026-12-02 (owner):</strong> Video Vault and User Accounts search on <strong>submit only</strong> (Search button or Enter; clear resets), not on debounce, to keep server load down. <code>#48</code> searches id 48. Comments keeps its debounced search.</li>
 </ul>
 <h2 id="tasks">Tasks<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h2>
 <p>Each task merges to <code>main</code> on its own (the API ignores an unknown <code>q</code> until the backend lands, and <code>q</code> is optional server-side).</p>
