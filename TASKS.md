@@ -813,4 +813,4 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **AS-1** BE videos search: `q` on `GET /admin/videos` (title / sourceId / numeric id, AND status), `Specification` + shared `escapeLike` util, tests (0e1a5833)
 - [x] **AS-2** BE accounts search: `q` on `GET /admin/accounts` (`findByUserNameContainingIgnoreCase`), tests (e0d7a0e7)
 - [x] **AS-3** FE: `useDebouncedValue` hook (Comments refactored onto it), `q` in API/hooks + `keepPreviousData`, search box in both tables, no-results row, i18n en/vi, vitest (fdd6cd1c)
-- [ ] **AS-4** Verify (tests, coverage, vitest, build), push after approval, prod smoke, tracking — blocked by AS-1, AS-2, AS-3
+- [x] **AS-4** Verify (tests, coverage, vitest, build), push after approval, prod smoke, tracking — CI green b5f194c1, prod health UP, new jar + FE bundle live; owner UI check pending

@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | 📋 Ready (planned 2026-12-02) |
+| Status | ✅ Done (deployed b5f194c1, 2026-12-02) |
 | Date | 2026-12-02 |
 | Size | Small feature (~1 day): plan only, no PRD / sequence diagram |
 | Related | [ADR-0007](../adr/0007-admin-dashboard.md) (admin dashboard), [ADR-0041](../adr/0041-url-routing.md) (`/admin/<tab>`) |
