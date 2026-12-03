@@ -1,8 +1,8 @@
-task: Admin search (Video Vault + User Accounts)
+task: Job-failed notifications to admins (+ admin search tweaks)
 status: done
 progress: 100
-done: AS-1 videos search 0e1a5833; AS-2 accounts search e0d7a0e7; AS-3 FE search fdd6cd1c; AS-4 deployed b5f194c1; search button b3b13ed0
+done: search button b3b13ed0; search box 260px 4d65838c; JOB_FAILED admin notification 418bdd04
 doing: -
-next: owner checks search button in /admin/video-vault and /admin/user-accounts
-plan: docs/plans/plan-admin-search.md
-updated: 2026-12-02 22:17
+next: owner checks a failed job shows in the Admin notification tab
+plan: -
+updated: 2026-12-03 07:28
