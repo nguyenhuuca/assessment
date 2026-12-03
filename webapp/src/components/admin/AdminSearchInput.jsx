@@ -16,11 +16,11 @@ export default function AdminSearchInput({ value, onChange, onSubmit, placeholde
     onSubmit('')
   }
   return (
-    <form role="search" onSubmit={submit} style={{ display: 'flex', gap: 8, alignItems: 'center', flex: '1 1 300px' }}>
-      <div className="admin-search-box" style={{ position: 'relative', display: 'flex', alignItems: 'center', flex: 1 }}>
+    <form role="search" className="admin-search-form" onSubmit={submit}>
+      <div className="admin-search-box">
         <input
           className="app-input"
-          style={{ width: '100%', paddingRight: value ? 36 : undefined }}
+          style={value ? { paddingRight: 36 } : undefined}
           placeholder={placeholder}
           aria-label={label}
           value={value}
@@ -38,7 +38,7 @@ export default function AdminSearchInput({ value, onChange, onSubmit, placeholde
           </button>
         )}
       </div>
-      <button type="submit" className="app-btn secondary admin-search-submit" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+      <button type="submit" className="app-btn secondary admin-search-submit">
         <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 18 }}>search</span>
         <span>{t('searchButton')}</span>
       </button>

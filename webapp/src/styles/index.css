@@ -2525,6 +2525,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent-cyan); 
 .admin-filters .admin-status-select:focus,
 .drive-time-filter .admin-status-select:focus { border-color: var(--accent-cyan); outline: none; }
 .admin-filters .app-input { width: 260px; max-width: 100%; }
+/* Admin search (Video Vault, User Accounts): fixed-width box + Search button, never stretches across the row */
+.admin-search-form { display: flex; gap: 8px; align-items: center; max-width: 100%; }
+.admin-search-box { position: relative; display: flex; align-items: center; min-width: 0; }
+.admin-filters .admin-search-submit { height: 34px; display: inline-flex; align-items: center; gap: 4px; }
 .drive-sync-toolbar .app-btn { height: 34px; }
 .admin-comment-text {
   display: -webkit-box;
