@@ -68,6 +68,27 @@ describe('payment notifications', () => {
   })
 })
 
+describe('JOB_FAILED', () => {
+  const job = o => ({ type: 'JOB_FAILED', snippet: 'db-backup-daily', reason: 'IOException: disk full', actorCount: 1, ...o })
+
+  it('shows the job name and error, and the count when grouped', async () => {
+    await i18n.changeLanguage('en')
+    expect(notificationTitle(job())).toBe('Job “db-backup-daily” failed: IOException: disk full')
+    expect(notificationTitle(job({ actorCount: 3, reason: null }))).toBe('Job “db-backup-daily” failed 3 times')
+    expect(notificationTitle(job({ reason: 'x'.repeat(300) })).length).toBeLessThan(200)
+  })
+
+  it('renders in vi', async () => {
+    await i18n.changeLanguage('vi')
+    expect(notificationTitle(job())).toContain('bị fail')
+  })
+
+  it('opens the admin view for admins only', () => {
+    expect(notificationNav(job(), true, true)).toBe('admin')
+    expect(notificationNav(job(), true, false)).toBeNull()
+  })
+})
+
 describe('notificationNav', () => {
   it('opens the report page for admins only', () => {
     expect(notificationNav({ type: 'REPORT_CLOSED' }, true)).toBe('report')

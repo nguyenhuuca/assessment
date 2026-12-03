@@ -136,9 +136,10 @@ class NotificationServiceImplTest {
     }
 
     @Test
-    void adminTypes_areReportAndPaymentTypes_andDerivedQueriesParse() {
+    void adminTypes_areReportPaymentAndJobTypes_andDerivedQueriesParse() {
         assertThat(NotificationType.ADMIN_TYPES).containsExactlyInAnyOrder(NotificationType.REPORT_CLOSED,
-                NotificationType.DONATION_RECEIVED, NotificationType.PREMIUM_PURCHASED, NotificationType.PAYMENT_UNDERPAID);
+                NotificationType.DONATION_RECEIVED, NotificationType.PREMIUM_PURCHASED, NotificationType.PAYMENT_UNDERPAID,
+                NotificationType.JOB_FAILED);
         new PartTree("findByUserIdAndTypeInOrderByUpdatedAtDesc", Notification.class);
         new PartTree("findByUserIdAndTypeNotInOrderByUpdatedAtDesc", Notification.class);
     }

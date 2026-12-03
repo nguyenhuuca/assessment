@@ -157,7 +157,8 @@ export default function AppShell() {
   function openNotification(n) {
     const nav = notificationNav(n, reporter, user?.isAdmin)
     if (nav) {
-      goNav(nav)
+      // A failed job opens Admin → Scheduled jobs, where its run history shows the error
+      goNav(nav, n.type === 'JOB_FAILED' ? { adminTab: 'SCHEDULED_JOBS' } : undefined)
       return
     }
     if (n?.type === 'REPORT_CLOSED') return

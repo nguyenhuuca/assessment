@@ -4,8 +4,10 @@ import com.canhlabs.funnyapp.dto.admin.JobRunDto;
 import com.canhlabs.funnyapp.entity.JobRun;
 import com.canhlabs.funnyapp.enums.JobRunResult;
 import com.canhlabs.funnyapp.enums.JobTrigger;
+import com.canhlabs.funnyapp.event.JobFailedEvent;
 import com.canhlabs.funnyapp.repo.JobRunRepository;
 import com.canhlabs.funnyapp.service.JobRunService;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,15 +35,18 @@ public class JobRunServiceImpl implements JobRunService {
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
     private final JobRunRepository repository;
+    private final ApplicationEventPublisher events;
 
-    public JobRunServiceImpl(JobRunRepository repository) {
+    public JobRunServiceImpl(JobRunRepository repository, ApplicationEventPublisher events) {
         this.repository = repository;
+        this.events = events;
     }
 
     @Override
     @Transactional
     public void record(String jobName, JobTrigger trigger, JobRunResult result, Instant startedAt, Instant finishedAt,
                        Throwable error) {
+        String errorText = error == null ? null : describe(error);
         repository.save(JobRun.builder()
                 .jobName(jobName)
                 .trigger(trigger)
@@ -49,9 +54,13 @@ public class JobRunServiceImpl implements JobRunService {
                 .startedAt(startedAt)
                 .finishedAt(finishedAt)
                 .durationMs(Math.max(0, Duration.between(startedAt, finishedAt).toMillis()))
-                .error(error == null ? null : describe(error))
+                .error(errorText)
                 .build());
         repository.deleteOlderThanNewest(jobName, KEEP_PER_JOB);
+        if (result == JobRunResult.FAILED) {
+            // Admin notification after commit (JobFailedNotificationListener); error text is already masked
+            events.publishEvent(new JobFailedEvent(jobName, trigger, errorText));
+        }
     }
 
     @Override

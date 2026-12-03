@@ -132,6 +132,12 @@ public class NotificationDigestService {
         if (n.getType() == NotificationType.REPORT_CLOSED) {
             return describeReportClosed(n, locale);
         }
+        if (n.getType() == NotificationType.JOB_FAILED) {
+            // Error text stays out of the email; the run history in Admin → Scheduled jobs has it
+            Object job = n.getPayload() == null ? null : n.getPayload().get("snippet");
+            return msg("mail.digest.item.jobFailed", locale, job == null ? "" : job.toString(),
+                    String.valueOf(Math.max(1, n.getActorCount())));
+        }
         if (n.getType() == NotificationType.COMMENT_REMOVED) {
             Object reason = n.getPayload() == null ? null : n.getPayload().get("reason");
             return reason == null ? msg("mail.digest.item.removed", locale)

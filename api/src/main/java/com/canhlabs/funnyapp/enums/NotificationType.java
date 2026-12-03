@@ -12,8 +12,9 @@ public enum NotificationType {
     REPORT_CLOSED,
     DONATION_RECEIVED,
     PREMIUM_PURCHASED,
-    PAYMENT_UNDERPAID;
+    PAYMENT_UNDERPAID,
+    JOB_FAILED;
 
     /** Types produced by admin features; the notification dropdown lists them under its Admin tab. */
-    public static final Set<NotificationType> ADMIN_TYPES = EnumSet.of(REPORT_CLOSED, DONATION_RECEIVED, PREMIUM_PURCHASED, PAYMENT_UNDERPAID);
+    public static final Set<NotificationType> ADMIN_TYPES = EnumSet.of(REPORT_CLOSED, DONATION_RECEIVED, PREMIUM_PURCHASED, PAYMENT_UNDERPAID, JOB_FAILED);
 }

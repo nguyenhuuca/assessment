@@ -22,5 +22,7 @@
   "donationReceived": "New donation {{amount}} from {{name}} ({{code}})",
   "premiumPurchased": "Premium purchased: {{amount}} from {{name}} ({{code}})",
   "paymentUnderpaid": "Underpaid order {{code}}: received {{paid}}",
+  "jobFailed": "Job “{{job}}” failed",
+  "jobFailedMany": "Job “{{job}}” failed {{count}} times",
   "anonymous": "Anonymous"
 }

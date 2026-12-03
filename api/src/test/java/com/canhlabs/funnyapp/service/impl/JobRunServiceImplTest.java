@@ -4,6 +4,7 @@ import com.canhlabs.funnyapp.dto.admin.JobRunDto;
 import com.canhlabs.funnyapp.entity.JobRun;
 import com.canhlabs.funnyapp.enums.JobRunResult;
 import com.canhlabs.funnyapp.enums.JobTrigger;
+import com.canhlabs.funnyapp.event.JobFailedEvent;
 import com.canhlabs.funnyapp.repo.JobRunRepository;
 import com.canhlabs.funnyapp.service.JobRunService;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,6 +14,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -36,11 +39,12 @@ class JobRunServiceImplTest {
     private static final Instant END = Instant.parse("2026-11-18T03:00:02.500Z");
 
     @Mock JobRunRepository repository;
+    @Mock ApplicationEventPublisher events;
     JobRunServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new JobRunServiceImpl(repository);
+        service = new JobRunServiceImpl(repository, events);
     }
 
     private JobRun saved() {
@@ -64,6 +68,23 @@ class JobRunServiceImplTest {
         InOrder order = inOrder(repository);
         order.verify(repository).save(any(JobRun.class));
         order.verify(repository).deleteOlderThanNewest("db-backup-daily", JobRunService.KEEP_PER_JOB);
+    }
+
+    @Test
+    void record_failure_publishesJobFailedEventWithMaskedError() {
+        service.record("sync", JobTrigger.SCHEDULE, JobRunResult.FAILED, START, END,
+                new IllegalStateException("token=abc broke"));
+
+        verify(events).publishEvent(new JobFailedEvent("sync", JobTrigger.SCHEDULE,
+                "IllegalStateException: token=*** broke"));
+    }
+
+    @Test
+    void record_successOrSkipped_publishesNothing() {
+        service.record("sync", JobTrigger.SCHEDULE, JobRunResult.SUCCESS, START, END, null);
+        service.record("sync", JobTrigger.SCHEDULE, JobRunResult.SKIPPED, START, START, null);
+
+        verify(events, never()).publishEvent(any(Object.class));
     }
 
     @Test

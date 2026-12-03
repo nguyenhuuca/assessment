@@ -21,5 +21,7 @@
   "donationReceived": "Donation mới {{amount}} từ {{name}} ({{code}})",
   "premiumPurchased": "Đã mua Premium: {{amount}} từ {{name}} ({{code}})",
   "paymentUnderpaid": "Đơn {{code}} chuyển thiếu: đã nhận {{paid}}",
+  "jobFailed": "Job “{{job}}” bị fail",
+  "jobFailedMany": "Job “{{job}}” bị fail {{count}} lần",
   "anonymous": "Ẩn danh"
 }

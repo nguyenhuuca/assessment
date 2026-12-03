@@ -161,6 +161,21 @@ class NotificationDigestServiceTest {
                 .contains("- Report \"Old idea\" của bạn đã được đóng\n");
     }
 
+    @Test
+    void body_jobFailedShowsJobAndCount_withoutErrorText_inBothLanguages() {
+        Notification once = suggestion(NotificationType.JOB_FAILED, "db-backup-daily", "IOException: secret path");
+        once.setActorCount(1);
+        Notification many = suggestion(NotificationType.JOB_FAILED, "drive-sync", null);
+        many.setActorCount(4);
+
+        assertThat(service.body(List.of(once, many), I18nConfig.EN))
+                .contains("- Job \"db-backup-daily\" failed (1 times)\n")
+                .contains("- Job \"drive-sync\" failed (4 times)\n")
+                .doesNotContain("IOException")
+                .doesNotContain("replied");
+        assertThat(service.body(List.of(many), I18nConfig.VI)).contains("- Job \"drive-sync\" bị fail (4 lần)\n");
+    }
+
     // ── digest ────────────────────────────────────────────────────────────────
 
     @Test

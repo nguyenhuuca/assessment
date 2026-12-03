@@ -28,6 +28,15 @@ export function notificationTitle(n) {
     const key = { DONATION_RECEIVED: 'donationReceived', PREMIUM_PURCHASED: 'premiumPurchased', PAYMENT_UNDERPAID: 'paymentUnderpaid' }[n.type]
     return i18n.t(`notifications:${key}`, params)
   }
+  if (n.type === 'JOB_FAILED') {
+    // snippet = job name, reason = masked one-line error (server side); repeated unread failures are grouped
+    const err = n.reason && n.reason.length > 160 ? `${n.reason.slice(0, 159)}…` : n.reason
+    const count = n.actorCount ?? 1
+    const head = count > 1
+      ? i18n.t('notifications:jobFailedMany', { job: n.snippet ?? '', count })
+      : i18n.t('notifications:jobFailed', { job: n.snippet ?? '' })
+    return err ? `${head}: ${err}` : head
+  }
   if (n.type === 'COMMENT_REMOVED') {
     return i18n.t('notifications:removed', { reason: reasonLabel(n.reason) })
   }
@@ -38,11 +47,12 @@ export function notificationTitle(n) {
     : i18n.t('notifications:replyOne', { actor })
 }
 
-/** Nav key a notification opens, or null when it opens a video (or nothing). The report page needs CONTRIBUTOR or above; payment types open the admin view. */
+/** Nav key a notification opens, or null when it opens a video (or nothing). The report page needs CONTRIBUTOR or above; payment and job types open the admin view. */
 export function notificationNav(n, canReport, isAdmin) {
   if (n?.type === 'SUGGESTION_APPROVED' || n?.type === 'SUGGESTION_REJECTED') return 'history'
   if (n?.type === 'REPORT_CLOSED') return canReport ? 'report' : null
   if (n?.type === 'DONATION_RECEIVED' || n?.type === 'PREMIUM_PURCHASED' || n?.type === 'PAYMENT_UNDERPAID') return isAdmin ? 'admin' : null
+  if (n?.type === 'JOB_FAILED') return isAdmin ? 'admin' : null
   return null
 }
 
