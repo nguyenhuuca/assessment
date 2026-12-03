@@ -5937,6 +5937,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#run-2-heavier-load-ip-whitelisted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run 2: heavier load (IP whitelisted)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Run 2: heavier load (IP whitelisted)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#steady-rate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Steady rate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bursts-everyone-opens-the-link-at-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bursts (everyone opens the link at once)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#after-the-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        After the test
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-1-light-load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run 1: light load
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#scenario" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5987,10 +6048,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-13-reqs-means-in-users" class="md-nav__link">
+  <a href="#what-the-rates-mean-in-users" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What 13 req/s means in users
+        What the rates mean in users
       
     </span>
   </a>
@@ -9109,6 +9170,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#run-2-heavier-load-ip-whitelisted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run 2: heavier load (IP whitelisted)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Run 2: heavier load (IP whitelisted)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#steady-rate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Steady rate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bursts-everyone-opens-the-link-at-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bursts (everyone opens the link at once)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#after-the-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        After the test
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-1-light-load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run 1: light load
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#scenario" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -9159,10 +9281,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-13-reqs-means-in-users" class="md-nav__link">
+  <a href="#what-the-rates-mean-in-users" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What 13 req/s means in users
+        What the rates mean in users
       
     </span>
   </a>
@@ -9254,17 +9376,134 @@
 </tr>
 <tr>
 <td>Result</td>
-<td><strong>0 errors up to 13 req/s, latency flat, server mostly idle.</strong> The real limit was not reached</td>
+<td>Run 1: 0 errors up to 13 req/s. Run 2 (test IP whitelisted): <strong>100 req/s steady with 0.2 % client timeouts, CPU near 100 %</strong>; bursts of 50/100 visitors OK, <strong>200 visitors at once is the limit</strong> (p95 12.7 s, liveness probe missed once)</td>
 </tr>
 </tbody>
 </table>
 <h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
+<p><strong>Run 2 (12:38–12:45 UTC, test IP whitelisted in the rate-limit jail for the run, removed afterwards):</strong></p>
+<ul>
+<li><strong>Steady load:</strong> 25, 50 and 100 req/s for 60 s each. Server-side 0 errors (nginx logged every request as 200/206). On the client, 0.1–0.2 % of requests timed out at 30 s and p95 was ≈ 1.0–1.4 s at every rate, while Spring answered in 5–20 ms on average. At 100 req/s (≈ 380 users watching, or ≈ 5 new visitors per second) the 1 vCPU was at 0–30 % idle: <strong>near its limit</strong>.</li>
+<li><strong>Bursts</strong> (N visitors open the link in the same instant, 10 requests each):
+        - 50 visitors: done in 9.9 s, 0 errors, p95 4.2 s.
+        - 100 visitors: done in 23.4 s, 0 errors, p95 6.7 s.
+        - 200 visitors: done in 30.9 s, 3 timeouts, <strong>p95 12.7 s</strong>; CPU 0 % idle, the localhost liveness probe missed its 5 s timeout once, JVM RSS grew 378 → 476 MB. The app recovered by itself (no restart, no OOM).</li>
+<li>The API host goes through Cloudflare (<code>cf-ray … SIN</code>) while <code>funnyapp.canh-labs.com</code> (shell and assets) is direct. The p95 ≈ 1.3 s and the rare 30 s timeouts appear only on the Cloudflare host, already at 25 req/s with the CPU half idle, so they come from the client ↔ Cloudflare ↔ origin path, not from Spring.</li>
+</ul>
+<p><strong>Run 1 (00:38–00:42 UTC, below the rate-limit jail):</strong></p>
 <ul>
 <li>Up to <strong>13 requests/second</strong> (≈ <strong>40 new visitors per minute</strong>, or ≈ <strong>50 users watching and swiping at the same time</strong>): 0 errors, p50 ≈ 100 ms, p95 ≤ 190 ms.</li>
 <li>Server stayed mostly idle: CPU 80–90 % idle, load average 0.3–0.5, JVM RSS ≈ 380 MB and flat.</li>
 <li>The test stopped at 13 req/s on purpose: the nginx rate-limit jail (fail2ban) bans a single IP above a per-minute request count, and the test ran from one IP. The breaking point is still unknown.</li>
 <li>Side finding: <code>/actuator/health</code> takes ≈ 2.3 s even when idle, while <code>/actuator/health/liveness</code> (30 ms) and <code>/readiness</code> (7 ms) are fast.</li>
 </ul>
+<h2 id="run-2-heavier-load-ip-whitelisted">Run 2: heavier load (IP whitelisted)<a class="headerlink" href="#run-2-heavier-load-ip-whitelisted" title="Permanent link">&para;</a></h2>
+<h3 id="steady-rate">Steady rate<a class="headerlink" href="#steady-rate" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Rate</th>
+<th>Requests</th>
+<th>Client errors</th>
+<th>p50</th>
+<th>p95</th>
+<th>max</th>
+<th>Data</th>
+<th>CPU idle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>25 req/s × 60 s</td>
+<td>1501</td>
+<td>2 timeouts (0.1 %)</td>
+<td>103 ms</td>
+<td>1000 ms</td>
+<td>30.4 s</td>
+<td>665 MB</td>
+<td>45–80 %</td>
+</tr>
+<tr>
+<td>50 req/s × 60 s</td>
+<td>3001</td>
+<td>4 timeouts (0.1 %)</td>
+<td>104 ms</td>
+<td>1291 ms</td>
+<td>30.9 s</td>
+<td>1327 MB</td>
+<td>45–90 %</td>
+</tr>
+<tr>
+<td>100 req/s × 60 s</td>
+<td>6001</td>
+<td>11 timeouts (0.2 %)</td>
+<td>123 ms</td>
+<td>998 ms</td>
+<td>30.8 s</td>
+<td>2658 MB</td>
+<td>0–33 %</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Static files on the direct host (<code>page</code>, <code>js</code>, <code>css</code>) stayed at p95 ≤ 151 ms at every rate.</li>
+<li>Everything on the Cloudflare host (<code>list</code>, <code>payments/config</code>, <code>reaction</code>, <code>playlist</code>, segments, Range) had p95 ≈ 1.2–1.7 s and all the timeouts.</li>
+<li>Spring's own timings (<code>http_server_requests_seconds</code>, since the 00:26 restart): average 4 ms (<code>payments/config</code>), 6 ms (<code>list</code>), 10 ms (<code>playlist</code>), 13 ms (<code>reaction</code>), 18 ms (Range stream). The max during all runs was 1.5 s (Range stream), reached in the 200-visitor burst.</li>
+<li>nginx <code>error.log</code> had no entry in the test window; the access log shows every test request answered 200 or 206.</li>
+<li>At 100 req/s the stream was ≈ 354 Mbit/s, mostly video segments.</li>
+</ul>
+<h3 id="bursts-everyone-opens-the-link-at-once">Bursts (everyone opens the link at once)<a class="headerlink" href="#bursts-everyone-opens-the-link-at-once" title="Permanent link">&para;</a></h3>
+<p>The client sends at most 200 requests in parallel, so a burst is drained through 200 connections, roughly like 200 browsers opening the page at once with one connection each.</p>
+<table>
+<thead>
+<tr>
+<th>Visitors</th>
+<th>Requests</th>
+<th>Wall time</th>
+<th>Errors</th>
+<th>p50</th>
+<th>p95</th>
+<th>max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50</td>
+<td>500</td>
+<td>9.9 s</td>
+<td>0</td>
+<td>2.3 s</td>
+<td>4.2 s</td>
+<td>9.9 s</td>
+</tr>
+<tr>
+<td>100</td>
+<td>1000</td>
+<td>23.4 s</td>
+<td>0</td>
+<td>3.5 s</td>
+<td>6.7 s</td>
+<td>23.3 s</td>
+</tr>
+<tr>
+<td>200</td>
+<td>2000</td>
+<td>30.9 s</td>
+<td>3 timeouts</td>
+<td>6.3 s</td>
+<td>12.7 s</td>
+<td>30.8 s</td>
+</tr>
+</tbody>
+</table>
+<p>Server during the 200-visitor burst: CPU 0 % idle for ≈ 10 s, load 1.45, memory available fell to 82 MB, JVM RSS 378 → 476 MB, and one localhost <code>/actuator/health/liveness</code> call did not answer within 5 s. Right after, liveness answered in 5–8 ms, nothing was killed and no OOM was logged. The script's stop rule (p95 &gt; 8 s) ended the run there.</p>
+<h3 id="after-the-test">After the test<a class="headerlink" href="#after-the-test" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The whitelist was removed (<code>ignoreip</code> is empty again) and no IP was banned.</li>
+<li>Liveness answered in 5–8 ms and the public <code>video-stream/list</code> answered 200.</li>
+<li>Swap use 461 → 511 MB, JVM RSS settled at ≈ 442 MB.</li>
+</ul>
+<h2 id="run-1-light-load">Run 1: light load<a class="headerlink" href="#run-1-light-load" title="Permanent link">&para;</a></h2>
 <h2 id="scenario">Scenario<a class="headerlink" href="#scenario" title="Permanent link">&para;</a></h2>
 <p>A "visit" is the set of requests a guest browser sends to our servers when it opens <code>/v/48</code>, captured from the Chrome Network tab on 2026-12-03. Each request in the list was sent in turn, so every 10 requests is one full visit.</p>
 <table>
@@ -9486,7 +9725,7 @@
 </tbody>
 </table>
 <p>No ban happened during the test (checked after each run).</p>
-<h2 id="what-13-reqs-means-in-users">What 13 req/s means in users<a class="headerlink" href="#what-13-reqs-means-in-users" title="Permanent link">&para;</a></h2>
+<h2 id="what-the-rates-mean-in-users">What the rates mean in users<a class="headerlink" href="#what-the-rates-mean-in-users" title="Permanent link">&para;</a></h2>
 <p>Based on the browser capture:</p>
 <ul>
 <li><strong>Opening the link:</strong> ≈ 20 requests to our servers in the first 5–10 s (shell, assets, API calls, playlist and all 4 segments of the 30 s video, Range preloads of the next 2 videos).</li>
@@ -9496,28 +9735,37 @@
 <thead>
 <tr>
 <th>Traffic pattern</th>
-<th>13 req/s equals</th>
+<th>13 req/s</th>
+<th>100 req/s</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>New visitors opening the link at a steady pace</td>
-<td>≈ 0.65 per second, ≈ <strong>40 per minute</strong></td>
+<td>≈ 0.65/s, ≈ <strong>40 per minute</strong></td>
+<td>≈ 5/s, ≈ <strong>300 per minute</strong></td>
 </tr>
 <tr>
 <td>Users watching and swiping at the same time</td>
 <td>≈ <strong>50 users</strong></td>
+<td>≈ <strong>380 users</strong></td>
 </tr>
 <tr>
-<td>Users who opened the page and are just watching their buffered video</td>
-<td>more than 50: a playing video with a full buffer sends almost nothing</td>
+<td>Users just watching their buffered video</td>
+<td>more than the row above: a playing video with a full buffer sends almost nothing</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Everyone opening the link in the same second</td>
+<td>—</td>
+<td>up to ≈ 100 is fine (p95 6.7 s); 200 is the limit</td>
 </tr>
 </tbody>
 </table>
 <h2 id="limits-of-this-test">Limits of this test<a class="headerlink" href="#limits-of-this-test" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>One client IP and the rate-limit jail.</strong> Above a per-minute count the test IP would be banned for an hour. Whitelisting the IP for the run was not done, so the test stayed below that count.</li>
-<li><strong>No burst.</strong> It did not test many users clicking a shared link in the same second. 100 users at once is ≈ 2000 requests within a few seconds, much heavier than a steady 13 req/s.</li>
+<li><strong>One client IP.</strong> All load came from one home connection through one Cloudflare edge (SIN). Real users spread over many IPs and edges; the client link and the Cloudflare path may have added part of the latency seen here.</li>
+<li><strong>Rate-limit jail.</strong> Run 1 stayed under it; run 2 whitelisted the test IP for the run only.</li>
 <li><strong>Guests only.</strong> Signed-in users add 4 API calls per visit and keep one SSE connection open each.</li>
 <li><strong>Warm caches.</strong> Every visit asked for the same video, so the HLS segments and the Range file stayed in the OS page cache. A spread over many videos would hit disk and the video chunk cache more.</li>
 <li><strong>Bandwidth.</strong> 346 MB/min (≈ 46 Mbit/s) at 13 req/s, mostly video segments. With more users, the VM network may run out before the CPU does.</li>
@@ -9534,8 +9782,18 @@
 <tbody>
 <tr>
 <td>1</td>
-<td>No errors and flat latency up to 13 req/s; CPU 80–90 % idle</td>
-<td>Capacity for this scenario is well above ≈ 50 users; the limit is unknown</td>
+<td>Steady 100 req/s (≈ 380 watching users) works, but the 1 vCPU is near 100 %</td>
+<td>Plan a bigger VM (2 vCPU) or more caching before traffic reaches that level</td>
+</tr>
+<tr>
+<td>1b</td>
+<td>200 visitors opening the link at the same second: p95 12.7 s, one missed liveness probe</td>
+<td>A viral share of a link is the real risk. Options: cache <code>video-stream/list</code>, <code>payments/config</code> and <code>reaction</code> at Cloudflare or nginx for a few seconds; serve the HLS playlist from nginx like the segments (ADR-0042)</td>
+</tr>
+<tr>
+<td>1c</td>
+<td>p95 ≈ 1.3 s and rare 30 s timeouts only on the Cloudflare host, while Spring answers in ms</td>
+<td>Check Cloudflare analytics for the test window (origin response time vs. edge), and the origin's TLS / keep-alive settings for Cloudflare connections</td>
 </tr>
 <tr>
 <td>2</td>
@@ -9549,14 +9807,22 @@
 </tr>
 <tr>
 <td>4</td>
-<td>Breaking point not found</td>
-<td>Next run: whitelist the test IP for the run only, then step 25 → 50 → 100 req/s with the stop rule (errors &gt; 5 % or p95 &gt; 8 s), add a burst scenario (N users at once) and a signed-in scenario, and remove the whitelist afterwards</td>
+<td>Memory is tight (82 MB available at the peak, 0.5 GB swap in use)</td>
+<td>JVM RSS grew by ≈ 100 MB in the 200-visitor burst. Check heap settings in <code>startServer.sh</code> against the 961 MB VM before more load</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Not tested yet</td>
+<td>Signed-in visitors (4 more API calls each plus an SSE connection), many different videos (cold cache), and load from several IPs</td>
 </tr>
 </tbody>
 </table>
 <h2 id="how-to-rerun">How to rerun<a class="headerlink" href="#how-to-rerun" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-I<span class="w"> </span>scripts/loadtest/loadtest_v48.py
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-I<span class="w"> </span>scripts/loadtest/loadtest_v48.py<span class="w">                                  </span><span class="c1"># run 1: 5, 10, 13 req/s</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python<span class="w"> </span>-I<span class="w"> </span>scripts/loadtest/loadtest_v48.py<span class="w"> </span>--stages<span class="w"> </span><span class="m">25</span>:60,50:60,100:60<span class="w">      </span><span class="c1"># run 2: steady stages</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>python<span class="w"> </span>-I<span class="w"> </span>scripts/loadtest/loadtest_v48.py<span class="w"> </span>--no-stages<span class="w"> </span>--bursts<span class="w"> </span><span class="m">50</span>,100,200<span class="w">   </span><span class="c1"># run 2: bursts</span>
 </code></pre></div>
+<p>Above ≈ 15 req/s, whitelist the test IP in the rate-limit jail for the run and remove it afterwards, or the test IP gets banned.</p>
 <p>Update the asset hashes and HLS/stream ids at the top of the script from the browser Network tab first: they change with each frontend build and video. Stages and rates are in <code>STAGES</code>.</p>
 
 
