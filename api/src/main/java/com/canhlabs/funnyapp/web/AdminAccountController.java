@@ -107,6 +107,18 @@ public class AdminAccountController {
                 .build());
     }
 
+    @DeleteMapping("/accounts/{id}/mfa")
+    @AuditLog("disableMfa")
+    @RateLimited(permit = 10)
+    public ResponseEntity<ResultObjectInfo<String>> disableAccountMfa(@PathVariable Long id) {
+        UserDetailDto current = AppUtils.getCurrentUser();
+        adminAccountService.disableMfa(id, current.getId());
+        return ResponseEntity.ok(ResultObjectInfo.<String>builder()
+                .status(ResultStatus.SUCCESS)
+                .message("MFA disabled")
+                .build());
+    }
+
     @DeleteMapping("/accounts/{id}")
     public ResponseEntity<ResultObjectInfo<String>> deleteAccount(@PathVariable Long id) {
         UserDetailDto current = AppUtils.getCurrentUser();

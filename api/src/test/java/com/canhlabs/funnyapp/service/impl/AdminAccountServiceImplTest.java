@@ -440,6 +440,84 @@ class AdminAccountServiceImplTest {
         verify(userRepo, never()).save(any());
     }
 
+    // ── disableMfa ────────────────────────────────────────────────────────────
+
+    private User mfaTarget(Long id, UserRole role, boolean mfaOn) {
+        User u = target(id, role);
+        u.setMfaEnabled(mfaOn);
+        u.setMfaSecret(mfaOn ? "SECRET" : null);
+        u.setCredentialsVersion(1);
+        return u;
+    }
+
+    @Test
+    void disableMfa_superAdminClearsSecretRevokesSessionsAndEvictsCache() {
+        actor(1L, UserRole.SUPER_ADMIN);
+        User user = mfaTarget(10L, UserRole.ADMIN, true);
+
+        service.disableMfa(10L, 1L);
+
+        assertFalse(user.isMfaEnabled());
+        assertNull(user.getMfaSecret());
+        assertEquals(2, user.getCredentialsVersion());
+        verify(userRepo).save(user);
+        verify(credentialsVersionCache).evict(10L);
+    }
+
+    @Test
+    void disableMfa_nonSuperAdmin_isForbiddenWithKey() {
+        actor(1L, UserRole.ADMIN);
+        User user = mfaTarget(10L, UserRole.USER, true);
+
+        CustomException e = assertThrows(CustomException.class, () -> service.disableMfa(10L, 1L));
+
+        assertEquals(HttpStatus.FORBIDDEN, e.getStatus());
+        assertEquals("error.account.superAdminOnly", e.getMessageKey());
+        assertTrue(user.isMfaEnabled());
+        verify(userRepo, never()).save(any());
+    }
+
+    @Test
+    void disableMfa_selfTarget_isRejected() {
+        assertSelfRejected(() -> service.disableMfa(1L, 1L));
+        verify(userRepo, never()).save(any());
+    }
+
+    @Test
+    void disableMfa_outrankedTarget_isForbidden() {
+        actor(1L, UserRole.SUPER_ADMIN);
+        mfaTarget(10L, UserRole.SUPER_ADMIN, true);
+
+        CustomException e = assertThrows(CustomException.class, () -> service.disableMfa(10L, 1L));
+
+        assertEquals(HttpStatus.FORBIDDEN, e.getStatus());
+        assertEquals("error.account.outranked", e.getMessageKey());
+        verify(userRepo, never()).save(any());
+    }
+
+    @Test
+    void disableMfa_targetNotFound_throws() {
+        actor(1L, UserRole.SUPER_ADMIN);
+        when(userRepo.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(com.canhlabs.funnyapp.exception.ResourceNotFoundException.class,
+                () -> service.disableMfa(99L, 1L));
+        verify(userRepo, never()).save(any());
+    }
+
+    @Test
+    void disableMfa_alreadyOff_isConflict() {
+        actor(1L, UserRole.SUPER_ADMIN);
+        mfaTarget(10L, UserRole.USER, false);
+
+        CustomException e = assertThrows(CustomException.class, () -> service.disableMfa(10L, 1L));
+
+        assertEquals(HttpStatus.CONFLICT, e.getStatus());
+        assertEquals("error.account.mfaNotEnabled", e.getMessageKey());
+        verify(userRepo, never()).save(any());
+        verify(credentialsVersionCache, never()).evict(any());
+    }
+
     private void actor(Long id, UserRole role) {
         when(userRepo.findById(id)).thenReturn(Optional.of(user(id, "actor@example.com", role, false)));
     }

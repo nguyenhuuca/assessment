@@ -10,6 +10,7 @@ vi.mock('../../../api/admin.js', () => ({
   updateAccountRole: vi.fn(),
   updateAccountPermissions: vi.fn(),
   deleteAccount: vi.fn(),
+  disableAccountMfa: vi.fn(),
   bulkAccounts: vi.fn(),
 }))
 const viewer = vi.hoisted(() => ({ role: 'SUPER_ADMIN' }))
@@ -52,6 +53,53 @@ describe('AdminAccountTable permissions column', () => {
   it('locks your own row', async () => {
     renderTable([account({ email: 'boss@x.com', role: 'SUPER_ADMIN', permissions: 31 })])
     for (const b of await chips('boss@x.com')) expect(b).toBeDisabled()
+  })
+})
+
+describe('AdminAccountTable disable MFA', () => {
+  const mfaBtn = (email) => screen.queryByRole('button', { name: new RegExp(`${email}$`) })
+  const findMfaBtn = (email) => screen.findByRole('button', { name: new RegExp(`${email}$`) })
+
+  it('shows for a SUPER_ADMIN on an MFA-on, lower-rank, non-self row and the table keeps its actions reachable', async () => {
+    renderTable([account({ id: 3, email: 'u@x.com', role: 'USER', mfaEnabled: true })])
+    expect(await findMfaBtn('u@x.com')).toBeInTheDocument()
+    expect(screen.getByRole('table')).toHaveClass('sticky-actions')
+  })
+
+  it('is hidden for an ADMIN viewer, an MFA-off row, yourself and an outranking row', async () => {
+    renderTable([
+      account({ id: 1, email: 'off@x.com', role: 'USER', mfaEnabled: false }),
+      account({ id: 2, email: 'boss@x.com', role: 'SUPER_ADMIN', mfaEnabled: true }),
+      account({ id: 3, email: 'other-super@x.com', role: 'SUPER_ADMIN', mfaEnabled: true }),
+    ])
+    await screen.findByText('off@x.com')
+    expect(screen.queryAllByRole('button', { name: /MFA/ })).toHaveLength(0)
+  })
+
+  it('is hidden for an ADMIN viewer', async () => {
+    viewer.role = 'ADMIN'
+    renderTable([account({ id: 3, email: 'u@x.com', role: 'USER', mfaEnabled: true })])
+    await screen.findByText('u@x.com')
+    expect(mfaBtn('u@x.com')).not.toBeInTheDocument()
+  })
+
+  it('calls the API only after the danger dialog is confirmed', async () => {
+    adminApi.disableAccountMfa.mockResolvedValue({})
+    renderTable([account({ id: 3, email: 'u@x.com', role: 'USER', mfaEnabled: true })])
+    fireEvent.click(await findMfaBtn('u@x.com'))
+    const dialog = await screen.findByRole('dialog')
+    expect(adminApi.disableAccountMfa).not.toHaveBeenCalled()
+    fireEvent.click(within(dialog).getAllByRole('button').find(b => b.classList.contains('danger')))
+    await waitFor(() => expect(adminApi.disableAccountMfa).toHaveBeenCalledWith(3))
+  })
+
+  it('shows the server message in an alert when the call fails', async () => {
+    adminApi.disableAccountMfa.mockRejectedValue(new Error('MFA is not enabled for this account'))
+    renderTable([account({ id: 3, email: 'u@x.com', role: 'USER', mfaEnabled: true })])
+    fireEvent.click(await findMfaBtn('u@x.com'))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getAllByRole('button').find(b => b.classList.contains('danger')))
+    expect(await screen.findByRole('alert')).toHaveTextContent('MFA is not enabled for this account')
   })
 })
 

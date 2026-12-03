@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "2026-12-03-disable-account-mfa",
+  "date": "2026-12-03",
+  "mode": "headless",
+  "lite": true,
+  "issue": 103,
+  "pr": 104,
+  "result": "landed",
+  "gate1": "approved",
+  "rounds": { "plan": 2, "code": 1, "qa": 1 },
+  "verdicts": { "plan": "approve", "code": "approve" },
+  "codeReviewSkipped": false,
+  "blocking": 2,
+  "advisory": 7,
+  "locNonTest": 74,
+  "tests": { "passed": 100, "flaky": 0, "failed": 0 },
+  "costUsd": null
+}

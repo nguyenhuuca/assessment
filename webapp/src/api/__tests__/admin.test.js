@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { getDriveSyncFiles, updateVideoStatus, bulkModerateComments, getJobs, updateJob, runJob, previewJobCron, deleteVideo, updateVideoVisibility, createImports } from '../admin.js'
+import { getDriveSyncFiles, updateVideoStatus, bulkModerateComments, getJobs, updateJob, runJob, previewJobCron, deleteVideo, updateVideoVisibility, createImports, disableAccountMfa } from '../admin.js'
 import { api } from '../client.js'
 
 vi.mock('../client.js', () => ({ api: { get: vi.fn(), patch: vi.fn(), post: vi.fn(), delete: vi.fn() } }))
@@ -10,6 +10,13 @@ describe('updateVideoVisibility', () => {
   it('sends the visibility value, not the legacy hidden flag', async () => {
     await updateVideoVisibility(5, 'COLLECTION_ONLY')
     expect(api.patch).toHaveBeenLastCalledWith('/admin/videos/5/visibility', { visibility: 'COLLECTION_ONLY' })
+  })
+})
+
+describe('disableAccountMfa', () => {
+  it('sends DELETE to the account mfa path', async () => {
+    await disableAccountMfa(7)
+    expect(api.delete).toHaveBeenLastCalledWith('/admin/accounts/7/mfa')
   })
 })
 
