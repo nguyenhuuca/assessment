@@ -15,4 +15,7 @@ public interface AdminAccountService {
 
     /** Sets the target's permission bitmask and revokes their sessions so the new bits apply at next login. */
     AdminAccountDto updatePermissions(Long targetId, Long currentUserId, int permissions);
+
+    /** SUPER_ADMIN only: turns the target's MFA off, wipes the secret and revokes their sessions. */
+    void disableMfa(Long targetId, Long currentUserId);
 }

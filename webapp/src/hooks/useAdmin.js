@@ -116,6 +116,14 @@ export function useDeleteAccount() {
   })
 }
 
+export function useDisableAccountMfa() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id) => adminApi.disableAccountMfa(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'accounts'] }),
+  })
+}
+
 export function useAdminComments({ page = 0, status = null, q = '', videoId = null } = {}) {
   return useQuery({
     queryKey: ['admin', 'comments', page, status, q, videoId],

@@ -116,6 +116,29 @@ public class AdminAccountServiceImpl implements AdminAccountService {
         return toDto(saved != null ? saved : user);
     }
 
+    @Override
+    public void disableMfa(Long targetId, Long currentUserId) {
+        if (targetId.equals(currentUserId)) {
+            throw selfError();
+        }
+        UserRole actorRole = actorRole(currentUserId);
+        if (actorRole != UserRole.SUPER_ADMIN) {
+            throw forbidden("error.account.superAdminOnly");
+        }
+        User user = userRepo.findById(targetId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + targetId));
+        requireOutranks(actorRole, user);
+        if (!user.isMfaEnabled()) {
+            throw CustomException.of(HttpStatus.CONFLICT, 0, "error.account.mfaNotEnabled");
+        }
+        user.setMfaEnabled(false);
+        user.setMfaSecret(null);
+        revokeSessions(user);
+        userRepo.save(user);
+        credentialsVersionCache.evict(targetId);
+        log.info("MFA of user id={} disabled by user id={}", targetId, currentUserId);
+    }
+
     /** Only the SUPER_ADMIN changes the autopilot bits, and only CONTRIBUTOR/ADMIN accounts may hold them (BR-5, BR-6). */
     private static void requireAutopilotRules(UserRole actorRole, User target, int permissions) {
         int requested = permissions & Permission.AUTOPILOT_BITS;

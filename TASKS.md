@@ -814,3 +814,8 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **AS-2** BE accounts search: `q` on `GET /admin/accounts` (`findByUserNameContainingIgnoreCase`), tests (e0d7a0e7)
 - [x] **AS-3** FE: `useDebouncedValue` hook (Comments refactored onto it), `q` in API/hooks + `keepPreviousData`, search box in both tables, no-results row, i18n en/vi, vitest (fdd6cd1c)
 - [x] **AS-4** Verify (tests, coverage, vitest, build), push after approval, prod smoke, tracking — CI green b5f194c1, prod health UP, new jar + FE bundle live; owner UI check pending
+
+## Lite: SUPER_ADMIN disables a user's MFA (2026-12-03, autopilot lite, issue #103, PR #104)
+- [x] **MFA-1** BE: `AdminAccountService.disableMfa` (SUPER_ADMIN from DB; self 400, outranked 403, 404, already off 409; clears secret, revokes sessions, evicts cache) + `DELETE /admin/accounts/{id}/mfa` (`@AuditLog`, `@RateLimited(10)`), tests, `AdminRouteContractTest` row (PR #104)
+- [x] **MFA-2** BE i18n: `error.account.superAdminOnly`, `error.account.mfaNotEnabled` in en + vi (PR #104)
+- [x] **MFA-3** FE: `disableAccountMfa` API, `useDisableAccountMfa` hook, `lock_open` button + confirm in `AdminAccountTable`, `sticky-actions`, i18n en/vi, vitest (PR #104)

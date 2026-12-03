@@ -141,6 +141,22 @@ class AdminAccountControllerTest {
         }
     }
 
+    // ── DELETE /accounts/{id}/mfa ──────────────────────────────────────────────
+
+    @Test
+    void disableAccountMfa_delegatesWithCurrentUserId() {
+        UserDetailDto currentUser = UserDetailDto.builder().id(99L).email("root@example.com").build();
+        try (MockedStatic<AppUtils> mocked = mockStatic(AppUtils.class)) {
+            mocked.when(AppUtils::getCurrentUser).thenReturn(currentUser);
+
+            ResponseEntity<ResultObjectInfo<String>> response = controller.disableAccountMfa(10L);
+
+            assertEquals(HttpStatus.OK, response.getStatusCode());
+            assertEquals(ResultStatus.SUCCESS, response.getBody().getStatus());
+            verify(adminAccountService).disableMfa(10L, 99L);
+        }
+    }
+
     // ── helpers ────────────────────────────────────────────────────────────────
 
     private static AdminAccountDto adminAccountDto(Long id, UserRole role) {

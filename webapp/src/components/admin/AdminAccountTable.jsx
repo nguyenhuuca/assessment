@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { useAdminAccounts, useUpdateAccountRole, useUpdateAccountPermissions, useDeleteAccount, useBulkAccounts } from '../../hooks/useAdmin.js'
+import { useAdminAccounts, useUpdateAccountRole, useUpdateAccountPermissions, useDeleteAccount, useDisableAccountMfa, useBulkAccounts } from '../../hooks/useAdmin.js'
 import BulkActionBar from './BulkActionBar.jsx'
 import { useBulkSelection } from '../../hooks/useBulkSelection.js'
 import { buildBulkNotice } from '../../utils/bulkResult.js'
@@ -33,6 +33,7 @@ export default function AdminAccountTable() {
   const updateRole    = useUpdateAccountRole()
   const updatePerms   = useUpdateAccountPermissions()
   const deleteAccount = useDeleteAccount()
+  const disableMfa    = useDisableAccountMfa()
 
   const pageData      = data?.data ?? data ?? {}
   const accounts      = pageData?.content ?? []
@@ -127,9 +128,10 @@ export default function AdminAccountTable() {
         <button className="app-btn danger" onClick={bulkDelete} disabled={bulk.isPending} aria-busy={bulk.isPending}>{t('delete')}</button>
       </BulkActionBar>
       {updatePerms.isError && <div className="app-alert error" role="alert" style={{ margin: 12 }}>{t('permissionsUpdateFailed')}</div>}
+      {disableMfa.isError && <div className="app-alert error" role="alert" style={{ margin: 12 }}>{disableMfa.error?.message || t('actionFailed')}</div>}
       <div className="admin-table-meta">{t('showing', { shown: accounts.length, total: totalElements.toLocaleString() })}</div>
       <div className="admin-table-scroll">
-        <table className="admin-table">
+        <table className="admin-table sticky-actions">
           <thead>
             <tr>
               <th style={{ width: 36 }}>
@@ -245,6 +247,19 @@ export default function AdminAccountTable() {
                           <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
                             {a.role === 'CONTRIBUTOR' ? 'person_remove' : 'person_add'}
                           </span>
+                        </button>
+                      )}
+                      {viewerIsSuper && a.mfaEnabled && !isSelf && !outranked && (
+                        <button
+                          className="admin-action-btn"
+                          aria-busy={isBusyFor(disableMfa, a.id)}
+                          title={t('disableMfa')}
+                          aria-label={`${t('disableMfa')} ${a.email}`}
+                          onClick={async () => {
+                            if (await confirm({ title: t('disableMfa'), message: t('disableMfaMessage', { email: a.email }), confirmLabel: t('disableMfaConfirm'), danger: true })) disableMfa.mutate(a.id)
+                          }}
+                        >
+                          <span className="material-symbols-outlined" style={{ fontSize: 16 }}>lock_open</span>
                         </button>
                       )}
                       <button

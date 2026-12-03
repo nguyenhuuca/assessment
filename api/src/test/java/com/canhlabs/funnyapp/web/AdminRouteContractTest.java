@@ -46,12 +46,13 @@ class AdminRouteContractTest {
             row("DELETE", "/videos/{id}/hls", HLS_PRE, "-", "disableVideoHls", "-"),
             row("POST", "/videos/bulk", ADMIN_ROLE, "ADMIN", "bulkVideos", "permit=10,window=60"),
             row("GET", "/stats", ADMIN_ROLE, "ADMIN", "-", "-"),
-            // accounts (5)
+            // accounts (6)
             row("GET", "/accounts", ADMIN_ROLE, "-", "-", "-"),
             row("PATCH", "/accounts/{id}/role", ADMIN_ROLE, "-", "-", "-"),
             row("PATCH", "/accounts/{id}/permissions", ADMIN_ROLE, "-", "-", "-"),
             row("POST", "/accounts/bulk", ADMIN_ROLE, "ADMIN", "bulkAccounts", "permit=10,window=60"),
             row("DELETE", "/accounts/{id}", ADMIN_ROLE, "-", "-", "-"),
+            row("DELETE", "/accounts/{id}/mfa", ADMIN_ROLE, "-", "disableMfa", "permit=10,window=60"),
             // comments (4)
             row("GET", "/comments", ADMIN_ROLE, "-", "-", "-"),
             row("PATCH", "/comments/moderation", ADMIN_ROLE, "ADMIN", "bulkModerateComments", "-"),
@@ -70,7 +71,7 @@ class AdminRouteContractTest {
         actual.sort(null);
         expected.sort(null);
 
-        assertEquals(19, EXPECTED.size());
+        assertEquals(20, EXPECTED.size());
         assertEquals(expected, actual);
     }
 

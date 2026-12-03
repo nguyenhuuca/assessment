@@ -36,6 +36,7 @@ export const getAccounts       = (params) => api.get(buildUrl('/admin/accounts',
 export const updateAccountRole = (id, role) => patch(`/admin/accounts/${id}/role`, { role })
 export const updateAccountPermissions = (id, permissions) => patch(`/admin/accounts/${id}/permissions`, { permissions })
 export const deleteAccount     = (id) => api.delete(`/admin/accounts/${id}`)
+export const disableAccountMfa = (id) => api.delete(`/admin/accounts/${id}/mfa`)
 export const bulkAccounts      = (body) => api.post('/admin/accounts/bulk', body)
 export const getStats         = () => api.get('/admin/stats')
 
