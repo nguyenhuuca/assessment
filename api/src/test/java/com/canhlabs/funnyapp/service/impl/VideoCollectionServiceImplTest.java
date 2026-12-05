@@ -10,6 +10,8 @@ import com.canhlabs.funnyapp.entity.VideoSource;
 import com.canhlabs.funnyapp.enums.CollectionVisibility;
 import com.canhlabs.funnyapp.enums.UserRole;
 import com.canhlabs.funnyapp.enums.HlsStatus;
+import com.canhlabs.funnyapp.cache.CollectionCache;
+import com.canhlabs.funnyapp.cache.FeedCache;
 import com.canhlabs.funnyapp.enums.VideoStatus;
 import com.canhlabs.funnyapp.enums.VideoVisibility;
 import com.canhlabs.funnyapp.service.HlsPlaybackService;
@@ -24,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -33,9 +36,11 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -65,6 +70,9 @@ class VideoCollectionServiceImplTest {
     @Mock VideoSourceRepository videoSourceRepository;
     @Mock UserRepo userRepo;
     @Mock HlsPlaybackService hlsPlaybackService;
+    @Mock PlatformTransactionManager transactionManager;
+    final FeedCache feedCache = new FeedCache();
+    @Spy CollectionCache collectionCache = new CollectionCache(Duration.ofMinutes(10), feedCache);
     @InjectMocks VideoCollectionServiceImpl service;
 
     @BeforeEach
@@ -711,5 +719,96 @@ class VideoCollectionServiceImplTest {
             public Long getVideoId() { return videoId; }
             public String getFileId() { return fileId; }
         };
+    }
+
+    // ── library cache (CollectionCache) ─────────────────────────────────────────
+
+    private VideoCollection publicWithVideo() {
+        VideoCollection pub = stored(OTHER, CollectionVisibility.PUBLIC, false);
+        VideoSource v = VideoSource.builder().id(5L).sourceId("f5").title("t").status(VideoStatus.PUBLISHED).build();
+        when(itemRepository.findVisibleVideos(eq(pub.getId()), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(v), PageRequest.of(0, 10), 1));
+        return pub;
+    }
+
+    @Test
+    void getPublic_guest_secondCallIsServedFromCache_withoutTransaction() {
+        VideoCollection full = stored(OTHER, CollectionVisibility.PUBLIC, false);
+        when(collectionRepository.findTop100ByVisibilityOrderByUpdatedAtDesc(CollectionVisibility.PUBLIC)).thenReturn(List.of(full));
+        when(itemRepository.countByCollection(anyCollection())).thenReturn(List.of(counts(full.getId(), 3, 0)));
+
+        assertThat(service.getPublic()).hasSize(1);
+        assertThat(service.getPublic()).hasSize(1);
+
+        verify(collectionRepository, times(1)).findTop100ByVisibilityOrderByUpdatedAtDesc(CollectionVisibility.PUBLIC);
+        verify(transactionManager, times(1)).getTransaction(any()); // only the miss opened a transaction
+    }
+
+    @Test
+    void getPublic_admin_bypassesCache() {
+        login(USER);
+        role(USER, UserRole.SUPER_ADMIN);
+        when(collectionRepository.findTop100ByVisibilityOrderByUpdatedAtDesc(CollectionVisibility.PUBLIC)).thenReturn(List.of());
+
+        service.getPublic();
+        service.getPublic();
+
+        verify(collectionRepository, times(2)).findTop100ByVisibilityOrderByUpdatedAtDesc(CollectionVisibility.PUBLIC);
+    }
+
+    @Test
+    void getVideos_publicCollection_isCached_privateIsNot() {
+        VideoCollection pub = publicWithVideo();
+        login(USER);
+        VideoCollection mine = stored(USER, CollectionVisibility.PRIVATE, false);
+        when(itemRepository.findVisibleVideos(eq(mine.getId()), any(Pageable.class))).thenReturn(Page.empty());
+
+        service.getVideos(pub.getId(), 0, 10);
+        assertThat(service.getVideos(pub.getId(), 0, 10).getContent()).singleElement()
+                .extracting(VideoDto::getFileId).isEqualTo("f5");
+        service.getVideos(mine.getId(), 0, 10);
+        service.getVideos(mine.getId(), 0, 10);
+
+        verify(collectionRepository, times(1)).findById(pub.getId());
+        verify(collectionRepository, times(2)).findById(mine.getId());
+    }
+
+    @Test
+    void getVideos_cacheKeyIncludesPageAndHlsFlag() {
+        VideoCollection pub = publicWithVideo();
+
+        service.getVideos(pub.getId(), 0, 10);
+        service.getVideos(pub.getId(), 1, 10);
+        when(hlsPlaybackService.hlsEnabled()).thenReturn(true);
+        service.getVideos(pub.getId(), 0, 10);
+
+        verify(collectionRepository, times(3)).findById(pub.getId());
+    }
+
+    @Test
+    void catalogChange_viaFeedCache_clearsLibraryCaches() {
+        VideoCollection pub = publicWithVideo();
+
+        service.getVideos(pub.getId(), 0, 10);
+        feedCache.invalidate(); // e.g. admin hides a video
+        service.getVideos(pub.getId(), 0, 10);
+
+        verify(collectionRepository, times(2)).findById(pub.getId());
+    }
+
+    @Test
+    void addVideoToPublicCollection_evictsLibraryCaches() {
+        VideoCollection pub = publicWithVideo();
+        login(USER);
+        role(USER, UserRole.ADMIN);
+        when(videoSourceRepository.existsByIdAndVisibilityNotAndStatus(6L, VideoVisibility.HIDDEN, VideoStatus.PUBLISHED)).thenReturn(true);
+        when(itemRepository.addItem(pub.getId(), 6L)).thenReturn(1);
+
+        service.getVideos(pub.getId(), 0, 10);
+        service.addVideo(pub.getId(), 6L);
+        service.getVideos(pub.getId(), 0, 10);
+
+        verify(collectionCache).invalidateAll();
+        verify(collectionRepository, times(2)).findById(pub.getId());
     }
 }

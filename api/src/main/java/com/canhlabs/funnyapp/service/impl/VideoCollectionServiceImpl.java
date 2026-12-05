@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.impl;
 
+import com.canhlabs.funnyapp.cache.CollectionCache;
 import com.canhlabs.funnyapp.dto.collection.CollectionDto;
 import com.canhlabs.funnyapp.dto.collection.CollectionRequest;
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
@@ -21,8 +22,6 @@ import com.canhlabs.funnyapp.service.HlsPlaybackService;
 import com.canhlabs.funnyapp.service.VideoCollectionService;
 import com.canhlabs.funnyapp.utils.AppUtils;
 import com.canhlabs.funnyapp.utils.NotificationText;
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -30,10 +29,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.text.Normalizer;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -54,23 +54,16 @@ public class VideoCollectionServiceImpl implements VideoCollectionService {
     static final int MAX_COLLECTIONS_PER_USER = 50;
     static final int MAX_ITEMS_PER_COLLECTION = 500;
     static final int MAX_PAGE_SIZE = 50;
-    private static final String PUBLIC_KEY = "public";
     private static final String NAME_TAKEN = "error.collection.nameTaken";
-
-    /**
-     * Guest/user view of the public list (admins bypass it: they also see empty collections and counts).
-     * Evicted on every write that touches a public collection; the TTL bounds staleness from video hide/unpublish.
-     */
-    private final Cache<String, List<CollectionDto>> publicCache = CacheBuilder.newBuilder()
-            .maximumSize(1)
-            .expireAfterWrite(Duration.ofSeconds(30))
-            .build();
 
     private final VideoCollectionRepository collectionRepository;
     private final VideoCollectionItemRepository itemRepository;
     private final VideoSourceRepository videoSourceRepository;
     private final UserRepo userRepo;
     private final HlsPlaybackService hlsPlaybackService;
+    /** Public list + public collection video pages (admins bypass the list: they also see empty ones and counts). */
+    private final CollectionCache collectionCache;
+    private final PlatformTransactionManager transactionManager;
 
     @Override
     @Transactional
@@ -82,20 +75,17 @@ public class VideoCollectionServiceImpl implements VideoCollectionService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<CollectionDto> getPublic() {
+        // No transaction on a cache hit: a guest reading the cached list takes no DB connection
         UserDetailDto user = AppUtils.getCurrentUser();
-        boolean admin = user != null && user.getId() != null && isAdmin(user.getId());
-        if (admin) {
-            return loadPublic(true);
+        if (user != null && user.getId() != null && Boolean.TRUE.equals(readTx().execute(st -> isAdmin(user.getId())))) {
+            return readTx().execute(st -> loadPublic(true));
         }
-        List<CollectionDto> cached = publicCache.getIfPresent(PUBLIC_KEY);
-        if (cached != null) {
-            return cached;
-        }
-        List<CollectionDto> fresh = loadPublic(false);
-        publicCache.put(PUBLIC_KEY, fresh);
-        return fresh;
+        return collectionCache.publicList().orElseGet(() -> {
+            List<CollectionDto> fresh = readTx().execute(st -> loadPublic(false));
+            collectionCache.putPublicList(fresh);
+            return fresh;
+        });
     }
 
     private List<CollectionDto> loadPublic(boolean admin) {
@@ -161,7 +151,7 @@ public class VideoCollectionServiceImpl implements VideoCollectionService {
         collection.setVisibility(visibility);
         VideoCollection saved = saveUnique(collection);
         if (wasPublic) {
-            publicCache.invalidateAll();
+            collectionCache.invalidateAll();
         }
         evictPublicIf(saved);
         return toDtos(List.of(saved), c -> true).getFirst();
@@ -181,17 +171,25 @@ public class VideoCollectionServiceImpl implements VideoCollectionService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public Page<VideoDto> getVideos(UUID id, int page, int size) {
-        UserDetailDto user = AppUtils.getCurrentUser();
-        Long userId = user == null ? null : user.getId();
-        VideoCollection collection = collectionRepository.findById(id)
-                .filter(c -> c.getVisibility() == CollectionVisibility.PUBLIC || Objects.equals(c.getUserId(), userId))
-                .orElseThrow(this::notFound);
         // A collection never holds more than MAX_ITEMS_PER_COLLECTION rows, so deeper pages are always empty
         PageRequest pageable = PageRequest.of(Math.clamp(page, 0, MAX_ITEMS_PER_COLLECTION), Math.clamp(size, 1, MAX_PAGE_SIZE));
         boolean hlsEnabled = hlsPlaybackService.hlsEnabled();
-        return itemRepository.findVisibleVideos(collection.getId(), pageable).map(v -> Converter.toVideoDto(v, hlsEnabled));
+        // Only PUBLIC collections are cached (same page for everyone); the DTO's hlsUrl depends on the flag
+        String key = id + ":" + pageable.getPageNumber() + ":" + pageable.getPageSize() + ":" + hlsEnabled;
+        return collectionCache.videoPage(key).orElseGet(() -> readTx().execute(st -> {
+            UserDetailDto user = AppUtils.getCurrentUser();
+            Long userId = user == null ? null : user.getId();
+            VideoCollection collection = collectionRepository.findById(id)
+                    .filter(c -> c.getVisibility() == CollectionVisibility.PUBLIC || Objects.equals(c.getUserId(), userId))
+                    .orElseThrow(this::notFound);
+            Page<VideoDto> result = itemRepository.findVisibleVideos(collection.getId(), pageable)
+                    .map(v -> Converter.toVideoDto(v, hlsEnabled));
+            if (collection.getVisibility() == CollectionVisibility.PUBLIC) {
+                collectionCache.putVideoPage(key, result);
+            }
+            return result;
+        }));
     }
 
     @Override
@@ -313,9 +311,15 @@ public class VideoCollectionServiceImpl implements VideoCollectionService {
         }
     }
 
+    private TransactionTemplate readTx() {
+        TransactionTemplate tx = new TransactionTemplate(transactionManager);
+        tx.setReadOnly(true);
+        return tx;
+    }
+
     private void evictPublicIf(VideoCollection collection) {
         if (collection.getVisibility() == CollectionVisibility.PUBLIC) {
-            publicCache.invalidateAll();
+            collectionCache.invalidateAll();
         }
     }
 

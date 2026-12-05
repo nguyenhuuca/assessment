@@ -829,4 +829,5 @@ Report: docs/reports/system-health-2026-11-08.md
 ## Feature: Reaction & playlist cache (2026-12-05, [plan](docs/plans/plan-reaction-playlist-cache.md))
 - [x] **RC-1** `PlaylistCache` (10 min, configurable, negative results too) in `HlsPlaybackServiceImpl.findPlaylist` + invalidation at status/visibility/delete/HLS write paths, tests (b50be29f)
 - [x] **RC-2** `ReactionSummaryCache` (60 s, configurable, shared counts only) checked outside the transaction; `myReaction` per user; evict on react/remove, invalidate on video/user changes, tests (e770591a)
+- [x] **RC-4** Library cache: `CollectionCache` 10 min for public list + public collection video pages, no tx on hits, evicted by collection writes and `FeedCache.onInvalidate` (catalog changes)
 - [~] **RC-3** Push after approval, prod smoke, rerun API ramp load test (+pidstat), report Run 4, tracking — deployed c381ab37 2026-12-05, smoke OK (0 Hikari acquires for 50 cached playlist+reaction calls); load test rerun pending

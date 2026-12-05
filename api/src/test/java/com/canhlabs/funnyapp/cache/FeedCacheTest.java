@@ -97,4 +97,15 @@ class FeedCacheTest {
 
         assertThat(loads).hasValue(2);
     }
+
+    @org.junit.jupiter.api.Test
+    void invalidate_runsRegisteredListeners() {
+        FeedCache feed = new FeedCache();
+        java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
+        feed.onInvalidate(calls::incrementAndGet);
+
+        feed.invalidate();
+
+        org.assertj.core.api.Assertions.assertThat(calls.get()).isEqualTo(1);
+    }
 }

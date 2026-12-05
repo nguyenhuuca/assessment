@@ -127,6 +127,8 @@ app:
     playlist-ttl: ${PLAYLIST_CACHE_TTL:10m}
     # TTL of the public reaction counts cache (like/dislike totals); react/unreact evict at once
     reaction-ttl: ${REACTION_CACHE_TTL:60s}
+    # Library: public collection list + public collection video pages; collection and catalog writes evict it
+    collections-ttl: ${COLLECTIONS_CACHE_TTL:10m}
   mail:
     # From address/name on every email; override with MAIL_FROM / MAIL_FROM_NAME
     from: ${MAIL_FROM:canh@canh-labs.com}

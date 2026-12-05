@@ -7,6 +7,7 @@ import com.google.common.util.concurrent.UncheckedExecutionException;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
@@ -27,6 +28,14 @@ public class FeedCache {
             .maximumSize(MAX_SIZE)
             .build();
 
+    /** Other caches built from the same catalog (e.g. {@link CollectionCache}); run with every invalidation. */
+    private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
+
+    /** Registers an action run after this cache is invalidated (after commit when a transaction is active). */
+    public void onInvalidate(Runnable listener) {
+        listeners.add(listener);
+    }
+
     /**
      * @return the cached feed for the flag value; concurrent misses load once. A throwing loader is not cached.
      */
@@ -41,8 +50,11 @@ public class FeedCache {
         }
     }
 
-    /** Drops every entry, after commit when a transaction is active. */
+    /** Drops every entry and notifies the listeners, after commit when a transaction is active. */
     public void invalidate() {
-        AfterCommit.run(cache::invalidateAll);
+        AfterCommit.run(() -> {
+            cache.invalidateAll();
+            listeners.forEach(Runnable::run);
+        });
     }
 }
