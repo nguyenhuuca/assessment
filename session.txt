@@ -1,8 +1,9 @@
 task: Upgrade to JDK 25 LTS (drop preview)
-status: in_progress
-progress: 35
-done: ADR-0043 accepted 847d187f; JV-1 no preview code 1aa4a7d7
-doing: -
-next: push JV-1 (deploys); JV-2 Temurin 25 on VM + OTel agent + startServer.sh
+status: blocked
+progress: 70
+done: JV-1 no preview 1aa4a7d7; JV-2 prod on Temurin 25.0.5.1 + OTel 2.34; JV-3 build on 25 269c1338 (local)
+doing: JV-3 push + CI
+next: push JV-3, watch CI/deploy; JV-4 docs + Golden Path
+blocker: owner approval for git push of JV-3
 plan: docs/plans/plan-jdk-25-upgrade.md
-updated: 2026-12-05 16:10
+updated: 2026-12-05 16:39
