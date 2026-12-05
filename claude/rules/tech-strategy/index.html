@@ -9512,7 +9512,7 @@
 <tbody>
 <tr>
 <td>Runtime</td>
-<td>JDK 24 with Preview Features</td>
+<td>JDK 25 (LTS), no preview features (ADR-0043)</td>
 </tr>
 <tr>
 <td>Framework</td>
@@ -9560,10 +9560,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Required Maven Configuration:</strong>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">&lt;compilerArgs&gt;</span>--enable-preview<span class="nt">&lt;/compilerArgs&gt;</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nt">&lt;argLine&gt;</span>--enable-preview<span class="nt">&lt;/argLine&gt;</span>
-</code></pre></div></p>
+<p><strong>Java version:</strong> <code>&lt;java.version&gt;25&lt;/java.version&gt;</code> in <code>api/pom.xml</code> (compiler <code>release</code>). No <code>--enable-preview</code>: preview APIs are not used, so the jar runs on the current and the next JDK (ADR-0043).</p>
 <h3 id="javascript-frontend-standard">JavaScript (Frontend Standard)<a class="headerlink" href="#javascript-frontend-standard" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -9785,7 +9782,7 @@
 </tr>
 <tr>
 <td>Build</td>
-<td>Maven package with JDK 24</td>
+<td>Maven package with JDK 25</td>
 </tr>
 <tr>
 <td>Testing</td>
@@ -9892,11 +9889,11 @@
 </table>
 <h2 id="deployment-strategy">Deployment Strategy<a class="headerlink" href="#deployment-strategy" title="Permanent link">&para;</a></h2>
 <h3 id="development">Development<a class="headerlink" href="#development" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>./startLocal.sh<span class="w">  </span><span class="c1"># Build + Run locally with .env</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>./startLocal.sh<span class="w">  </span><span class="c1"># Build + Run locally with .env</span>
 </code></pre></div>
 <h3 id="testing">Testing<a class="headerlink" href="#testing" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>./unittest.sh<span class="w">    </span><span class="c1"># Run tests</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>mvn<span class="w"> </span>verify<span class="w">       </span><span class="c1"># Tests + Coverage report</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>./unittest.sh<span class="w">    </span><span class="c1"># Run tests</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>mvn<span class="w"> </span>verify<span class="w">       </span><span class="c1"># Tests + Coverage report</span>
 </code></pre></div>
 <h3 id="production">Production<a class="headerlink" href="#production" title="Permanent link">&para;</a></h3>
 <ol>

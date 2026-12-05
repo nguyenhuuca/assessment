@@ -9254,7 +9254,7 @@
 <p>Plan: <a href="../../plans/plan-gradle-migration/">plan-gradle-migration</a></p>
 <hr />
 <h2 id="context">Context<a class="headerlink" href="#context" title="Permanent link">&para;</a></h2>
-<p><code>api/</code> is built by Maven (<code>api/pom.xml</code>, 378 lines, parent <code>spring-boot-starter-parent</code> 4.1.2, Java 24 with <code>--enable-preview</code>). No ADR has recorded the build tool. The choice is written down only in <code>tech-strategy.md</code>.</p>
+<p><code>api/</code> is built by Maven (<code>api/pom.xml</code>, 378 lines, parent <code>spring-boot-starter-parent</code> 4.1.2, Java 24 with <code>--enable-preview</code> at the time; since ADR-0043 Java 25 without preview). No ADR has recorded the build tool. The choice is written down only in <code>tech-strategy.md</code>.</p>
 <p>Maven is used in more places than the pom:</p>
 <ul>
 <li><strong>CI</strong> (<code>.github/workflows/funnyapp-ci.yml</code>): <code>mvn package</code> with <code>-Dapp.build.version=prod-&lt;sha&gt;</code>, <code>mvn verify sonar</code>, the <code>~/.m2</code> cache, about 15 <code>api/target/...</code> paths (JAR, JaCoCo XML/HTML, surefire reports, <code>aic-metrics.json</code>, the downloaded JAR artifact for the Docker/Trivy job). <code>autopilot.yml</code> uses <code>cache: maven</code> and allows <code>Bash(mvn:*)</code>.</li>
@@ -9340,7 +9340,7 @@
 <p><strong>Option 3.</strong> Build <code>api/</code> with Gradle 9.x (latest stable, pinned by <code>gradlew</code>) and the Kotlin DSL:</p>
 <ol>
 <li><strong>Same dependencies:</strong> the Spring Boot Gradle plugin 4.1.2 and <code>io.spring.dependency-management</code> (same BOM). Versions the pom pins explicitly stay pinned. <code>lombok</code> is <code>compileOnly</code> + <code>annotationProcessor</code>. <code>junit-platform-launcher</code> is <code>testRuntimeOnly</code> (Gradle 9 needs it).</li>
-<li><strong>Preview:</strong> a Java toolchain 24, with <code>--enable-preview</code> on <code>JavaCompile</code>, <code>Test</code> and <code>JavaExec</code>/<code>bootRun</code>.</li>
+<li><strong>Java version:</strong> a Java toolchain 25, no <code>--enable-preview</code> (ADR-0043 dropped preview features).</li>
 <li><strong>Same artifact:</strong> <code>bootJar</code> writes <code>build/libs/funny-app-1.0.0.jar</code>, and the plain <code>jar</code> task is disabled. This keeps the JAR name the VM and its out-of-repo deploy script expect. Only the directory changes (<code>target/</code> → <code>build/libs/</code>).</li>
 <li><strong>Same version stamping:</strong> <code>processResources</code> replaces <code>@app.build.version@</code> in <code>application*.yaml</code> (<code>ReplaceTokens</code>, <code>@</code> delimiters, so Spring <code>${...}</code> placeholders are left alone). The value comes from <code>-Papp.build.version=...</code> and defaults to <code>dev</code>.</li>
 <li><strong>One coverage gate:</strong> <code>jacocoTestCoverageVerification</code> reads <code>api/.coverage-threshold</code> (LINE, BUNDLE) and uses the <strong>same exclude list as the report</strong> that CI measures today. <code>./gradlew check</code> enforces it. The CI bash/xmllint step is removed. <code>.coverage-threshold</code> stays the only source of truth.</li>
