@@ -46,6 +46,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -656,7 +657,8 @@ class VideoStorageServiceImplTest {
     void downloadFileFromFolder_interrupted_rethrowsAndKeepsInterruptFlag() throws IOException {
         stubListing("dlfile", "clip.mp4", 5L);
         // The download blocks until it is cancelled, so the wait is still running when it sees the interrupt.
-        when(driveVideoDownloader.download(eq("dlfile"), eq(5L), any())).thenAnswer(inv -> {
+        // lenient: with the interrupt already set, the download may be cancelled before it starts (stub unused).
+        lenient().when(driveVideoDownloader.download(eq("dlfile"), eq(5L), any())).thenAnswer(inv -> {
             new java.util.concurrent.CountDownLatch(1).await();
             return null;
         });
