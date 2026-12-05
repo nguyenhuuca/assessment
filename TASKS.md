@@ -827,6 +827,6 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **JV-4** Docs/Golden Path to JDK 25, ADR-0043 Accepted, ADR-0040 note, tracking, memory
 
 ## Feature: Reaction & playlist cache (2026-12-05, [plan](docs/plans/plan-reaction-playlist-cache.md))
-- [ ] **RC-1** `PlaylistCache` (30 s, negative results too) in `HlsPlaybackServiceImpl.findPlaylist` + invalidation at status/visibility/delete/HLS write paths, tests
-- [ ] **RC-2** `ReactionSummaryCache` (10 s, shared counts only) checked outside the transaction; `myReaction` per user; evict on react/remove, invalidate on video/user changes, tests — blocked by RC-1
+- [ ] **RC-1** `PlaylistCache` (10 min, configurable, negative results too) in `HlsPlaybackServiceImpl.findPlaylist` + invalidation at status/visibility/delete/HLS write paths, tests
+- [ ] **RC-2** `ReactionSummaryCache` (60 s, configurable, shared counts only) checked outside the transaction; `myReaction` per user; evict on react/remove, invalidate on video/user changes, tests — blocked by RC-1
 - [ ] **RC-3** Push after approval, prod smoke, rerun API ramp load test (+pidstat), report Run 4, tracking — blocked by RC-2
