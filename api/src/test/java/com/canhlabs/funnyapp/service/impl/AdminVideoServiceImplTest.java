@@ -3,6 +3,7 @@ package com.canhlabs.funnyapp.service.impl;
 import com.canhlabs.funnyapp.streaming.HlsStorage;
 import com.canhlabs.funnyapp.cache.DriveFileLocks;
 import com.canhlabs.funnyapp.cache.FeedCache;
+import com.canhlabs.funnyapp.cache.PlaylistCache;
 import com.canhlabs.funnyapp.dto.admin.AdminHlsStatusDto;
 import com.canhlabs.funnyapp.dto.admin.AdminStatsDto;
 import com.canhlabs.funnyapp.dto.admin.AdminVideoDto;
@@ -43,6 +44,7 @@ class AdminVideoServiceImplTest {
     @Mock HlsStorage hlsStorage;
     @Mock HlsTranscodeWorker hlsWorker;
     @Mock FeedCache feedCache;
+    @Mock PlaylistCache playlistCache;
     DriveFileLocks locks = new DriveFileLocks();
 
     @InjectMocks AdminVideoServiceImpl service;
@@ -58,6 +60,7 @@ class AdminVideoServiceImplTest {
         service.injectHlsWorker(hlsWorker);
         service.injectDriveFileLocks(locks);
         service.injectFeedCache(feedCache);
+        service.injectPlaylistCache(playlistCache);
     }
 
     // ── getVideos ──────────────────────────────────────────────────────────────
@@ -171,6 +174,7 @@ class AdminVideoServiceImplTest {
 
         verify(videoSourceRepository, never()).save(any());
         verify(feedCache, never()).invalidate();
+        verify(playlistCache, never()).invalidateAll();
     }
 
     @Test
@@ -192,6 +196,7 @@ class AdminVideoServiceImplTest {
 
         verify(videoSourceRepository, never()).save(any());
         verify(feedCache, never()).invalidate();
+        verify(playlistCache, never()).invalidateAll();
     }
 
     @Test
@@ -280,6 +285,7 @@ class AdminVideoServiceImplTest {
 
         verify(videoSourceRepository, never()).save(any());
         verify(feedCache, never()).invalidate();
+        verify(playlistCache, never()).invalidateAll();
     }
 
     @Test
@@ -707,6 +713,7 @@ class AdminVideoServiceImplTest {
         service.disableHls(42L);
 
         verify(feedCache, times(6)).invalidate();
+        verify(playlistCache, times(4)).invalidateAll();
     }
 
     @Test
@@ -716,5 +723,6 @@ class AdminVideoServiceImplTest {
         assertThrows(IllegalArgumentException.class, () -> service.updateVisibility(99L, VideoVisibility.HIDDEN));
 
         verify(feedCache, never()).invalidate();
+        verify(playlistCache, never()).invalidateAll();
     }
 }

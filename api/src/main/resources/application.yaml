@@ -122,6 +122,9 @@ management:
 #  servlet:
 #    context-path: /api # App config common
 app:
+  cache:
+    # HLS playlist servability cache; writes invalidate it, the TTL is a safety net
+    playlist-ttl: ${PLAYLIST_CACHE_TTL:10m}
   mail:
     # From address/name on every email; override with MAIL_FROM / MAIL_FROM_NAME
     from: ${MAIL_FROM:canh@canh-labs.com}

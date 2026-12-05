@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.impl;
 
+import com.canhlabs.funnyapp.cache.PlaylistCache;
 import com.canhlabs.funnyapp.streaming.HlsStorage;
 import com.canhlabs.funnyapp.entity.VideoSource;
 import com.canhlabs.funnyapp.enums.HlsStatus;
@@ -23,13 +24,14 @@ public class HlsPlaybackServiceImpl implements HlsPlaybackService {
     private final VideoSourceRepository videoSourceRepository;
     private final HlsStorage hlsStorage;
     private final FeatureFlagService featureFlagService;
+    private final PlaylistCache playlistCache;
 
     @Override
     public Optional<Path> findPlaylist(String fileId) {
-        return videoSourceRepository.findBySourceId(fileId)
+        return playlistCache.get(fileId, () -> videoSourceRepository.findBySourceId(fileId)
                 .filter(HlsPlaybackServiceImpl::isServable)
                 .map(v -> hlsStorage.resolvePlaylist(fileId))
-                .filter(Files::isRegularFile);
+                .filter(Files::isRegularFile));
     }
 
     @Override

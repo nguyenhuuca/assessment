@@ -3,6 +3,7 @@ package com.canhlabs.funnyapp.service.impl;
 import com.canhlabs.funnyapp.streaming.HlsStorage;
 import com.canhlabs.funnyapp.cache.DriveFileLocks;
 import com.canhlabs.funnyapp.cache.FeedCache;
+import com.canhlabs.funnyapp.cache.PlaylistCache;
 import com.canhlabs.funnyapp.dto.admin.AdminHlsStatusDto;
 import com.canhlabs.funnyapp.dto.admin.AdminStatsDto;
 import com.canhlabs.funnyapp.dto.admin.AdminVideoDto;
@@ -51,10 +52,16 @@ public class AdminVideoServiceImpl implements AdminVideoService {
     private HlsTranscodeWorker hlsWorker;
     private DriveFileLocks driveFileLocks;
     private FeedCache feedCache;
+    private PlaylistCache playlistCache;
 
     @Autowired
     public void injectFeedCache(FeedCache feedCache) {
         this.feedCache = feedCache;
+    }
+
+    @Autowired
+    public void injectPlaylistCache(PlaylistCache playlistCache) {
+        this.playlistCache = playlistCache;
     }
 
     @Autowired
@@ -130,6 +137,7 @@ public class AdminVideoServiceImpl implements AdminVideoService {
         source.setStatus(status);
         videoSourceRepository.save(source);
         feedCache.invalidate();
+        playlistCache.invalidateAll();
         return true;
     }
 
@@ -179,6 +187,7 @@ public class AdminVideoServiceImpl implements AdminVideoService {
         source.setVisibility(visibility);
         videoSourceRepository.save(source);
         feedCache.invalidate();
+        playlistCache.invalidateAll();
         return true;
     }
 
@@ -195,6 +204,7 @@ public class AdminVideoServiceImpl implements AdminVideoService {
         deleteHlsDirectory(source.getSourceId());
         videoSourceRepository.deleteById(id);
         feedCache.invalidate();
+        playlistCache.invalidateAll();
     }
 
     @Override
@@ -219,6 +229,7 @@ public class AdminVideoServiceImpl implements AdminVideoService {
         videoSourceRepository.save(source);
         deleteHlsDirectory(source.getSourceId());
         feedCache.invalidate();
+        playlistCache.invalidateAll();
         return toHlsDto(source);
     }
 

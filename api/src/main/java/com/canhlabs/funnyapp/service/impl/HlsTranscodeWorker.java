@@ -3,6 +3,7 @@ package com.canhlabs.funnyapp.service.impl;
 import com.canhlabs.funnyapp.streaming.HlsStorage;
 import com.canhlabs.funnyapp.cache.DriveFileLocks;
 import com.canhlabs.funnyapp.cache.FeedCache;
+import com.canhlabs.funnyapp.cache.PlaylistCache;
 import com.canhlabs.funnyapp.client.FfmpegHlsClient;
 import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.entity.VideoSource;
@@ -49,6 +50,7 @@ public class HlsTranscodeWorker {
     private final FfmpegHlsClient ffmpeg;
     private final DriveFileLocks locks;
     private final FeedCache feedCache;
+    private final PlaylistCache playlistCache;
     private final Executor executor;
     private final Path cacheDir;
     private final Semaphore permits = new Semaphore(1);
@@ -57,13 +59,14 @@ public class HlsTranscodeWorker {
 
     @Autowired
     public HlsTranscodeWorker(AppProperties props, VideoSourceRepository repository, HlsStorage storage,
-                              FfmpegHlsClient ffmpeg, DriveFileLocks locks, FeedCache feedCache) {
-        this(props, repository, storage, ffmpeg, locks, feedCache, Executors.newVirtualThreadPerTaskExecutor(),
+                              FfmpegHlsClient ffmpeg, DriveFileLocks locks, FeedCache feedCache,
+                              PlaylistCache playlistCache) {
+        this(props, repository, storage, ffmpeg, locks, feedCache, playlistCache, Executors.newVirtualThreadPerTaskExecutor(),
                 Path.of(AppConstant.CACHE_DIR));
     }
 
     HlsTranscodeWorker(AppProperties props, VideoSourceRepository repository, HlsStorage storage,
-                       FfmpegHlsClient ffmpeg, DriveFileLocks locks, FeedCache feedCache, Executor executor,
+                       FfmpegHlsClient ffmpeg, DriveFileLocks locks, FeedCache feedCache, PlaylistCache playlistCache, Executor executor,
                        Path cacheDir) {
         this.props = props;
         this.repository = repository;
@@ -71,6 +74,7 @@ public class HlsTranscodeWorker {
         this.ffmpeg = ffmpeg;
         this.locks = locks;
         this.feedCache = feedCache;
+        this.playlistCache = playlistCache;
         this.executor = executor;
         this.cacheDir = cacheDir;
     }
@@ -217,6 +221,7 @@ public class HlsTranscodeWorker {
                 return;
             }
             feedCache.invalidate();
+            playlistCache.invalidateAll();
             log.info("HLS job {} for {} ready in {} ms, {} bytes", id, fileId, millisSince(started),
                     dirSize(storage.dir(fileId)));
         } catch (HlsException e) {
@@ -246,6 +251,7 @@ public class HlsTranscodeWorker {
                 log.warn("HLS output of video {} is missing", row.getId());
                 repository.markHlsOutputMissing(row.getId());
                 feedCache.invalidate();
+                playlistCache.invalidateAll();
             }
         }
     }

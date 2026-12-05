@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.impl;
 
+import com.canhlabs.funnyapp.cache.PlaylistCache;
 import com.canhlabs.funnyapp.streaming.HlsStorage;
 import com.canhlabs.funnyapp.entity.VideoSource;
 import com.canhlabs.funnyapp.enums.HlsStatus;
@@ -41,7 +42,8 @@ class HlsPlaybackServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        service = new HlsPlaybackServiceImpl(repo, new HlsStorage(temp.resolve("hls")), flags);
+        service = new HlsPlaybackServiceImpl(repo, new HlsStorage(temp.resolve("hls")), flags,
+                new PlaylistCache(java.time.Duration.ofMinutes(10)));
     }
 
     private void file(String fileId, String name) throws IOException {
@@ -111,5 +113,33 @@ class HlsPlaybackServiceImplTest {
         when(flags.isEnabled(AppConstant.Flags.HLS_STREAMING, false)).thenReturn(true);
 
         assertThat(service.hlsEnabled()).isTrue();
+    }
+
+    @Test
+    void findPlaylist_secondCallIsServedFromCache_negativesToo() throws IOException {
+        file("v1", "playlist.m3u8");
+        video(HlsStatus.READY, VideoStatus.PUBLISHED, VideoVisibility.FEED);
+
+        assertThat(service.findPlaylist("v1")).isPresent();
+        assertThat(service.findPlaylist("v1")).isPresent();
+        org.mockito.Mockito.verify(repo, org.mockito.Mockito.times(1)).findBySourceId("v1");
+
+        assertThat(service.findPlaylist("gone")).isEmpty();
+        assertThat(service.findPlaylist("gone")).isEmpty();
+        org.mockito.Mockito.verify(repo, org.mockito.Mockito.times(1)).findBySourceId("gone");
+    }
+
+    @Test
+    void findPlaylist_afterInvalidateAll_reloads() throws IOException {
+        PlaylistCache cache = new PlaylistCache(java.time.Duration.ofMinutes(10));
+        service = new HlsPlaybackServiceImpl(repo, new HlsStorage(temp.resolve("hls")), flags, cache);
+        file("v1", "playlist.m3u8");
+        video(HlsStatus.READY, VideoStatus.PUBLISHED, VideoVisibility.FEED);
+
+        service.findPlaylist("v1");
+        cache.invalidateAll();
+        service.findPlaylist("v1");
+
+        org.mockito.Mockito.verify(repo, org.mockito.Mockito.times(2)).findBySourceId("v1");
     }
 }

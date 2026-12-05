@@ -3,6 +3,7 @@ package com.canhlabs.funnyapp.service.impl;
 import com.canhlabs.funnyapp.streaming.HlsStorage;
 import com.canhlabs.funnyapp.cache.DriveFileLocks;
 import com.canhlabs.funnyapp.cache.FeedCache;
+import com.canhlabs.funnyapp.cache.PlaylistCache;
 import com.canhlabs.funnyapp.cache.VideoCache;
 import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.entity.VideoSource;
@@ -54,6 +55,7 @@ class DriveVideoDownloaderImplTest {
     HlsStorage hlsStorage = mock(HlsStorage.class);
     HlsTranscodeWorker hlsWorker = mock(HlsTranscodeWorker.class);
     FeedCache feedCache = mock(FeedCache.class);
+    PlaylistCache playlistCache = mock(PlaylistCache.class);
     AppProperties.VideoImport videoImport = new AppProperties.VideoImport();
 
     DriveVideoDownloaderImpl downloader;
@@ -67,7 +69,7 @@ class DriveVideoDownloaderImplTest {
         when(drive.files()).thenReturn(driveFiles);
         when(driveFiles.get("f1")).thenReturn(getReq);
         downloader = new DriveVideoDownloaderImpl(drive, ffmpegService, appProps, videoCache, locks,
-                videoSourceRepository, hlsStorage, hlsWorker, feedCache, cacheDir);
+                videoSourceRepository, hlsStorage, hlsWorker, feedCache, playlistCache, cacheDir);
     }
 
     private void driveServes(String content) throws IOException {
@@ -119,6 +121,7 @@ class DriveVideoDownloaderImplTest {
         verify(hlsStorage, times(2)).delete("f1");
         verify(hlsWorker, times(2)).wakeUp();
         verify(feedCache, times(2)).invalidate();
+        verify(playlistCache, times(2)).invalidateAll();
     }
 
     @Test

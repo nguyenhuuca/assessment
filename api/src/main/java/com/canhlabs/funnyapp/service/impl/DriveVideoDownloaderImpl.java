@@ -3,6 +3,7 @@ package com.canhlabs.funnyapp.service.impl;
 import com.canhlabs.funnyapp.streaming.HlsStorage;
 import com.canhlabs.funnyapp.cache.DriveFileLocks;
 import com.canhlabs.funnyapp.cache.FeedCache;
+import com.canhlabs.funnyapp.cache.PlaylistCache;
 import com.canhlabs.funnyapp.cache.VideoCache;
 import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.entity.VideoSource;
@@ -47,21 +48,24 @@ public class DriveVideoDownloaderImpl implements DriveVideoDownloader {
     private final HlsStorage hlsStorage;
     private final HlsTranscodeWorker hlsWorker;
     private final FeedCache feedCache;
+    private final PlaylistCache playlistCache;
     private final Path cacheDir;
 
     @Autowired
     public DriveVideoDownloaderImpl(Drive drive, FfmpegService ffmpegService, AppProperties appProps,
                                     VideoCache videoCache, DriveFileLocks locks,
                                     VideoSourceRepository videoSourceRepository, HlsStorage hlsStorage,
-                                    HlsTranscodeWorker hlsWorker, FeedCache feedCache) {
+                                    HlsTranscodeWorker hlsWorker, FeedCache feedCache,
+                                    PlaylistCache playlistCache) {
         this(drive, ffmpegService, appProps, videoCache, locks, videoSourceRepository, hlsStorage, hlsWorker,
-                feedCache, Paths.get(AppConstant.CACHE_DIR));
+                feedCache, playlistCache, Paths.get(AppConstant.CACHE_DIR));
     }
 
     DriveVideoDownloaderImpl(Drive drive, FfmpegService ffmpegService, AppProperties appProps,
                              VideoCache videoCache, DriveFileLocks locks,
                              VideoSourceRepository videoSourceRepository, HlsStorage hlsStorage,
-                             HlsTranscodeWorker hlsWorker, FeedCache feedCache, Path cacheDir) {
+                             HlsTranscodeWorker hlsWorker, FeedCache feedCache, PlaylistCache playlistCache,
+                             Path cacheDir) {
         this.drive = drive;
         this.ffmpegService = ffmpegService;
         this.appProps = appProps;
@@ -71,6 +75,7 @@ public class DriveVideoDownloaderImpl implements DriveVideoDownloader {
         this.hlsStorage = hlsStorage;
         this.hlsWorker = hlsWorker;
         this.feedCache = feedCache;
+        this.playlistCache = playlistCache;
         this.cacheDir = cacheDir;
     }
 
@@ -122,6 +127,7 @@ public class DriveVideoDownloaderImpl implements DriveVideoDownloader {
         source.setHlsError(null);
         videoSourceRepository.save(source);
         feedCache.invalidate();
+        playlistCache.invalidateAll();
         hlsWorker.wakeUp();
     }
 
