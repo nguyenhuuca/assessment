@@ -9102,6 +9102,12 @@
 <td>RC-1</td>
 </tr>
 <tr>
+<td>RC-4</td>
+<td><strong>Library cache</strong> (added 2026-12-05, owner): <code>cache/CollectionCache</code> (TTL <code>app.cache.collections-ttl</code> default 10 min) holds the public collection list (was an in-class 30 s cache) and the video pages of PUBLIC collections (key id:page:size:hlsFlag; private collections never cached); <code>getPublic</code>/<code>getVideos</code> check it before opening a read-only transaction; collection writes evict it as before, and every catalog change evicts it through a new <code>FeedCache.onInvalidate</code> listener (status, visibility, delete, title, priority, HLS)</td>
+<td>Guest cache hit → no transaction; admin bypasses the list cache; private pages not cached; <code>feedCache.invalidate()</code> and <code>addVideo</code> clear it (tests); <code>mvn verify</code> ≥ 90 %</td>
+<td>—</td>
+</tr>
+<tr>
 <td>RC-3</td>
 <td><strong>Verify &amp; measure</strong>: push (owner approval), prod smoke (<code>/v/48</code> plays, like/unlike updates count, admin hide → playlist 404 within one request); rerun the API-only ramp (<code>--stages 100:30,200:30,300:30,500:30,800:30</code>, ideally from a SGP droplet; temporary fail2ban whitelist removed afterwards) with <code>pidstat</code>/<code>vmstat</code>; append "Run 4" to the load test report; <code>docs/tracking.md</code>, <code>TASKS.md</code></td>
 <td>No <code>HikariPool … Connection is not available</code> in the app log at ≤ 300 req/s; peak req/s at nginx higher than ≈ 300; report updated</td>
