@@ -252,6 +252,29 @@ h1 em, h2 em { font-style: italic; color: var(--accent); }
 .phone-front { transform: translateX(-46px) rotate(3deg); position: relative; }
 .project:hover .phone-front { transform: translateX(-46px) rotate(1deg) translateY(-6px); }
 
+/* terminal mock (agentic-sdlc) */
+.terminal {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: #0e0f10;
+  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.4);
+  transition: transform 0.5s cubic-bezier(.2, .7, .2, 1);
+}
+.project:hover .terminal { transform: translateY(-4px); }
+.terminal pre { margin: 0; padding: 22px 24px 26px; overflow-x: auto; }
+.terminal pre code {
+  display: block;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font: 400 13.5px/1.75 var(--mono);
+  white-space: pre;
+  overflow-wrap: normal;
+}
+.t-prompt { color: var(--accent); }
+.t-dim { color: var(--faint); }
+
 /* ── Closing + footer ── */
 .closing { padding-top: 120px; padding-bottom: 128px; text-align: center; border-top: 1px solid var(--line); }
 .closing h2 { font-size: clamp(36px, 5vw, 64px); }
@@ -297,6 +320,7 @@ h1 em, h2 em { font-style: italic; color: var(--accent); }
   .phone img { border-radius: 24px; }
   .phone-back { transform: translateX(34px) rotate(-6deg) scale(0.92); }
   .phone-front, .project:hover .phone-front { transform: translateX(-34px) rotate(3deg); }
+  .terminal pre code { font-size: 12px; }
   .closing { padding-top: 80px; padding-bottom: 88px; }
   .footer-inner { flex-direction: column; gap: 6px; }
 }

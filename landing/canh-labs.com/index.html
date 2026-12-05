@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Canh Labs — Dự án phần mềm</title>
-  <meta name="description" content="Canh Labs: nền tảng video streaming Funny Movies, công cụ đo kiến trúc AIC cho Spring Boot và app Android quét tài liệu offline Doc Scanner.">
+  <meta name="description" content="Canh Labs: nền tảng video streaming Funny Movies, công cụ đo kiến trúc AIC, app Android Doc Scanner và Canh Amp, bộ quy trình phát triển agentic-sdlc cho Claude Code.">
   <meta name="theme-color" content="#0b0b0c">
   <meta property="og:title" content="Canh Labs — Dự án phần mềm">
-  <meta property="og:description" content="Ba dự án: Funny Movies, AIC và Doc Scanner.">
+  <meta property="og:description" content="Năm dự án: Funny Movies, AIC, Doc Scanner, Canh Amp và agentic-sdlc.">
   <meta property="og:image" content="https://canh-labs.com/img/funny-movies-home.webp">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b0c'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c8f560'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header class="nav">
@@ -25,6 +25,8 @@
         <a href="#funny-movies">Funny Movies</a>
         <a href="#aic">AIC</a>
         <a href="#doc-scanner">Doc Scanner</a>
+        <a href="#canh-amp">Canh Amp</a>
+        <a href="#agentic-sdlc">agentic-sdlc</a>
         <a class="nav-gh" href="https://github.com/nguyenhuuca" rel="noopener">GitHub ↗</a>
       </nav>
     </div>
@@ -32,7 +34,7 @@
 
   <main id="top">
     <section class="hero wrap">
-      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Side projects · Java · Android</p>
+      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Side projects · Java · Android · AI tooling</p>
       <h1 class="hero-line">Chỉ là sở thích cá nhân.<br>Build vài thứ <em>lúc rảnh rỗi</em>...</h1>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#projects">Xem dự án</a>
@@ -40,7 +42,7 @@
       </div>
 
       <dl class="facts">
-        <div><dt>Dự án</dt><dd>03</dd></div>
+        <div><dt>Dự án</dt><dd>05</dd></div>
         <div><dt>Backend</dt><dd>Java 25</dd></div>
         <div><dt>Mobile</dt><dd>Kotlin</dd></div>
         <div><dt>Coverage gate</dt><dd>90%</dd></div>
@@ -54,16 +56,17 @@
         <div class="project-text">
           <p class="project-index"><span>01</span> Web platform · Production</p>
           <h2>Funny Movies</h2>
-          <p class="project-lede">Nền tảng xem và chia sẻ video ngắn, từ backend Java 25 tới SPA React 19, tự deploy lên Kubernetes sau mỗi lần push.</p>
+          <p class="project-lede">Nền tảng xem và chia sẻ video ngắn, từ backend Java 25 tới SPA React 19, tự build, test và deploy sau mỗi lần push.</p>
           <ul class="points">
-            <li>Streaming theo <code>Range</code> request với LRU cache, chạy trên Virtual Threads</li>
+            <li>Phát video bằng HLS (segment do nginx đọc thẳng từ đĩa), dự phòng bằng <code>Range</code> request, chạy trên Virtual Threads</li>
             <li>Đăng nhập passwordless bằng magic link, MFA TOTP tùy chọn</li>
-            <li>Tự đồng bộ video từ Google Drive, import từ YouTube và Facebook</li>
+            <li>Đồng bộ video từ Google Drive, import từ YouTube và Facebook, sắp xếp thành bộ sưu tập</li>
+            <li>Thông báo realtime qua SSE, ủng hộ và Premium qua chuyển khoản ngân hàng</li>
             <li>Admin dashboard phân quyền theo role, giao diện Việt / Anh</li>
-            <li>CI/CD: GitHub Actions → Docker → Helm, coverage gate 90%</li>
+            <li>CI/CD: GitHub Actions → Docker → deploy, coverage gate 90%, có load test</li>
           </ul>
           <ul class="stack" aria-label="Công nghệ">
-            <li>Java 25</li><li>Spring Boot 4</li><li>PostgreSQL</li><li>React 19</li><li>TanStack Query</li><li>Kubernetes</li>
+            <li>Java 25</li><li>Spring Boot 4</li><li>PostgreSQL</li><li>React 19</li><li>TanStack Query</li><li>HLS</li><li>nginx</li>
           </ul>
           <div class="links">
             <a class="btn btn-primary" href="https://funnyapp.canh-labs.com" rel="noopener">Mở app ↗</a>
@@ -130,6 +133,73 @@
         <figure class="project-visual phones">
           <div class="phone phone-back"><img src="img/docscan-viewer.webp" width="540" height="1170" alt="Doc Scanner: xem tài liệu và menu thao tác" loading="lazy"></div>
           <div class="phone phone-front"><img src="img/docscan-edit.webp" width="540" height="1170" alt="Doc Scanner: màn hình chỉnh sửa trang" loading="lazy"></div>
+        </figure>
+      </article>
+
+      <!-- 04 · Canh Amp -->
+      <article id="canh-amp" class="project project-flip wrap">
+        <div class="project-text">
+          <p class="project-index"><span>04</span> Android app · v0.3.3</p>
+          <h2>Canh Amp</h2>
+          <p class="project-lede">Trình nghe nhạc cho Android theo phong cách thiết bị rack-mount cổ điển: phát file nhạc có sẵn trên máy, không cần mạng.</p>
+          <ul class="points">
+            <li>Tự quét thư viện nhạc trên máy, không phải thêm từng file</li>
+            <li>Phát nền khi tắt màn hình, điều khiển trên notification và màn hình khóa</li>
+            <li>EQ 10 băng có preset và lưu đường cong riêng</li>
+            <li>Màn hình kiểu VFD, phổ âm thanh, chữ chạy, hai chế độ Pro Deck và Pure Minimal</li>
+            <li>Hàng đợi sắp xếp, lọc và lưu playlist M3U để dùng ở app khác</li>
+          </ul>
+          <ul class="stack" aria-label="Công nghệ">
+            <li>Kotlin 2.0</li><li>Jetpack Compose</li><li>Media3 ExoPlayer</li><li>Room</li><li>DataStore</li><li>Android 8.0+</li>
+          </ul>
+          <div class="links">
+            <a class="btn btn-primary" href="https://github.com/nguyenhuuca/canh-amp/releases/latest" rel="noopener">Tải APK ↗</a>
+            <a class="link" href="https://nguyenhuuca.github.io/canh-amp/" rel="noopener">Tài liệu</a>
+            <a class="link" href="https://github.com/nguyenhuuca/canh-amp" rel="noopener">Source</a>
+          </div>
+        </div>
+        <figure class="project-visual phones">
+          <div class="phone phone-back"><img src="img/canh-amp-playlist.webp" width="540" height="1170" alt="Canh Amp: hàng đợi playlist" loading="lazy"></div>
+          <div class="phone phone-front"><img src="img/canh-amp-pro-deck.webp" width="540" height="1170" alt="Canh Amp: màn hình phát nhạc chế độ Pro Deck với đồng hồ, phổ âm thanh và nút điều khiển" loading="lazy"></div>
+        </figure>
+      </article>
+
+      <!-- 05 · agentic-sdlc -->
+      <article id="agentic-sdlc" class="project wrap">
+        <div class="project-text">
+          <p class="project-index"><span>05</span> AI dev tooling · v0.2.0</p>
+          <h2>agentic-sdlc</h2>
+          <p class="project-lede">Bộ cài cho Claude Code: thêm vào repo của bạn một quy trình phát triển phần mềm đầy đủ thay vì một prompt trống.</p>
+          <ul class="points">
+            <li>Luồng lập kế hoạch: ý tưởng → PRD → ADR → spec và sequence diagram → plan, tùy theo quy mô thay đổi</li>
+            <li>Worker agent gắn model theo việc: tìm kiếm dùng Haiku, code và review dùng Sonnet, kiến trúc dùng Opus</li>
+            <li>Cổng chất lượng: test trước, review trước commit, QA hai lần, bạn duyệt mọi lần push</li>
+            <li>Autopilot làm trọn một feature nhỏ, chạy local hoặc từ một GitHub issue có label</li>
+            <li>Evolve: agent đọc tín hiệu chất lượng của chính nó và đề xuất sửa luật, có eval chứng minh</li>
+          </ul>
+          <ul class="stack" aria-label="Công nghệ">
+            <li>Claude Code</li><li>Node.js 20+</li><li>GitHub Actions</li><li>MkDocs</li><li>Java · Node · Python · Go</li>
+          </ul>
+          <div class="links">
+            <a class="btn btn-primary" href="https://nguyenhuuca.github.io/agentic-sdlc/" rel="noopener">Tài liệu ↗</a>
+            <a class="link" href="https://github.com/nguyenhuuca/agentic-sdlc" rel="noopener">Source</a>
+          </div>
+        </div>
+        <figure class="project-visual">
+          <div class="terminal" role="img" aria-label="Cài agentic-sdlc vào repo bằng npx">
+            <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>~/my-repo</span></div>
+<pre><code><span class="t-dim"># xem trước những file sẽ được tạo</span>
+<span class="t-prompt">$</span> npx github:nguyenhuuca/agentic-sdlc init --dry-run
+
+<span class="t-dim"># cài, rồi kiểm tra hook, config và tool</span>
+<span class="t-prompt">$</span> npx github:nguyenhuuca/agentic-sdlc init
+<span class="t-prompt">$</span> npx github:nguyenhuuca/agentic-sdlc doctor
+
+<span class="t-dim"># trong Claude Code</span>
+<span class="t-prompt">&gt;</span> /scope   <span class="t-dim">ý tưởng → PRD</span>
+<span class="t-prompt">&gt;</span> /autopilot <span class="t-dim">một feature nhỏ, end to end</span>
+<span class="t-prompt">&gt;</span> /evolve   <span class="t-dim">tự cải thiện luật</span></code></pre>
+          </div>
         </figure>
       </article>
     </div>
