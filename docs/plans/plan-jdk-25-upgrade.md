@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | 📋 Ready (planned 2026-12-05), ADR Proposed |
+| Status | 🔄 In Progress (ADR-0043 accepted 2026-12-05) |
 | Date | 2026-12-05 |
 | Size | Small feature (~1–2 days): ADR + plan, no PRD |
 | Decision | [ADR-0043](../adr/0043-jdk-25-lts.md) |
