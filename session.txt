@@ -1,8 +1,8 @@
-task: Job-failed notifications to admins (+ admin search tweaks)
-status: done
-progress: 100
-done: search button b3b13ed0; search box 260px 4d65838c; JOB_FAILED admin notification 418bdd04
+task: Upgrade to JDK 25 LTS (drop preview)
+status: in_progress
+progress: 10
+done: ADR-0043 + plan docs/plans/plan-jdk-25-upgrade.md
 doing: -
-next: owner checks a failed job shows in the Admin notification tab
-plan: -
-updated: 2026-12-03 07:28
+next: owner accepts ADR-0043; JV-1 replace StructuredTaskScope + drop --enable-preview
+plan: docs/plans/plan-jdk-25-upgrade.md
+updated: 2026-12-05 16:04

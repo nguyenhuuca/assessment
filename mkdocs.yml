@@ -98,6 +98,7 @@ nav:
       - 0037 - SePay Bank-Transfer Payments: adr/0037-sepay-bank-transfer-payments.md
       - 0039 - DB Backup to Google Drive: adr/0039-db-backup-google-drive.md
       - 0040 - Gradle Build: adr/0040-gradle-build.md
+      - 0043 - JDK 25 LTS: adr/0043-jdk-25-lts.md
 
   - PRD:
       - Hot Video Priority: prd/PRD-hot-video-priority.md
