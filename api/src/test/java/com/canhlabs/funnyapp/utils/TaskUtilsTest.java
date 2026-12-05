@@ -4,6 +4,10 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -118,8 +122,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
     @Test
     void runAllIgnoreError_interrupted_rethrowsAndKeepsInterruptFlag() {
-        // The task blocks until the scope interrupts it: join() only sees the interrupt while it waits
-        // (a task that already finished lets join() return normally), so the task must still be running.
+        // The task blocks until it is cancelled: the wait only sees the interrupt while the task is still running.
         Callable<String> blocking = () -> {
             new java.util.concurrent.CountDownLatch(1).await();
             return "never";
@@ -133,5 +136,103 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         } finally {
             Thread.interrupted(); // clear it so other tests on this thread are unaffected
         }
+    }
+
+    @Test
+    void runAll_oneFails_throwsThatFailureAsCauseAndCancelsSlowSibling() throws Exception {
+        CountDownLatch slowStarted = new CountDownLatch(1);
+        AtomicBoolean slowInterrupted = new AtomicBoolean();
+        Callable<String> slow = () -> {
+            slowStarted.countDown();
+            try {
+                Thread.sleep(30_000);
+                return "too late";
+            } catch (InterruptedException e) {
+                slowInterrupted.set(true);
+                throw e;
+            }
+        };
+        Callable<String> failing = () -> {
+            slowStarted.await();
+            throw new IllegalStateException("boom");
+        };
+
+        long start = System.nanoTime();
+        ExecutionException e = assertThrows(ExecutionException.class, () -> TaskUtils.runAll(List.of(slow, failing)));
+
+        assertInstanceOf(IllegalStateException.class, e.getCause());
+        assertEquals("boom", e.getCause().getMessage());
+        assertTrue(slowInterrupted.get(), "the slow sibling must be cancelled (interrupted)");
+        assertTrue(TimeUnit.NANOSECONDS.toSeconds(System.nanoTime() - start) < 10, "must not wait for the slow task");
+    }
+
+    @Test
+    void runAll_keepsTaskOrderEvenWhenTasksFinishOutOfOrder() throws Exception {
+        Callable<Integer> late = () -> {
+            Thread.sleep(200);
+            return 1;
+        };
+        Callable<Integer> early = () -> 2;
+
+        assertEquals(List.of(1, 2), TaskUtils.runAll(List.of(late, early)));
+    }
+
+    @Test
+    void runAll_tasksRunOnVirtualThreads() throws Exception {
+        assertEquals(List.of(true, true), TaskUtils.runAll(List.of(
+                () -> Thread.currentThread().isVirtual(), () -> Thread.currentThread().isVirtual())));
+    }
+
+    @Test
+    void runAll_emptyList_returnsEmpty() throws Exception {
+        assertTrue(TaskUtils.runAll(List.<Callable<String>>of()).isEmpty());
+    }
+
+    @Test
+    void runAll_interrupted_cancelsTasksAndThrowsInterruptedException() {
+        Callable<String> blocking = () -> {
+            new CountDownLatch(1).await();
+            return "never";
+        };
+        Thread.currentThread().interrupt();
+        try {
+            assertThrows(InterruptedException.class, () -> TaskUtils.runAll(List.of(blocking)));
+        } finally {
+            Thread.interrupted();
+        }
+    }
+
+    @Test
+    void runSingle_returnsResultFromAVirtualThread() throws Exception {
+        assertTrue(TaskUtils.runSingle(() -> Thread.currentThread().isVirtual()));
+    }
+
+    @Test
+    void runSingle_failure_throwsExecutionExceptionWithCause() {
+        ExecutionException e = assertThrows(ExecutionException.class,
+                () -> TaskUtils.runSingle(() -> {
+                    throw new IllegalArgumentException("bad");
+                }));
+        assertInstanceOf(IllegalArgumentException.class, e.getCause());
+    }
+
+    @Test
+    void runSingle_interrupted_cancelsTaskAndThrowsInterruptedException() {
+        Thread.currentThread().interrupt();
+        try {
+            assertThrows(InterruptedException.class, () -> TaskUtils.runSingle(() -> {
+                new CountDownLatch(1).await();
+                return "never";
+            }));
+        } finally {
+            Thread.interrupted();
+        }
+    }
+
+    @Test
+    void runAllIgnoreError_tasksRunOnVirtualThreads() {
+        List<TaskUtils.Result<Boolean>> results = TaskUtils.runAllIgnoreError(
+                List.of(() -> Thread.currentThread().isVirtual()));
+        assertTrue(results.getFirst().getValue());
     }
 }

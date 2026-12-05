@@ -655,8 +655,7 @@ class VideoStorageServiceImplTest {
     @Test
     void downloadFileFromFolder_interrupted_rethrowsAndKeepsInterruptFlag() throws IOException {
         stubListing("dlfile", "clip.mp4", 5L);
-        // The download blocks until the scope interrupts it, so join() is still waiting when it checks the
-        // interrupt (a task that already finished lets join() return normally).
+        // The download blocks until it is cancelled, so the wait is still running when it sees the interrupt.
         when(driveVideoDownloader.download(eq("dlfile"), eq(5L), any())).thenAnswer(inv -> {
             new java.util.concurrent.CountDownLatch(1).await();
             return null;
@@ -670,5 +669,15 @@ class VideoStorageServiceImplTest {
         } finally {
             Thread.interrupted();
         }
+    }
+
+    @Test
+    void downloadFileFromFolder_downloadFails_isLoggedAndDoesNotThrow() throws IOException {
+        stubListing("dlfile", "clip.mp4", 5L);
+        when(driveVideoDownloader.download(eq("dlfile"), eq(5L), any())).thenThrow(new IOException("drive 500"));
+
+        service.downloadFileFromFolder("folder-id", "2025-01-01T00:00:00Z");
+
+        verify(videoSourceRepository, never()).save(any(VideoSource.class));
     }
 }

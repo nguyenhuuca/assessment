@@ -265,7 +265,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <skipTests>${skipTests}</skipTests>
-                    <argLine>${jacoco.agent.argLine} --enable-preview</argLine>
+                    <argLine>${jacoco.agent.argLine}</argLine>
                 </configuration>
             </plugin>
             <plugin>
@@ -369,9 +369,6 @@
                             <version>${lombok.version}</version>
                         </path>
                     </annotationProcessorPaths>
-                    <source>24</source>
-                    <target>24</target>
-                    <compilerArgs>--enable-preview</compilerArgs>
                 </configuration>
             </plugin>
         </plugins>

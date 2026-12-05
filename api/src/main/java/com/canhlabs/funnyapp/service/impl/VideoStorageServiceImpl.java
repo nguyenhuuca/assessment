@@ -39,7 +39,9 @@ import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.StructuredTaskScope;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.regex.Pattern;
 
 
@@ -150,9 +152,11 @@ public class VideoStorageServiceImpl implements VideoStorageService {
             return;
         }
 
-        try (var scope = new StructuredTaskScope<>("download", Thread.ofPlatform().factory())) {
+        // One platform thread per file (blocking Drive I/O), as before; close() waits for every download
+        try (var executor = Executors.newThreadPerTaskExecutor(Thread.ofPlatform().name("download-", 0).factory())) {
+            List<Future<?>> downloads = new ArrayList<>(files.size());
             for (com.google.api.services.drive.model.File file : files) {
-                scope.fork(() -> {
+                downloads.add(executor.submit(() -> {
                     java.io.File localFile = new java.io.File(AppConstant.CACHE_DIR, file.getId().concat(EXTENSION));
                     if (localFile.exists()) {
                         log.info("File already exists: {}, skipping", file.getName());
@@ -171,15 +175,34 @@ public class VideoStorageServiceImpl implements VideoStorageService {
                         driveFileLocks.release(file.getId());
                     }
                     return null;
-                });
+                }));
             }
-            scope.join(); // Wait for all downloads to complete
+            awaitDownloads(downloads, folderId);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt(); // keep the interrupt visible to the caller (e.g. scheduler shutdown)
             log.error("Error downloading files from folder {}: {}", folderId, e.getMessage());
             throw new RuntimeException(e);
         }
 
+    }
+
+    /**
+     * Waits for every download. A failed download is logged and does not stop the others (same as the old
+     * structured scope, which ignored subtask failures); an interrupt cancels the remaining downloads.
+     */
+    private static void awaitDownloads(List<Future<?>> downloads, String folderId) throws InterruptedException {
+        try {
+            for (Future<?> download : downloads) {
+                try {
+                    download.get();
+                } catch (ExecutionException e) {
+                    log.error("Download from folder {} failed: {}", folderId, String.valueOf(e.getCause()));
+                }
+            }
+        } catch (InterruptedException e) {
+            downloads.forEach(d -> d.cancel(true));
+            throw e;
+        }
     }
 
     @WithSpan
