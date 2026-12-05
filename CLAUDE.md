@@ -49,7 +49,7 @@ Ephemeral notes go to `./scratchpad/` (gitignored). `./artifacts/` holds design 
 
 ## Project Overview
 
-**Funny Movies** - Java 24 video streaming app with Spring Boot 4.x, PostgreSQL, Virtual Threads (Loom), YouTube API integration, and passwordless auth. Stack and prohibited patterns: `.claude/rules/tech-strategy.md`; frontend notes: `webapp/CLAUDE.md`; Docker and database setup: `api/CLAUDE.md`.
+**Funny Movies** - Java 25 (LTS) video streaming app with Spring Boot 4.x, PostgreSQL, Virtual Threads (Loom), YouTube API integration, and passwordless auth. Stack and prohibited patterns: `.claude/rules/tech-strategy.md`; frontend notes: `webapp/CLAUDE.md`; Docker and database setup: `api/CLAUDE.md`.
 
 ## Essential Commands
 
@@ -88,6 +88,6 @@ ContractDSL.of(value).notNull().inRange(min, max);
 
 **Coverage:** CI requires LINE coverage >= the fixed minimum in `api/.coverage-threshold` (currently 90%)
 
-**Java 24 Preview:** Requires `--enable-preview` flag in compiler and runtime
+**Java 25 LTS:** no preview features and no `--enable-preview` (ADR-0043); prod runs Temurin 25 from the VM's `/opt/jdk/jdk-25`
 
 **Architecture docs:** `docs/adr/` for decisions, `docs/architecture/` and `docs/puml/` for diagrams

@@ -14,7 +14,7 @@ This is the **SINGLE SOURCE OF TRUTH** for technology choices.
 
 | Component | Choice |
 |-----------|--------|
-| Runtime | JDK 24 with Preview Features |
+| Runtime | JDK 25 (LTS), no preview features (ADR-0043) |
 | Framework | Spring Boot 4.x (Jackson 3, `tools.jackson`) |
 | Concurrency | Virtual Threads (Project Loom) |
 | Build Tool | Maven 3.6+ |
@@ -27,11 +27,7 @@ This is the **SINGLE SOURCE OF TRUTH** for technology choices.
 | Validation | Spring Validation + Custom Contract Utils |
 | Security | Spring Security + JWT |
 
-**Required Maven Configuration:**
-```xml
-<compilerArgs>--enable-preview</compilerArgs>
-<argLine>--enable-preview</argLine>
-```
+**Java version:** `<java.version>25</java.version>` in `api/pom.xml` (compiler `release`). No `--enable-preview`: preview APIs are not used, so the jar runs on the current and the next JDK (ADR-0043).
 
 ### JavaScript (Frontend Standard)
 
@@ -106,7 +102,7 @@ This is the **SINGLE SOURCE OF TRUTH** for technology choices.
 | Component | Choice |
 |-----------|--------|
 | Platform | GitHub Actions |
-| Build | Maven package with JDK 24 |
+| Build | Maven package with JDK 25 |
 | Testing | Maven test with coverage |
 | Coverage Reporting | Codecov + SonarCloud |
 | Quality Gate | LINE coverage >= 90% (fixed minimum) |

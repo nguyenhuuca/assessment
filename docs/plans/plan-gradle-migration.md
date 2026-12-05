@@ -22,7 +22,7 @@ Replace `api/pom.xml` with Gradle (Kotlin DSL + wrapper) without changing behavi
 | pom | Gradle (`api/build.gradle.kts`) |
 |-----|------------------|
 | parent `spring-boot-starter-parent:4.1.2` | `id("org.springframework.boot") version "4.1.2"` + `io.spring.dependency-management` |
-| `java.version=24`, `--enable-preview` (compiler, surefire `argLine`) | `java.toolchain.languageVersion = 24`; `--enable-preview` on `JavaCompile.options.compilerArgs`, `Test.jvmArgs`, `JavaExec.jvmArgs` (`bootRun`) |
+| `java.version=25` (since ADR-0043; no `--enable-preview`) | `java.toolchain.languageVersion = 25`; no preview flags |
 | lombok in `annotationProcessorPaths` | `compileOnly` + `annotationProcessor("org.projectlombok:lombok")` (+ the test equivalents if tests use Lombok) |
 | `spring-boot-configuration-processor` (optional) | `annotationProcessor` |
 | `provided` / `runtime` / `test` scope | `compileOnly` / `runtimeOnly` / `testImplementation` |

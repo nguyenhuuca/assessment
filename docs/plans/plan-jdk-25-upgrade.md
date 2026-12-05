@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | 🔄 In Progress (ADR-0043 accepted 2026-12-05) |
+| Status | ✅ Done (2026-12-05): prod on Temurin 25.0.5.1, jar built for 25 (`dbaf5497`) |
 | Date | 2026-12-05 |
 | Size | Small feature (~1–2 days): ADR + plan, no PRD |
 | Decision | [ADR-0043](../adr/0043-jdk-25-lts.md) |

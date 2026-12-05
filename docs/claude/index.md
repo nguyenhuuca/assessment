@@ -8,7 +8,7 @@ The majority of content in this section is derived from the **Claude Agentic Fra
 
 > **Source:** [https://github.com/dralgorhythm/claude-agentic-framework](https://github.com/dralgorhythm/claude-agentic-framework)
 
-Adopted at **v5.0.0** (2026-10-18), then adapted to this project (Funny Movies — Java 24 + Spring Boot + React).
+Adopted at **v5.0.0** (2026-10-18), then adapted to this project (Funny Movies — Java 25 + Spring Boot + React).
 
 ## Layout
 

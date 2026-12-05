@@ -4,7 +4,7 @@
 
 ### Build Status
 
-![Java 24](https://img.shields.io/badge/Java-24-blue)
+![Java 25](https://img.shields.io/badge/Java-25-blue)
 ![Spring Boot](https://img.shields.io/badge/Spring--Boot-4.1.2-brightgreen)
 ![React](https://img.shields.io/badge/React-19-61DAFB)
 ![Virtual Threads](https://img.shields.io/badge/Threads-Virtual--Threads-orange)
@@ -25,7 +25,7 @@ Full architecture docs, ADRs, plans, and reports:
 
 ## Overview
 
-**Funny Movies** is a video streaming web application built with **Java 24** and **Spring Boot 4.1.2**, backed by a **React 19** SPA frontend. It lets users upload, share, watch, and comment on funny videos.
+**Funny Movies** is a video streaming web application built with **Java 25 (LTS)** and **Spring Boot 4.1.2**, backed by a **React 19** SPA frontend. It lets users upload, share, watch, and comment on funny videos.
 
 ### Key Features
 
@@ -45,7 +45,7 @@ Full architecture docs, ADRs, plans, and reports:
 
 | Component | Choice |
 |-----------|--------|
-| Language | Java 24 (preview features enabled) |
+| Language | Java 25 (LTS) |
 | Framework | Spring Boot 4.1.2 |
 | Concurrency | Virtual Threads + `StructuredTaskScope` |
 | ORM | JPA / Hibernate |
@@ -119,7 +119,7 @@ api/src/main/java/com/canhlabs/funnyapp/
 
 ### Requirements
 
-- JDK 24 (with preview features)
+- JDK 25 (LTS)
 - Maven 3.6+
 - PostgreSQL
 - Node.js 22+
@@ -207,7 +207,7 @@ GitHub Actions workflow (`.github/workflows/funnyapp-ci.yml`):
 Build → Test + Coverage → Docker Build → Push to Hub → Deploy to VM
 ```
 
-1. **Build** — Maven clean package (JDK 24, skip tests)
+1. **Build** — Maven clean package (JDK 25, skip tests)
 2. **Test** — JUnit 5, Jacoco coverage gate (+1%), SonarCloud, Codecov
 3. **Docker** — build image, auto-increment version, push `prod-{version}` + `latest`
 4. **Deploy** — SCP JAR to VM, trigger deployment script via SSH

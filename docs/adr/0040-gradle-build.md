@@ -13,7 +13,7 @@ Plan: [plan-gradle-migration](../plans/plan-gradle-migration.md)
 
 ## Context
 
-`api/` is built by Maven (`api/pom.xml`, 378 lines, parent `spring-boot-starter-parent` 4.1.2, Java 24 with `--enable-preview`). No ADR has recorded the build tool. The choice is written down only in `tech-strategy.md`.
+`api/` is built by Maven (`api/pom.xml`, 378 lines, parent `spring-boot-starter-parent` 4.1.2, Java 24 with `--enable-preview` at the time; since ADR-0043 Java 25 without preview). No ADR has recorded the build tool. The choice is written down only in `tech-strategy.md`.
 
 Maven is used in more places than the pom:
 
@@ -63,7 +63,7 @@ What the build does now:
 **Option 3.** Build `api/` with Gradle 9.x (latest stable, pinned by `gradlew`) and the Kotlin DSL:
 
 1. **Same dependencies:** the Spring Boot Gradle plugin 4.1.2 and `io.spring.dependency-management` (same BOM). Versions the pom pins explicitly stay pinned. `lombok` is `compileOnly` + `annotationProcessor`. `junit-platform-launcher` is `testRuntimeOnly` (Gradle 9 needs it).
-2. **Preview:** a Java toolchain 24, with `--enable-preview` on `JavaCompile`, `Test` and `JavaExec`/`bootRun`.
+2. **Java version:** a Java toolchain 25, no `--enable-preview` (ADR-0043 dropped preview features).
 3. **Same artifact:** `bootJar` writes `build/libs/funny-app-1.0.0.jar`, and the plain `jar` task is disabled. This keeps the JAR name the VM and its out-of-repo deploy script expect. Only the directory changes (`target/` → `build/libs/`).
 4. **Same version stamping:** `processResources` replaces `@app.build.version@` in `application*.yaml` (`ReplaceTokens`, `@` delimiters, so Spring `${...}` placeholders are left alone). The value comes from `-Papp.build.version=...` and defaults to `dev`.
 5. **One coverage gate:** `jacocoTestCoverageVerification` reads `api/.coverage-threshold` (LINE, BUNDLE) and uses the **same exclude list as the report** that CI measures today. `./gradlew check` enforces it. The CI bash/xmllint step is removed. `.coverage-threshold` stays the only source of truth.

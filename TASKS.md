@@ -823,5 +823,5 @@ Report: docs/reports/system-health-2026-11-08.md
 ## Feature: JDK 25 LTS, no preview (2026-12-05, [plan](docs/plans/plan-jdk-25-upgrade.md), [ADR-0043](docs/adr/0043-jdk-25-lts.md))
 - [x] **JV-1** Replace `StructuredTaskScope` (TaskUtils, VideoStorageServiceImpl) with virtual-thread `ExecutorService`; drop `--enable-preview` (pom, entrypoint); tests; still `release 24` (1aa4a7d7)
 - [x] **JV-2** Prod VM: Temurin 25 in `/opt/jdk/jdk-25`, OTel agent upgrade, `startServer.sh` → jdk-25 without preview, restart + checks (owner go-ahead) — done 2026-12-05: Temurin 25.0.5.1+2, agent 2.34.0.2, backup startServer.sh.bak-20261205092745, 10 min healthy
-- [ ] **JV-3** Build on 25: pom release 25, JaCoCo 0.8.14, Dockerfile temurin 25, CI/autopilot setup-java 25 — blocked by JV-2
-- [ ] **JV-4** Docs/Golden Path to JDK 25, ADR-0043 Accepted, ADR-0040 note, tracking, memory — blocked by JV-3
+- [x] **JV-3** Build on 25: pom release 25, JaCoCo 0.8.14, Dockerfile temurin 25, CI/autopilot setup-java 25 (7e392754; prod runs class 69 jar)
+- [x] **JV-4** Docs/Golden Path to JDK 25, ADR-0043 Accepted, ADR-0040 note, tracking, memory
