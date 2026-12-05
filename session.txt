@@ -1,9 +1,9 @@
-task: Upgrade to JDK 25 LTS (drop preview)
+task: JDK 25 LTS done; email sender -> canh@canh-labs.com
 status: blocked
-progress: 70
-done: JV-1 no preview 1aa4a7d7; JV-2 prod on Temurin 25.0.5.1 + OTel 2.34; JV-3 build on 25 269c1338 (local)
-doing: JV-3 push + CI
-next: push JV-3, watch CI/deploy; JV-4 docs + Golden Path
-blocker: owner approval for git push of JV-3
+progress: 90
+done: JV-1 1aa4a7d7; JV-2 prod Temurin 25.0.5.1; JV-3 build 25 dbaf5497; JV-4 docs 354a1152; mail from config 44e01156
+doing: -
+next: owner sets up Gmail for canh@ (alias or SMTP account); push 354a1152..44e01156; test magic-link email
+blocker: owner: Gmail "Send mail as" alias or SMTP credentials for canh@canh-labs.com, and push approval
 plan: docs/plans/plan-jdk-25-upgrade.md
-updated: 2026-12-05 16:39
+updated: 2026-12-05 17:48
