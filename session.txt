@@ -1,8 +1,8 @@
 task: Reaction, playlist & library caches (after load test)
-status: in_progress
-progress: 90
-done: RC-1 b50be29f; RC-2 e770591a; RC-4 library cache 774f3411; deployed b2f7c1f8, cached calls use no DB connection; DB pool 20
-doing: RC-3 load test rerun
-next: rerun API-only ramp load test (daytime or from SGP droplet), report Run 4, tracking
+status: done
+progress: 100
+done: RC-1 b50be29f; RC-2 e770591a; RC-4 774f3411; RC-3 load test Run 4: peak ~414 req/s, 0 HTTP 500
+doing: -
+next: -
 plan: docs/plans/plan-reaction-playlist-cache.md
-updated: 2026-12-05 22:38
+updated: 2026-12-05 23:04

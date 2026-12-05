@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | 📋 Ready (planned 2026-12-05) |
+| Status | ✅ Done (2026-12-05): deployed, load test Run 4 — peak ≈ 414 req/s, 0 HTTP 500 |
 | Date | 2026-12-05 |
 | Size | Small feature (~1 day): plan only, no PRD |
 | Related | [load test report](../reports/load-test-2026-12-03-v48.md) · [ADR-0003](../adr/0003-use-cache.md) (Guava in-memory cache) · [ADR-0031](../adr/0031-hls-streaming.md) · [ADR-0042](../adr/0042-nginx-serves-hls-segments.md) |
