@@ -821,7 +821,7 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **MFA-3** FE: `disableAccountMfa` API, `useDisableAccountMfa` hook, `lock_open` button + confirm in `AdminAccountTable`, `sticky-actions`, i18n en/vi, vitest (PR #104)
 
 ## Feature: JDK 25 LTS, no preview (2026-12-05, [plan](docs/plans/plan-jdk-25-upgrade.md), [ADR-0043](docs/adr/0043-jdk-25-lts.md))
-- [ ] **JV-1** Replace `StructuredTaskScope` (TaskUtils, VideoStorageServiceImpl) with virtual-thread `ExecutorService`; drop `--enable-preview` (pom, entrypoint); tests; still `release 24`
+- [x] **JV-1** Replace `StructuredTaskScope` (TaskUtils, VideoStorageServiceImpl) with virtual-thread `ExecutorService`; drop `--enable-preview` (pom, entrypoint); tests; still `release 24` (1aa4a7d7)
 - [ ] **JV-2** Prod VM: Temurin 25 in `/opt/jdk/jdk-25`, OTel agent upgrade, `startServer.sh` → jdk-25 without preview, restart + checks (owner go-ahead) — blocked by JV-1 deployed
 - [ ] **JV-3** Build on 25: pom release 25, JaCoCo 0.8.14, Dockerfile temurin 25, CI/autopilot setup-java 25 — blocked by JV-2
 - [ ] **JV-4** Docs/Golden Path to JDK 25, ADR-0043 Accepted, ADR-0040 note, tracking, memory — blocked by JV-3
