@@ -1,9 +1,8 @@
-task: JDK 25 LTS done; email sender -> canh@canh-labs.com
-status: blocked
-progress: 90
-done: JV-1 1aa4a7d7; JV-2 prod Temurin 25.0.5.1; JV-3 build 25 dbaf5497; JV-4 docs 354a1152; mail from config 44e01156
+task: Email sender canh@canh-labs.com (no-reply@ to be deleted)
+status: done
+progress: 100
+done: JDK 25 LTS JV-1..JV-4; mail from config 44e01156; prod SMTP account canh@ (owner .env); test magic link sent OK
 doing: -
-next: owner sets up Gmail for canh@ (alias or SMTP account); push 354a1152..44e01156; test magic-link email
-blocker: owner: Gmail "Send mail as" alias or SMTP credentials for canh@canh-labs.com, and push approval
+next: owner: move Drive data/OAuth off no-reply@ before deleting it, then add no-reply@ as alias of canh@
 plan: docs/plans/plan-jdk-25-upgrade.md
-updated: 2026-12-05 17:48
+updated: 2026-12-05 18:03
