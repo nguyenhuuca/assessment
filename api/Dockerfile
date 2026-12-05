@@ -1,5 +1,5 @@
-# Use Eclipse Temurin JRE 24 as the base image
-FROM eclipse-temurin:24-jre
+# Use Eclipse Temurin JRE 25 (LTS) as the base image (ADR-0043)
+FROM eclipse-temurin:25-jre
 
 # Set the working directory
 WORKDIR /app
