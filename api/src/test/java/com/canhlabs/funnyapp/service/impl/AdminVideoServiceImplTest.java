@@ -4,6 +4,7 @@ import com.canhlabs.funnyapp.streaming.HlsStorage;
 import com.canhlabs.funnyapp.cache.DriveFileLocks;
 import com.canhlabs.funnyapp.cache.FeedCache;
 import com.canhlabs.funnyapp.cache.PlaylistCache;
+import com.canhlabs.funnyapp.cache.ReactionSummaryCache;
 import com.canhlabs.funnyapp.dto.admin.AdminHlsStatusDto;
 import com.canhlabs.funnyapp.dto.admin.AdminStatsDto;
 import com.canhlabs.funnyapp.dto.admin.AdminVideoDto;
@@ -45,6 +46,7 @@ class AdminVideoServiceImplTest {
     @Mock HlsTranscodeWorker hlsWorker;
     @Mock FeedCache feedCache;
     @Mock PlaylistCache playlistCache;
+    @Mock ReactionSummaryCache reactionSummaryCache;
     DriveFileLocks locks = new DriveFileLocks();
 
     @InjectMocks AdminVideoServiceImpl service;
@@ -61,6 +63,7 @@ class AdminVideoServiceImplTest {
         service.injectDriveFileLocks(locks);
         service.injectFeedCache(feedCache);
         service.injectPlaylistCache(playlistCache);
+        service.injectReactionSummaryCache(reactionSummaryCache);
     }
 
     // ── getVideos ──────────────────────────────────────────────────────────────
@@ -116,6 +119,7 @@ class AdminVideoServiceImplTest {
         when(videoSourceRepository.findById(5L)).thenReturn(Optional.of(source));
 
         service.updateStatus(5L, VideoStatus.PUBLISHED);
+        verify(reactionSummaryCache).invalidateAll();
 
         assertEquals(VideoStatus.PUBLISHED, source.getStatus());
         verify(videoSourceRepository).save(source);
@@ -140,6 +144,7 @@ class AdminVideoServiceImplTest {
 
         assertEquals(VideoVisibility.HIDDEN, source.getVisibility());
         verify(videoSourceRepository).save(source);
+        verify(reactionSummaryCache).invalidateAll();
     }
 
     @Test
@@ -341,6 +346,7 @@ class AdminVideoServiceImplTest {
         service.deleteVideo(7L, false, false);
 
         verify(videoSourceRepository).deleteById(7L);
+        verify(reactionSummaryCache).invalidateAll();
         verifyNoInteractions(videoStorageService);
     }
 

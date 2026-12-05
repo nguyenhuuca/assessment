@@ -2,6 +2,7 @@ package com.canhlabs.funnyapp.service.impl;
 
 import com.canhlabs.funnyapp.cache.CredentialsVersionCache;
 import com.canhlabs.funnyapp.cache.IncognitoCache;
+import com.canhlabs.funnyapp.cache.ReactionSummaryCache;
 import com.canhlabs.funnyapp.dto.admin.AdminAccountDto;
 import com.canhlabs.funnyapp.entity.User;
 import com.canhlabs.funnyapp.enums.Permission;
@@ -26,6 +27,12 @@ public class AdminAccountServiceImpl implements AdminAccountService {
     private UserRepo userRepo;
     private CredentialsVersionCache credentialsVersionCache;
     private IncognitoCache incognitoCache;
+    private ReactionSummaryCache reactionSummaryCache;
+
+    @Autowired
+    public void injectReactionSummaryCache(ReactionSummaryCache reactionSummaryCache) {
+        this.reactionSummaryCache = reactionSummaryCache;
+    }
 
     @Autowired
     public void injectIncognitoCache(IncognitoCache incognitoCache) {
@@ -93,6 +100,7 @@ public class AdminAccountServiceImpl implements AdminAccountService {
         requireOutranks(actorRole, user);
         userRepo.deleteById(targetId);
         incognitoCache.evict(targetId);
+        reactionSummaryCache.invalidateAll();
     }
 
     @Override

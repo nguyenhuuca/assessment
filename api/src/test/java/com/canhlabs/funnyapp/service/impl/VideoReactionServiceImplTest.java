@@ -9,9 +9,12 @@ import com.canhlabs.funnyapp.exception.CustomException;
 import com.canhlabs.funnyapp.repo.VideoReactionRepository;
 import com.canhlabs.funnyapp.repo.VideoSourceRepository;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import com.canhlabs.funnyapp.cache.ReactionSummaryCache;
+import org.springframework.transaction.PlatformTransactionManager;
+import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
@@ -26,7 +29,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -42,8 +49,16 @@ class VideoReactionServiceImplTest {
     @Mock
     private VideoSourceRepository videoSourceRepository;
 
-    @InjectMocks
+    @Mock
+    private PlatformTransactionManager txManager;
+
+    private final ReactionSummaryCache cache = new ReactionSummaryCache(Duration.ofSeconds(60));
     private VideoReactionServiceImpl service;
+
+    @BeforeEach
+    void setUp() {
+        service = new VideoReactionServiceImpl(reactionRepository, videoSourceRepository, cache, txManager);
+    }
 
     @AfterEach
     void clearContext() {
@@ -218,5 +233,73 @@ class VideoReactionServiceImplTest {
         when(reactionRepository.findReaction(USER_ID, VIDEO_ID)).thenReturn(Optional.of(ReactionType.DISLIKE));
 
         assertThat(service.getSummary(VIDEO_ID).getMyReaction()).isEqualTo(ReactionType.DISLIKE);
+    }
+
+    @Test
+    void getSummary_guestHit_makesNoRepositoryCallAndOpensNoTransaction() {
+        videoExists();
+        when(reactionRepository.countByReaction(VIDEO_ID)).thenReturn(List.of(row(ReactionType.LIKE, 5)));
+        service.getSummary(VIDEO_ID);
+        clearInvocations(reactionRepository, videoSourceRepository, txManager);
+
+        ReactionSummaryDto dto = service.getSummary(VIDEO_ID);
+
+        assertThat(dto.getLikeCount()).isEqualTo(5);
+        verifyNoInteractions(reactionRepository, videoSourceRepository, txManager);
+    }
+
+    @Test
+    void getSummary_signedInHit_onlyRunsFindReaction() {
+        videoExists();
+        when(reactionRepository.countByReaction(VIDEO_ID)).thenReturn(List.of(row(ReactionType.LIKE, 5)));
+        service.getSummary(VIDEO_ID);
+        clearInvocations(reactionRepository, videoSourceRepository);
+        login();
+        when(reactionRepository.findReaction(USER_ID, VIDEO_ID)).thenReturn(Optional.of(ReactionType.LIKE));
+
+        ReactionSummaryDto dto = service.getSummary(VIDEO_ID);
+
+        assertThat(dto.getMyReaction()).isEqualTo(ReactionType.LIKE);
+        verify(reactionRepository).findReaction(USER_ID, VIDEO_ID);
+        verifyNoMoreInteractions(reactionRepository);
+        verifyNoInteractions(videoSourceRepository);
+    }
+
+    @Test
+    void react_evictsCache_soNextSummaryShowsNewCount() {
+        videoExists();
+        when(reactionRepository.countByReaction(VIDEO_ID))
+                .thenReturn(List.of(row(ReactionType.LIKE, 5)))
+                .thenReturn(List.of(row(ReactionType.LIKE, 6)));
+        assertThat(service.getSummary(VIDEO_ID).getLikeCount()).isEqualTo(5);
+
+        login();
+        when(reactionRepository.findReaction(USER_ID, VIDEO_ID)).thenReturn(Optional.of(ReactionType.LIKE));
+        assertThat(service.react(VIDEO_ID, ReactionType.LIKE).getLikeCount()).isEqualTo(6);
+
+        assertThat(service.getSummary(VIDEO_ID).getLikeCount()).isEqualTo(6);
+    }
+
+    @Test
+    void getSummary_notFoundIsCached_andClearedByInvalidateAll() {
+        when(videoSourceRepository.existsByIdAndVisibilityNotAndStatus(VIDEO_ID, VideoVisibility.HIDDEN, VideoStatus.PUBLISHED))
+                .thenReturn(false)
+                .thenReturn(true);
+        when(reactionRepository.countByReaction(VIDEO_ID)).thenReturn(List.of(row(ReactionType.LIKE, 1)));
+
+        assertThatThrownBy(() -> service.getSummary(VIDEO_ID)).isInstanceOf(CustomException.class);
+        assertThatThrownBy(() -> service.getSummary(VIDEO_ID)).isInstanceOf(CustomException.class);
+        verify(videoSourceRepository, times(1))
+                .existsByIdAndVisibilityNotAndStatus(VIDEO_ID, VideoVisibility.HIDDEN, VideoStatus.PUBLISHED);
+
+        cache.invalidateAll();
+
+        assertThat(service.getSummary(VIDEO_ID).getLikeCount()).isEqualTo(1);
+    }
+
+    @Test
+    void getSummary_nullVideoId_throwsNotFound() {
+        assertThatThrownBy(() -> service.getSummary(null))
+                .isInstanceOfSatisfying(CustomException.class, e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.NOT_FOUND));
     }
 }

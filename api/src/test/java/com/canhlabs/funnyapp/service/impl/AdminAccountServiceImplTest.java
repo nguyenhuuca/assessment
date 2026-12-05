@@ -2,6 +2,7 @@ package com.canhlabs.funnyapp.service.impl;
 
 import com.canhlabs.funnyapp.cache.CredentialsVersionCache;
 import com.canhlabs.funnyapp.cache.IncognitoCache;
+import com.canhlabs.funnyapp.cache.ReactionSummaryCache;
 
 import com.canhlabs.funnyapp.dto.admin.AdminAccountDto;
 import com.canhlabs.funnyapp.entity.User;
@@ -32,6 +33,7 @@ class AdminAccountServiceImplTest {
     @Mock UserRepo userRepo;
     @Mock CredentialsVersionCache credentialsVersionCache;
     @Mock IncognitoCache incognitoCache;
+    @Mock ReactionSummaryCache reactionSummaryCache;
 
     @InjectMocks AdminAccountServiceImpl service;
 
@@ -41,6 +43,7 @@ class AdminAccountServiceImplTest {
         service.injectUserRepo(userRepo);
         service.injectCredentialsVersionCache(credentialsVersionCache);
         service.injectIncognitoCache(incognitoCache);
+        service.injectReactionSummaryCache(reactionSummaryCache);
     }
 
     // ── getAccounts ───────────────────────────────────────────────────────────
@@ -206,6 +209,7 @@ class AdminAccountServiceImplTest {
 
         verify(userRepo).deleteById(10L);
         verify(incognitoCache).evict(10L);
+        verify(reactionSummaryCache).invalidateAll();
     }
 
     @Test

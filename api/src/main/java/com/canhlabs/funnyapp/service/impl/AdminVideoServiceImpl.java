@@ -4,6 +4,7 @@ import com.canhlabs.funnyapp.streaming.HlsStorage;
 import com.canhlabs.funnyapp.cache.DriveFileLocks;
 import com.canhlabs.funnyapp.cache.FeedCache;
 import com.canhlabs.funnyapp.cache.PlaylistCache;
+import com.canhlabs.funnyapp.cache.ReactionSummaryCache;
 import com.canhlabs.funnyapp.dto.admin.AdminHlsStatusDto;
 import com.canhlabs.funnyapp.dto.admin.AdminStatsDto;
 import com.canhlabs.funnyapp.dto.admin.AdminVideoDto;
@@ -53,6 +54,12 @@ public class AdminVideoServiceImpl implements AdminVideoService {
     private DriveFileLocks driveFileLocks;
     private FeedCache feedCache;
     private PlaylistCache playlistCache;
+    private ReactionSummaryCache reactionSummaryCache;
+
+    @Autowired
+    public void injectReactionSummaryCache(ReactionSummaryCache reactionSummaryCache) {
+        this.reactionSummaryCache = reactionSummaryCache;
+    }
 
     @Autowired
     public void injectFeedCache(FeedCache feedCache) {
@@ -138,6 +145,7 @@ public class AdminVideoServiceImpl implements AdminVideoService {
         videoSourceRepository.save(source);
         feedCache.invalidate();
         playlistCache.invalidateAll();
+        reactionSummaryCache.invalidateAll();
         return true;
     }
 
@@ -188,6 +196,7 @@ public class AdminVideoServiceImpl implements AdminVideoService {
         videoSourceRepository.save(source);
         feedCache.invalidate();
         playlistCache.invalidateAll();
+        reactionSummaryCache.invalidateAll();
         return true;
     }
 
@@ -205,6 +214,7 @@ public class AdminVideoServiceImpl implements AdminVideoService {
         videoSourceRepository.deleteById(id);
         feedCache.invalidate();
         playlistCache.invalidateAll();
+        reactionSummaryCache.invalidateAll();
     }
 
     @Override
