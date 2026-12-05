@@ -1,8 +1,9 @@
 task: Reaction & playlist cache (after load test)
-status: in_progress
-progress: 10
-done: plan docs/plans/plan-reaction-playlist-cache.md
-doing: -
-next: RC-1 PlaylistCache; RC-2 ReactionSummaryCache; RC-3 verify + load test
+status: blocked
+progress: 70
+done: plan 39235ca0; RC-1 playlist cache b50be29f; RC-2 reaction cache e770591a
+doing: RC-3 push + verify + load test
+next: push (owner approval), prod smoke, rerun API-only load test, report Run 4
+blocker: owner approval for git push
 plan: docs/plans/plan-reaction-playlist-cache.md
-updated: 2026-12-05 21:42
+updated: 2026-12-05 21:57
