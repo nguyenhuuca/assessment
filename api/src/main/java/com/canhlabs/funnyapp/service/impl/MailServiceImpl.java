@@ -33,8 +33,11 @@ public class MailServiceImpl implements MailService {
 
     private final JavaMailSender mailSender;
     private Map<String, String> htmlTemplates = Map.of();
-    @Value("${spring.mail.username}")
+    /** Sender shown on every email. Gmail SMTP keeps it only when it is the SMTP account or a verified "Send mail as" alias. */
+    @Value("${app.mail.from}")
     private String fromAddress;
+    @Value("${app.mail.from-name}")
+    private String fromName;
     private final AppProperties appProperties;
     private final EmailCacheLimiter  emailLimiter;
     private final MessageSource messageSource;
@@ -70,7 +73,7 @@ public class MailServiceImpl implements MailService {
     @Override
     public void sendSimpleMail(String to, String subject, String content) {
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom("no-reply@canh-labs.com");
+        message.setFrom(fromAddress);
         message.setTo(to);
         message.setSubject(subject);
         message.setText(content);
@@ -105,7 +108,7 @@ public class MailServiceImpl implements MailService {
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(content, true); // true for HTML
-            helper.setFrom(new InternetAddress(fromAddress, "No Reply(canh-labs.com)"));
+            helper.setFrom(new InternetAddress(fromAddress, fromName));
             mailSender.send(message);
         } catch (Exception e) {
             log.warn("Send email err", e);

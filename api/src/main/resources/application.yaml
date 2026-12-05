@@ -122,6 +122,10 @@ management:
 #  servlet:
 #    context-path: /api # App config common
 app:
+  mail:
+    # From address/name on every email; override with MAIL_FROM / MAIL_FROM_NAME
+    from: ${MAIL_FROM:canh@canh-labs.com}
+    from-name: ${MAIL_FROM_NAME:canh-labs.com}
   # prod-<short sha> baked in at build time by CI (-Dapp.build.version); APP_VERSION env still wins
   version: ${APP_VERSION:@app.build.version@}
   token-expired: 86400000

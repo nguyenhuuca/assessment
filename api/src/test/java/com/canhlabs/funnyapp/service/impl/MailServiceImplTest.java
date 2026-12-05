@@ -55,7 +55,7 @@ class MailServiceImplTest {
 
     private static final Locale VI = I18nConfig.VI;
     private static final Locale EN = I18nConfig.EN;
-    private static final String FROM_ADDRESS = "noreply@canh-labs.com";
+    private static final String FROM_ADDRESS = "canh@canh-labs.com";
     private static final Map<String, String> TEMPLATES = Map.of(
             "en", "<html>Dear {{username}}, click <a href='{{loginUrl}}'>here</a></html>",
             "vi", "<html>Chao {{username}}, bam <a href='{{loginUrl}}'>day</a></html>");
@@ -65,6 +65,7 @@ class MailServiceImplTest {
         mailService = new MailServiceImpl(mailSender, appProperties, emailCacheLimiter,
                 new I18nConfig().messageSource());
         ReflectionTestUtils.setField(mailService, "fromAddress", FROM_ADDRESS);
+        ReflectionTestUtils.setField(mailService, "fromName", "canh-labs.com");
         ReflectionTestUtils.setField(mailService, "htmlTemplates", TEMPLATES);
     }
 
@@ -141,6 +142,17 @@ class MailServiceImplTest {
     }
 
     @Test
+    void sendInvitation_fromIsConfiguredAddressAndName() throws Exception {
+        MimeMessage message = realMessage();
+
+        mailService.sendInvitation("a@example.com", "Alice", "http://magic", EN);
+
+        jakarta.mail.internet.InternetAddress from = (jakarta.mail.internet.InternetAddress) message.getFrom()[0];
+        assertThat(from.getAddress()).isEqualTo(FROM_ADDRESS);
+        assertThat(from.getPersonal()).isEqualTo("canh-labs.com");
+    }
+
+    @Test
     void sendInvitation_english_usesEnSubjectAndTemplate() throws Exception {
         MimeMessage message = realMessage();
 
@@ -189,7 +201,7 @@ class MailServiceImplTest {
         assertThat(msg.getTo()).containsExactly("user@example.com");
         assertThat(msg.getSubject()).isEqualTo("Test Subject");
         assertThat(msg.getText()).isEqualTo("Test Content");
-        assertThat(msg.getFrom()).isEqualTo("no-reply@canh-labs.com");
+        assertThat(msg.getFrom()).isEqualTo(FROM_ADDRESS);
     }
 
     @Test

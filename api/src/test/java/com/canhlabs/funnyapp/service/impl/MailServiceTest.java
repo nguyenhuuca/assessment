@@ -40,7 +40,8 @@ class MailServiceTest {
         MockitoAnnotations.openMocks(this);
         mailService = new MailServiceImpl(mailSender, appProperties, emailCacheLimiter,
                 new I18nConfig().messageSource());
-        ReflectionTestUtils.setField(mailService, "fromAddress", "noreply@canh-labs.com");
+        ReflectionTestUtils.setField(mailService, "fromAddress", "canh@canh-labs.com");
+        ReflectionTestUtils.setField(mailService, "fromName", "canh-labs.com");
         ReflectionTestUtils.setField(mailService, "htmlTemplates",
                 Map.of("en", "<html>{{username}} {{loginUrl}}</html>"));
     }
