@@ -1,8 +1,8 @@
-task: Email sender canh@canh-labs.com (no-reply@ to be deleted)
-status: done
-progress: 100
-done: JDK 25 LTS JV-1..JV-4; mail from config 44e01156; prod SMTP account canh@ (owner .env); test magic link sent OK
+task: Reaction & playlist cache (after load test)
+status: in_progress
+progress: 10
+done: plan docs/plans/plan-reaction-playlist-cache.md
 doing: -
-next: owner: move Drive data/OAuth off no-reply@ before deleting it, then add no-reply@ as alias of canh@
-plan: docs/plans/plan-jdk-25-upgrade.md
-updated: 2026-12-05 18:03
+next: RC-1 PlaylistCache; RC-2 ReactionSummaryCache; RC-3 verify + load test
+plan: docs/plans/plan-reaction-playlist-cache.md
+updated: 2026-12-05 21:42

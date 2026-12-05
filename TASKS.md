@@ -825,3 +825,8 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **JV-2** Prod VM: Temurin 25 in `/opt/jdk/jdk-25`, OTel agent upgrade, `startServer.sh` → jdk-25 without preview, restart + checks (owner go-ahead) — done 2026-12-05: Temurin 25.0.5.1+2, agent 2.34.0.2, backup startServer.sh.bak-20261205092745, 10 min healthy
 - [x] **JV-3** Build on 25: pom release 25, JaCoCo 0.8.14, Dockerfile temurin 25, CI/autopilot setup-java 25 (7e392754; prod runs class 69 jar)
 - [x] **JV-4** Docs/Golden Path to JDK 25, ADR-0043 Accepted, ADR-0040 note, tracking, memory
+
+## Feature: Reaction & playlist cache (2026-12-05, [plan](docs/plans/plan-reaction-playlist-cache.md))
+- [ ] **RC-1** `PlaylistCache` (30 s, negative results too) in `HlsPlaybackServiceImpl.findPlaylist` + invalidation at status/visibility/delete/HLS write paths, tests
+- [ ] **RC-2** `ReactionSummaryCache` (10 s, shared counts only) checked outside the transaction; `myReaction` per user; evict on react/remove, invalidate on video/user changes, tests — blocked by RC-1
+- [ ] **RC-3** Push after approval, prod smoke, rerun API ramp load test (+pidstat), report Run 4, tracking — blocked by RC-2
