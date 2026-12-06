@@ -16,7 +16,7 @@ metadata:
 | Prometheus datasource | uid `grafanacloud-prom`, app label `application="funny-app-springboot"` |
 | Loki datasource | uid `grafanacloud-logs`, app selector `{service_name="funny-app"}` |
 | Business Stats | uid `acxn74` — almost all panels are **Loki log-string matches** on app logs |
-| Observability | uid `dLsDQIUnzb` — Prometheus `http_server_requests_*` panels + logs |
+| Observability | uid `dLsDQIUnzb` — Prometheus `http_server_requests_*` panels + logs; row "Load shedding" (v14, panels 24–27): `http_server_requests_inflight` gauge and `http_server_requests_shed_total` from `ConcurrencyLimitFilter`. nginx's own 503s (limit_conn 200) are not in Loki (no nginx logs shipped) |
 
 From outside, `https://canhlabs.com/api/actuator/prometheus` and `/metrics` return 403 (nginx), and SSH to prod is blocked in auto mode. So query the data through Grafana, not the app.
 
