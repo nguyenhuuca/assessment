@@ -34,6 +34,9 @@ import java.util.concurrent.atomic.AtomicLong;
  * Runs before Spring Security, so a shed request costs almost nothing. Async work (SSE, video streams) releases its
  * slot when the handler returns; async dispatches are not filtered. {@code /actuator} is never shed.
  * {@code max-concurrent <= 0} turns the filter off.
+ * <p>
+ * In production the main limit is nginx ({@code limit_conn api_conc 200}, server-only config): on one vCPU a request
+ * shed here still costs Tomcat parsing and agent work, so this filter is only a safety net above the nginx limit.
  */
 @Slf4j
 @Component
@@ -49,7 +52,7 @@ public class ConcurrencyLimitFilter extends OncePerRequestFilter {
     private final AtomicLong lastLogNanos = new AtomicLong(System.nanoTime() - LOG_EVERY_NANOS);
 
     @Autowired
-    public ConcurrencyLimitFilter(@Value("${app.overload.max-concurrent:64}") int maxConcurrent,
+    public ConcurrencyLimitFilter(@Value("${app.overload.max-concurrent:256}") int maxConcurrent,
                                   @Value("${app.overload.max-wait:1s}") Duration maxWait,
                                   ObjectProvider<MeterRegistry> meterRegistry) {
         // web slice tests have no MeterRegistry
