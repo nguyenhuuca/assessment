@@ -831,3 +831,10 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **RC-2** `ReactionSummaryCache` (60 s, configurable, shared counts only) checked outside the transaction; `myReaction` per user; evict on react/remove, invalidate on video/user changes, tests (e770591a)
 - [x] **RC-4** Library cache: `CollectionCache` 10 min for public list + public collection video pages, no tx on hits, evicted by collection writes and `FeedCache.onInvalidate` (catalog changes)
 - [x] **RC-3** Push after approval, prod smoke, rerun API ramp load test (+pidstat), report Run 4, tracking — deployed c381ab37 + library cache b2f7c1f8; Run 4: peak ≈ 414 req/s, 0 HTTP 500, 25 Hikari acquires for ≈ 31.6k requests
+
+## Feature: Cold start and warm-up (2026-12-06, [plan](docs/plans/plan-cold-start-warmup.md))
+- [ ] **WU-1** Warm-up `SmartLifecycle` before Tomcat listens: feed (both HLS flags), public collections, top-10 reaction + playlist, payment config, JSON rounds; time budget, never fails startup; tests
+- [ ] **WU-2** Server-only `stopServer.sh`: SIGTERM + wait ≤ 35 s, `kill -9` fallback (owner go-ahead)
+- [ ] **WU-3** Deploy + verify: restart then Run 7 mix immediately; first-minute errors < 5 % (was 65 %); report Run 8 — blocked by WU-1
+- [ ] **WU-4** AOT cache spike on the VM (extract + training, with/without OTel agent); ADR-0045 only if adopted — blocked by WU-3
+- [ ] **WU-5** Docs: tracking, report, memory — blocked by WU-3
