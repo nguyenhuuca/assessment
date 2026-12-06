@@ -1,8 +1,8 @@
-task: Reaction, playlist & library caches (after load test)
-status: done
-progress: 100
-done: RC-1 b50be29f; RC-2 e770591a; RC-4 774f3411; RC-3 load test Run 4: peak ~414 req/s, 0 HTTP 500
-doing: -
-next: -
-plan: docs/plans/plan-reaction-playlist-cache.md
-updated: 2026-12-05 23:04
+task: Cold start warm-up (WU), owner away 2h, autonomous push/deploy/test allowed
+status: in_progress
+progress: 45
+done: WU-1 warm-up 1ac3301b; WU-2 graceful stop (server stopServer.sh, SHUTDOWN_TIMEOUT 10s) 2cbd924a; WU-3 try 1: still 64.5% errors
+doing: WU-3 try 2: WARMUP_ROUNDS=3000 via .env; then load shedding filter if needed
+next: cleanup at end: remove LOADTEST_BYPASS_IPS + restart, fail2ban delignoreip, delete loadtest orders, reset video 48 views to 126
+plan: docs/plans/plan-cold-start-warmup.md
+updated: 2026-12-06 12:49
