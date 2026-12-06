@@ -94,9 +94,9 @@ code { font: 12.5px var(--mono); background: var(--grid); padding: 1px 5px; bord
     <div class="meta">
       <span>Target: canh-labs.com/api/v1/funny-app</span>
       <span>VM: 1 vCPU / 2 GB, JDK 25, heap 800 MB</span>
-      <span>2026-12-03 → 2026-12-06</span>
+      <span>2026-12-03 → 2026-12-06 (runs 1–9)</span>
     </div>
-    <p class="lede">Backend load tests of Funny Movies: requests-per-second ceiling, the effect of the API caches, a 30-minute API-only soak test, and the write paths (payment orders, view counts). Server-side numbers come from the nginx access log, Prometheus (<code>/actuator/prometheus</code>), <code>pidstat</code> and <code>vmstat</code>.</p>
+    <p class="lede">Backend load tests of Funny Movies: requests-per-second ceiling, the effect of the API caches, a 30-minute API-only soak test, the write paths (payment orders, view counts), the cold-start fixes and a 180 req/s soak with writes. Server-side numbers come from the nginx access log, Prometheus (<code>/actuator/prometheus</code>), <code>pidstat</code> and <code>vmstat</code>.</p>
   </header>
 
   <section aria-labelledby="sum">
@@ -110,7 +110,8 @@ code { font: 12.5px var(--mono); background: var(--grid); padding: 1px 5px; bord
     <ul class="findings">
       <li><span class="pill good">Stable</span> 30 minutes at 300 req/s: no errors, JVM memory grew by only 7 MB, a regular heap saw-tooth, GC paused 0.24 % of the time.</li>
       <li><span class="pill good">Caches work</span> With the playlist, reaction and library caches the database is no longer the bottleneck: 0 HTTP 500 (269 before, from an exhausted Hikari pool).</li>
-      <li><span class="pill warn">Cold start</span> Writes are fine once the app is warm (200 req/s incl. 50 writes/s: 0.1 % errors), but the same load 77 s after a restart failed with 65 % errors.</li>
+      <li><span class="pill warn">Cold start</span> Writes are fine once the app is warm, but the same load 77 s after a restart failed with 65 % errors. After the fixes of run 8 (view counts batched in memory, nginx admission limit) the app no longer collapses: 28 % fast 503s in the first two minutes, p50 0.3 s.</li>
+      <li><span class="pill good">Writes soak</span> Run 9: 180 req/s with writes, 723,717 requests. Server p99 15–22 ms from start to end, at most 3 requests in flight, 0 server-side errors; the 0.23 % client errors were network timeouts between Vietnam and Cloudflare.</li>
       <li><span class="pill warn">Next limit</span> The single vCPU: at 500 req/s Java ≈ 50 %, nginx ≈ 20 %, the kernel the rest. With video traffic the limit is bandwidth (CPU still 72 % idle at 50 req/s).</li>
     </ul>
   </section>
@@ -158,6 +159,8 @@ code { font: 12.5px var(--mono); background: var(--grid); padding: 1px 5px; bord
           <tr><td>4</td><td>12-05 night</td><td>+ caches, pool 20</td><td>API only, ramp to failure</td><td class="num">≈ 414</td><td>0 HTTP 500; capped by the night-time network</td></tr>
           <tr><td>5</td><td>12-06 morning</td><td>+ caches, pool 20</td><td>API only + full visit with video</td><td class="num">≈ 596</td><td>CPU saturates from ≈ 500 req/s; with video, bandwidth is the limit</td></tr>
           <tr><td>7</td><td>12-06 midday</td><td>+ caches, pool 20</td><td>Writes: orders + views (+ reads)</td><td class="num">200</td><td>Warm: 0.1 % errors; 77 s after a restart: 65 % errors</td></tr>
+          <tr><td>8</td><td>12-06 afternoon</td><td>+ view batching, nginx limit 200</td><td>Run 7 mix right after a restart</td><td class="num">200</td><td>65 % → 28 % errors, now fast 503s; p50 30 s → 0.3 s; no collapse</td></tr>
+          <tr><td>9</td><td>12-06 evening</td><td>+ view batching, nginx limit 200</td><td>Run 7 mix, 180 req/s soak</td><td class="num">180</td><td>723,717 requests; server p99 ≤ 22 ms, 0 server errors; client stopped on network timeouts</td></tr>
           <tr><td>Soak</td><td>12-06 morning</td><td>+ caches, pool 20</td><td>API only, 300 req/s × 30 min</td><td class="num">300</td><td>540,080 requests, 0 errors, stable</td></tr>
         </tbody>
       </table>
@@ -185,11 +188,48 @@ code { font: 12.5px var(--mono); background: var(--grid); padding: 1px 5px; bord
     </ul>
   </section>
 
+  <section aria-labelledby="run9">
+    <h2 id="run9">Run 9: 180 req/s soak with writes</h2>
+    <p class="caption">2026-12-06, 17:50–19:25 Vietnam time, after the cold-start fixes. Each second: 9 payment orders (insert), 36 views (batched in memory, one update per video every 5 s) and 135 reads. Warm-up ramp 60 / 120 / 180 req/s for one minute each (0 % errors), then one-minute steps at 180 req/s, stopping when a step is over 5 % errors. Each step waits for its slowest request (up to 30 s) before the next one starts, so the 67 steps took 95 minutes of wall-clock time.</p>
+    <div class="kpis">
+      <div class="kpi"><span class="label">Requests</span><span class="value">723,717</span><span class="note">67 steps × 180 req/s</span></div>
+      <div class="kpi"><span class="label">Client errors</span><span class="value">0.23 %</span><span class="note">all 30 s timeouts</span></div>
+      <div class="kpi"><span class="label">Server p99</span><span class="value">15–22 ms</span><span class="note">p50 1.2–1.5 ms, flat</span></div>
+      <div class="kpi"><span class="label">Server errors</span><span class="value">0</span><span class="note">0 Hikari timeouts, ≤ 3 in flight</span></div>
+    </div>
+    <div class="panel figure">
+      <h3>Client error rate per step</h3>
+      <div class="legend" id="r9-err-legend"></div>
+      <div class="chart" id="r9-err-chart" role="img" aria-label="Line chart of the client error rate for each of the 67 steps: near 0 % for the first 50 steps, rising to 0.3–1 % after step 55 and 5.9 % at step 67"></div>
+      <p class="caption">Errors rise with the evening peak of Vietnam's international links, not with server load: in the same window the app's own latency stayed flat.</p>
+    </div>
+    <div class="panel figure">
+      <h3>JVM memory on the server (wall-clock minutes)</h3>
+      <div class="legend" id="r9-mem-legend"></div>
+      <div class="chart" id="r9-mem-chart" role="img" aria-label="Line chart of RSS and heap for 95 minutes: RSS rises slowly from 592 to 656 MB, heap saw-tooth between 100 and 188 MB"></div>
+      <p class="caption">Heap saw-tooth stays between 100 and 188 MB; GC took 11.5 s in 95 minutes (0.2 % of the time). RSS grew 64 MB, slowly enough to watch rather than act on.</p>
+    </div>
+    <ul class="findings">
+      <li><span class="pill good">Server fine</span> nginx (Loki) logged 745,068 responses 200/204 and 3 × 502 for 745,322 requests sent (warm-up included): at least ≈ 1,400 of the 1,636 client timeouts were answered by the server and lost or delayed on the way back.</li>
+      <li><span class="pill good">No slowdown</span> App-side p50 1.2 → 1.5 ms and p99 21 → 15–17 → 22 ms from start to stop (Prometheus); load average 1–3; liveness 2–71 ms.</li>
+      <li><span class="pill warn">Test client</span> One client in Vietnam cannot run a long soak in the evening. The next soak should run from a server near the origin (a Singapore droplet).</li>
+      <li>Clean-up: 37,285 test orders deleted, video 48 view count reset to 126, bypass removed and app restarted, fail2ban whitelist removed.</li>
+    </ul>
+    <div class="panel">
+      <details>
+        <summary>Per-step data table</summary>
+        <div class="table-wrap"><table id="r9-table"><thead><tr>
+          <th class="num">Step</th><th class="num">Requests</th><th class="num">Errors</th><th class="num">Error %</th><th class="num">p50 ms</th><th class="num">p95 ms</th><th class="num">max ms</th>
+        </tr></thead><tbody></tbody></table></div>
+      </details>
+    </div>
+  </section>
+
   <section aria-labelledby="next">
     <h2 id="next">Next steps</h2>
     <ul class="findings">
       <li>Move HLS segments to Cloudflare R2 (PRD <code>docs/prd/PRD-hls-r2-migration.md</code>) so the VM no longer sends video bytes.</li>
-      <li>Warm the app up before it takes traffic after a deploy (JDK 25 AOT cache or a startup warm-up of the hot paths); deploy off peak.</li>
+      <li>Cold start: the startup warm-up and admission limit are in place (run 8); the remaining cost is the cold JIT and the OTel agent on 1 vCPU. Next levers: JDK 25 AOT cache, a lighter agent setup, deploy off peak.</li>
       <li>Run the next test from a droplet in Singapore to separate client-side network limits from server limits.</li>
       <li>Reduce CPU: fewer log lines on the stream path; consider a second vCPU.</li>
     </ul>
@@ -227,8 +267,8 @@ function lineChart(id, legendId, series, opts) {
     const tx = el("text", { x: m.l - 8, y: y(t) + 4, "text-anchor": "end" }, svg); tx.textContent = t;
   }
   el("line", { x1: m.l, x2: W - m.r, y1: y(yMin), y2: y(yMin), stroke: "var(--line)", "stroke-width": 1 }, svg);
-  for (const i of [0, 4, 9, 14, 19, 24, 29]) {
-    const tx = el("text", { x: x(i), y: H - 10, "text-anchor": "middle" }, svg); tx.textContent = (i + 1) + "′";
+  for (const i of (opts.xTicks || [0, 4, 9, 14, 19, 24, 29])) {
+    const tx = el("text", { x: x(i), y: H - 10, "text-anchor": "middle" }, svg); tx.textContent = opts.xLabel ? opts.xLabel(i) : (i + 1) + "′";
   }
   const leg = document.getElementById(legendId);
   for (const s of series) {
@@ -247,7 +287,7 @@ function lineChart(id, legendId, series, opts) {
   function show(i) {
     cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
     series.forEach((s, k) => { dots[k].setAttribute("cx", x(i)); dots[k].setAttribute("cy", y(s.data[i])); dots[k].setAttribute("visibility", "visible"); });
-    tip.innerHTML = `<b>Minute ${i + 1}</b><br>` + series.map(s => `<i class="swatch" style="background:${s.color}"></i> ${s.name}: <b>${s.data[i]}</b> ${opts.unit}`).join("<br>") + (opts.extra ? "<br>" + opts.extra(i) : "");
+    tip.innerHTML = `<b>${opts.tipTitle ? opts.tipTitle(i) : "Minute " + (i + 1)}</b><br>` + series.map(s => `<i class="swatch" style="background:${s.color}"></i> ${s.name}: <b>${s.data[i]}</b> ${opts.unit}`).join("<br>") + (opts.extra ? "<br>" + opts.extra(i) : "");
     tip.hidden = false;
     const r = host.getBoundingClientRect(), px = (x(i) / W) * r.width;
     const tw = tip.offsetWidth;
@@ -314,6 +354,29 @@ lineChart("mem-chart", "mem-legend", [
       .map(v => `<td class="num">${v}</td>`).join("");
     tb.appendChild(tr);
   }
+})();
+const r9 = {"req":[10800,10802,10803,10799,10800,10802,10802,10802,10803,10803,10800,10801,10802,10802,10802,10801,10802,10801,10803,10801,10801,10803,10802,10802,10802,10801,10803,10802,10802,10803,10803,10802,10802,10801,10801,10802,10802,10801,10803,10803,10803,10802,10802,10803,10803,10802,10803,10802,10803,10803,10802,10800,10802,10801,10801,10801,10802,10799,10801,10799,10802,10801,10802,10800,10803,10802,10801],"err":[0,2,0,1,0,1,0,2,0,5,2,3,3,2,5,9,4,6,8,9,6,4,2,7,7,7,14,6,12,15,19,7,14,19,21,16,8,5,8,9,13,9,1,14,8,15,14,9,8,12,17,34,11,26,26,27,36,35,38,39,46,29,31,45,37,150,638],"errPct":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.1,0.1,0.1,0.1,0.0,0.0,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.2,0.1,0.1,0.2,0.2,0.1,0.1,0.0,0.1,0.1,0.1,0.1,0.0,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.2,0.3,0.1,0.2,0.2,0.2,0.3,0.3,0.4,0.4,0.4,0.3,0.3,0.4,0.3,1.4,5.9],"p50":[86,84,85,84,85,86,85,85,92,85,86,86,85,85,85,87,85,86,85,86,87,84,85,86,85,87,87,87,85,89,87,85,87,88,87,86,87,84,86,86,86,85,86,87,86,86,87,87,86,89,90,90,89,89,90,90,91,95,90,96,128,111,106,92,90,92,395],"p95":[412,400,401,400,400,405,404,402,709,414,411,492,689,687,689,697,690,697,692,698,697,689,687,691,692,697,704,701,703,707,768,699,710,710,706,703,701,697,710,696,700,697,697,703,698,708,707,702,707,733,1122,1297,712,1291,1292,1297,1306,1302,1301,1317,1384,1319,1318,1313,1321,4891,30070],"max":[10900,30928,18135,30904,25289,30417,25314,30758,25232,30998,30279,30923,30283,30902,30819,30954,30961,30775,30934,30970,30989,30619,30840,30871,30914,30911,30974,30766,30998,30984,30947,30991,30933,30955,31004,30910,30802,30983,30982,30941,30919,30956,30779,30928,30686,30978,30952,30967,30966,30718,30961,30981,30931,30993,30953,30968,30966,30981,30938,30963,30982,30983,30972,30995,31003,31007,30998],"rss":[592,594,595,596,599,611,611,607,609,610,618,617,618,618,619,619,619,619,619,619,625,625,625,625,625,625,625,626,628,628,628,628,628,628,628,628,628,628,628,628,628,628,628,628,628,628,631,633,634,634,635,635,636,636,637,637,638,638,638,639,639,640,640,640,641,641,642,642,643,643,643,644,644,645,645,645,646,647,647,647,648,648,649,649,649,650,650,650,651,651,651,653,655,655,656],"heap":[130,150,100,158,160,108,135,137,120,161,128,117,135,106,105,151,140,102,158,148,109,146,149,164,135,133,154,133,152,121,120,126,159,127,114,150,130,163,161,120,148,124,165,136,152,113,138,170,159,154,178,133,142,176,123,170,151,124,157,145,122,181,181,176,133,150,176,130,151,180,127,151,137,187,176,187,188,164,129,183,183,185,183,160,187,178,160,142,175,175,180,146,178,168,156],"gc":[1.15,1.29,1.44,1.57,1.69,1.85,1.97,2.06,2.15,2.27,3.19,3.33,3.44,3.56,3.71,3.77,3.86,3.97,4.12,4.19,4.27,4.39,4.47,4.53,4.64,4.76,4.86,5.0,5.17,5.25,5.34,5.48,5.55,5.63,5.77,5.88,5.97,6.08,6.2,6.29,6.4,6.52,6.59,6.69,6.83,6.91,7.07,7.3,7.39,7.5,7.63,7.73,7.83,7.93,8.09,8.19,8.27,8.42,8.52,8.63,8.74,8.88,8.95,9.05,9.2,9.29,9.37,9.53,9.62,9.69,9.86,9.95,10.04,10.17,10.27,10.35,10.5,10.6,10.69,10.87,10.96,11.08,11.22,11.31,11.42,11.62,11.72,11.84,11.97,12.09,12.2,12.39,12.51,12.59,12.7],"hik":[1179,1721,2234,2741,3248,3793,4343,4640,5079,5606,6051,6535,6849,7323,7875,8171,8499,9005,9554,9850,10136,10675,11010,11316,11793,12162,12539,12924,13391,13708,14046,14600,14886,15203,15719,16071,16430,16845,17270,17550,17968,18412,18708,19090,19619,19905,20265,20802,21127,21460,21929,22300,22669,23050,23604,23903,24198,24736,25086,25534,25860,26378,26679,27013,27541,27852,28137,28665,28975,29261,29791,30104,30400,30912,31240,31520,32036,32360,32643,33158,33492,33797,34285,34640,34920,35413,35769,36064,36536,36901,37217,37686,38074,38354,38802],"live":[7,20,7,17,10,9,16,5,3,20,6,3,11,13,5,6,5,8,2,18,7,3,5,9,4,39,3,6,8,8,4,9,14,6,2,12,8,4,11,5,2,3,9,2,8,9,43,2,4,5,2,2,4,3,3,2,5,3,16,13,4,6,14,11,3,11,7,2,5,6,3,23,26,2,7,3,6,9,14,2,18,10,3,6,10,3,4,2,3,2,71,2,25,3,4],"srvTime":["10:50","10:51","10:52","10:53","10:54","10:55","10:56","10:57","10:58","10:59","11:00","11:01","11:02","11:03","11:04","11:05","11:06","11:07","11:08","11:09","11:10","11:11","11:12","11:13","11:14","11:15","11:16","11:17","11:18","11:19","11:20","11:21","11:22","11:23","11:24","11:25","11:26","11:27","11:28","11:29","11:30","11:31","11:32","11:33","11:34","11:35","11:36","11:37","11:38","11:39","11:40","11:41","11:42","11:43","11:44","11:45","11:46","11:47","11:48","11:49","11:50","11:51","11:52","11:53","11:54","11:55","11:56","11:57","11:58","11:59","12:00","12:01","12:02","12:03","12:04","12:05","12:06","12:07","12:08","12:09","12:10","12:11","12:12","12:13","12:14","12:15","12:16","12:17","12:18","12:19","12:20","12:21","12:22","12:23","12:24"],"hikTimeouts":0};
+
+lineChart("r9-err-chart", "r9-err-legend", [
+  { name: "Client error rate", data: r9.errPct, color: "var(--series-2)" }
+], { yMin: 0, yMax: 6, ticks: [0, 2, 4, 6], unit: "%", xTicks: [0, 9, 19, 29, 39, 49, 59, 66], xLabel: i => "step " + (i + 1),
+     tipTitle: i => "Step " + (i + 1),
+     extra: i => `requests: ${r9.req[i].toLocaleString("en-US")} · errors: ${r9.err[i]}<br>p50 ${r9.p50[i]} ms · p95 ${r9.p95[i]} ms` });
+
+lineChart("r9-mem-chart", "r9-mem-legend", [
+  { name: "RSS", data: r9.rss, color: "var(--series-1)" },
+  { name: "Heap used", data: r9.heap, color: "var(--series-2)" }
+], { yMin: 0, yMax: 700, ticks: [0, 200, 400, 600], unit: "MB", xTicks: [0, 19, 39, 59, 79, 94], xLabel: i => r9.srvTime[i],
+     tipTitle: i => r9.srvTime[i] + " UTC", extra: i => `GC total: ${r9.gc[i].toFixed(2)} s · liveness ${r9.live[i]} ms` });
+
+(function r9table() {
+  const tb = document.querySelector("#r9-table tbody");
+  r9.req.forEach((q, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = [i + 1, q.toLocaleString("en-US"), r9.err[i], r9.errPct[i].toFixed(1), r9.p50[i], r9.p95[i], r9.max[i]]
+      .map(v => `<td class="num">${v}</td>`).join("");
+    tb.appendChild(tr);
+  });
 })();
 </script>
 
