@@ -126,6 +126,10 @@ management:
 #  servlet:
 #    context-path: /api # App config common
 app:
+  overload:
+    # Load shedding (ConcurrencyLimitFilter): requests processed at once, then 503 after max-wait; 0 = off
+    max-concurrent: ${MAX_CONCURRENT_REQUESTS:64}
+    max-wait: ${MAX_REQUEST_WAIT:1s}
   warmup:
     # Runs the hot read paths in-process before Tomcat opens its port (cold JIT + empty caches)
     enabled: ${WARMUP_ENABLED:true}
