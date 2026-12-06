@@ -68,3 +68,6 @@ __pycache__/
 
 # archify skill diagram output
 .archify/
+
+# Security audits / pentest reports: never in the public repo
+pentest/
