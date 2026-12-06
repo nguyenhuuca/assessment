@@ -1,7 +1,7 @@
-task: Cold start warm-up (WU)
+task: Load test 2h, 180 req/s mix + SePay webhooks confirming orders (Run 10)
 status: done
 progress: 100
-done: WU-1 warm-up 1ac3301b; WU-2 graceful stop 2cbd924a; view count buffer c8f45586; shedding fa6f1360 bfb87a6a; nginx limit_conn 200 (server); Run 8 report
-next: owner review: <5% after restart not met (28% fast 503s); options AOT cache, 2nd vCPU, deploy off peak; Run 8 not yet in HTML report
-plan: docs/plans/plan-cold-start-warmup.md
-updated: 2026-12-06 14:13
+done: Run 10 soak 1.3M req 0.03% errors; 65913 orders paid via webhooks; report md + html
+next: owner: decide fix for unread-count seq scan (notifications) and nginx limit_conn 200; test data kept in prod DB
+plan: -
+updated: 2026-12-07 02:32
