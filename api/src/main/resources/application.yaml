@@ -122,6 +122,11 @@ management:
 #  servlet:
 #    context-path: /api # App config common
 app:
+  warmup:
+    # Runs the hot read paths in-process before Tomcat opens its port (cold JIT + empty caches)
+    enabled: ${WARMUP_ENABLED:true}
+    max-duration: ${WARMUP_MAX_DURATION:20s}
+    rounds: ${WARMUP_ROUNDS:50}
   loadtest:
     # Comma-separated client IPs that skip @RateLimited and view de-duplication. Only set during a load test.
     bypass-ips: ${LOADTEST_BYPASS_IPS:}

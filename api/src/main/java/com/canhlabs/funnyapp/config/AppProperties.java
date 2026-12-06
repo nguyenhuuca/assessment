@@ -53,6 +53,7 @@ public class AppProperties {
     private WatchHistory watchHistory = new WatchHistory();
     private Hls hls = new Hls();
     private Backup backup = new Backup();
+    private Warmup warmup = new Warmup();
 
     @PostConstruct
     void warnDeprecatedKeys() {
@@ -118,6 +119,17 @@ public class AppProperties {
     public static class WatchHistory {
         /** Entries kept per user; the oldest are evicted on write. */
         private int maxEntries = 500;
+    }
+
+    /** Start-up warm-up before Tomcat opens its port: {@code app.warmup.*}. */
+    @Getter
+    @Setter
+    public static class Warmup {
+        private boolean enabled = true;
+        /** Time budget for the whole warm-up. */
+        private Duration maxDuration = Duration.ofSeconds(20);
+        /** Repeat rounds of the read calls after the first pass. */
+        private int rounds = 50;
     }
 
     /** HLS transcoding (ADR-0031): {@code app.hls.*}. */
