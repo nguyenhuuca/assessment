@@ -6,7 +6,7 @@ replicaCount: 1
 image:
   # repository: registry:5000/funny-app
   repository: nguyenhuuca/funny-app
-  tag: prod-158
+  tag: prod-159
   pullPolicy: IfNotPresent
 
 ingress:
