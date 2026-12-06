@@ -6005,6 +6005,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Run 8: cold start fixes (2026-12-06 12:40–14:15 Vietnam time)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-the-cold-jvm-is-slow-measured-2026-12-06-15371617-vietnam-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why the cold JVM is slow (measured 2026-12-06 15:37–16:17 Vietnam time)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -9293,6 +9310,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Run 8: cold start fixes (2026-12-06 12:40–14:15 Vietnam time)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-the-cold-jvm-is-slow-measured-2026-12-06-15371617-vietnam-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why the cold JVM is slow (measured 2026-12-06 15:37–16:17 Vietnam time)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -9622,7 +9656,7 @@
 <td>12.8 %</td>
 <td>15 s</td>
 <td>130</td>
-<td>Lock convoy gone; DB idle. Now CPU-bound: 30 660 methods JIT-compiled, 205 s of compiler CPU on 1 vCPU</td>
+<td>Lock convoy gone; DB idle. Now CPU-bound: 30 660 methods JIT-compiled (<code>jstat -compiler</code> time is summed elapsed time, not CPU; measured below)</td>
 </tr>
 <tr>
 <td>6</td>
@@ -9708,8 +9742,52 @@
 </tr>
 </tbody>
 </table>
+<h3 id="why-the-cold-jvm-is-slow-measured-2026-12-06-15371617-vietnam-time">Why the cold JVM is slow (measured 2026-12-06 15:37–16:17 Vietnam time)<a class="headerlink" href="#why-the-cold-jvm-is-slow-measured-2026-12-06-15371617-vietnam-time" title="Permanent link">&para;</a></h3>
+<p>Two more cold runs of the same 200 req/s mix, with JFR (<code>settings=profile</code>) from the first second and <code>pidstat -t</code> per thread.</p>
 <ul>
-<li><strong>Root causes, in order of weight:</strong> (1) one <code>UPDATE</code> per view on a single hot row: harmless warm, a lock convoy as soon as the app is slow; (2) no admission control: above capacity virtual threads turn a slow app into a dead one; (3) nginx's implicit two-address upstream amplified every slow minute into 10 s of 502s; (4) cold JIT on 1 vCPU: cold capacity ≈ 140 req/s for the first two minutes vs ≈ 200+ warm for this write mix.</li>
+<li><strong>CPU by thread (first 130 s):</strong> request threads 64 % of Java CPU, JIT compiler threads 23 % (C2 17.7 %, C1 5.8 %), Tomcat poller 5 %, JFR 5 %, GC 1.5 %. The compilers take a share, but most of the cost is requests running slow code.</li>
+<li><strong>Interpreted code over time</strong> (share of JFR stack frames running in the interpreter):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Since port open</th>
+<th>0–20 s</th>
+<th>20–40 s</th>
+<th>40–60 s</th>
+<th>60–80 s</th>
+<th>80–120 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frames interpreted</td>
+<td><strong>49 %</strong></td>
+<td>13 %</td>
+<td>6 %</td>
+<td>4.6 %</td>
+<td>2.6–2.8 %</td>
+</tr>
+<tr>
+<td>Errors (same run)</td>
+<td>65 → 55 %</td>
+<td>41 → 29 %</td>
+<td>30 → 39 %</td>
+<td>31 → 19 %</td>
+<td>14–18 %</td>
+</tr>
+</tbody>
+</table>
+<p>Interpreted code is 10–50× slower than compiled code; the error rate falls with it. Compiled code is first C1 (slower than C2), which is why errors last after the interpreted share is gone.</p>
+<ul>
+<li><strong>Where request CPU goes</strong> (leaf-most non-JDK frame): Spring 28 %, Tomcat 23 %, <strong>OTel agent 16 %</strong>, Micrometer 9 %, Spring Security 8 %, Jackson 5.5 %, app code 3.7 %, Hibernate + JDBC 2.3 %, class loading &lt; 1 %. No single hot spot: the whole request pipeline is slow while cold. Notable waste: a <code>CorsConfiguration</code> with compiled origin patterns is built per request (≈ 2.4 %).</li>
+<li><strong>Without the OTel agent</strong> (<code>-javaagent</code> removed for one run, restored after): first 30 s the same (64 / 54 / 48 %), then errors drop to <strong>4 / 3 / 2 / 0 %</strong> from 80 s instead of staying at 14–18 %; total 23.7 % vs 31.3 %.</li>
+<li>
+<p><strong>Conclusion:</strong> cold = interpreted + C1 code across the whole framework stack on 1 vCPU, worsened by the OTel agent's instrumentation; GC, swap, DB and class loading are ruled out. Levers: JDK 25 AOT cache (keeps compiled profiles across restarts), a lighter agent setup, a second vCPU.</p>
+</li>
+<li>
+<p><strong>Root causes, in order of weight:</strong> (1) one <code>UPDATE</code> per view on a single hot row: harmless warm, a lock convoy as soon as the app is slow; (2) no admission control: above capacity virtual threads turn a slow app into a dead one; (3) nginx's implicit two-address upstream amplified every slow minute into 10 s of 502s; (4) cold JIT on 1 vCPU: cold capacity ≈ 140 req/s for the first two minutes vs ≈ 200+ warm for this write mix.</p>
+</li>
 <li><strong>Kept:</strong> warm-up (cheap, fills caches before the port opens), graceful stop, <code>ViewCountBuffer</code>, nginx <code>limit_conn 200</code> + <code>127.0.0.1</code> (server-only), app filter at 256 as a safety net.</li>
 <li><strong>Target not met:</strong> first-minute errors after a restart are 28 % (was 65 %), not &lt; 5 %. They are now fast 503s with p50 ≈ 0.3 s, no pool exhaustion and no collapse; the app recovers within two minutes under full load. The remaining gap is CPU for the JIT on 1 vCPU: the next levers are the JDK 25 AOT cache (declined for now), a second vCPU, or deploying off peak.</li>
 <li>The 400 req/s A/B shows the limit does not cut capacity: this write mix tops out near 200 req/s on 1 vCPU either way; with the limit the overflow is a clean 503 instead of 500s and 490 pool timeouts.</li>
