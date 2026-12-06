@@ -21,10 +21,17 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 public class RateLimitAspect {
 
     private final SlidingWindowRateLimiter limiter;
+    private final LoadTestBypass bypass;
+
+    /** No load-test bypass (tests that build the aspect by hand). */
+    public RateLimitAspect(SlidingWindowRateLimiter limiter) {
+        this(limiter, LoadTestBypass.none());
+    }
 
     @Autowired
-    public RateLimitAspect(SlidingWindowRateLimiter limiter) {
+    public RateLimitAspect(SlidingWindowRateLimiter limiter, LoadTestBypass bypass) {
         this.limiter = limiter;
+        this.bypass = bypass;
     }
 
 
@@ -35,6 +42,9 @@ public class RateLimitAspect {
     @Around("@annotation(rateLimited)")
     public Object rateLimit(ProceedingJoinPoint joinPoint, RateLimited rateLimited) throws Throwable {
         HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+        if (bypass.matches(request)) {
+            return joinPoint.proceed();
+        }
         String clientKey = getClientKey(request, joinPoint);
         // Per handler method, not per concrete URI: /videos/1/comments and /videos/2/comments share one budget
         Signature signature = joinPoint.getSignature();

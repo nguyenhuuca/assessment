@@ -122,6 +122,9 @@ management:
 #  servlet:
 #    context-path: /api # App config common
 app:
+  loadtest:
+    # Comma-separated client IPs that skip @RateLimited and view de-duplication. Only set during a load test.
+    bypass-ips: ${LOADTEST_BYPASS_IPS:}
   cache:
     # HLS playlist servability cache; writes invalidate it, the TTL is a safety net
     playlist-ttl: ${PLAYLIST_CACHE_TTL:10m}

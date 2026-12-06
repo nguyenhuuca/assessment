@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.web;
 
+import com.canhlabs.funnyapp.aop.LoadTestBypass;
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
 import com.canhlabs.funnyapp.service.VideoViewService;
 import com.canhlabs.funnyapp.service.WatchHistoryService;
@@ -8,6 +9,7 @@ import com.canhlabs.funnyapp.utils.AppUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -17,6 +19,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.UUID;
+
 @Slf4j
 @RestController
 @RequestMapping(AppConstant.API.BASE_URL + "/videos/{videoId}/view")
@@ -25,17 +29,28 @@ public class VideoViewController {
     private final VideoViewService videoViewService;
 
     private final WatchHistoryService watchHistoryService;
+    private final LoadTestBypass bypass;
 
+    /** No load-test bypass (tests that build the controller by hand). */
     public VideoViewController(VideoViewService videoViewService, WatchHistoryService watchHistoryService) {
+        this(videoViewService, watchHistoryService, LoadTestBypass.none());
+    }
+
+    @Autowired
+    public VideoViewController(VideoViewService videoViewService, WatchHistoryService watchHistoryService,
+                               LoadTestBypass bypass) {
         this.videoViewService = videoViewService;
         this.watchHistoryService = watchHistoryService;
+        this.bypass = bypass;
     }
 
     @Operation(summary = "Record a view", description = "Public. The player calls this after 3 s of playback; "
             + "counted once per viewer (user, or client IP for guests) per video per 30 min.")
     @PostMapping
     public ResponseEntity<Void> record(@PathVariable Long videoId, HttpServletRequest request) {
-        videoViewService.recordView(videoId, viewerKey(request));
+        // A load-test client gets a fresh key per request, so every call reaches the database
+        String key = bypass.matches(request) ? viewerKey(request) + "#" + UUID.randomUUID() : viewerKey(request);
+        videoViewService.recordView(videoId, key);
         recordHistory(videoId);
         return ResponseEntity.noContent().build();
     }

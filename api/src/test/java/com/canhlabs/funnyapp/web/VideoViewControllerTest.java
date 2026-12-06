@@ -116,4 +116,23 @@ class VideoViewControllerTest {
 
         assertThat(VideoViewController.clientIp(req)).isEqualTo("1.1.1.1");
     }
+
+    @Test
+    void record_loadTestIp_getsAFreshKeyPerRequest_soDedupDoesNotSkipIt() {
+        VideoViewService service = mock(VideoViewService.class);
+        WatchHistoryService history = mock(WatchHistoryService.class);
+        MockHttpServletRequest req = new MockHttpServletRequest();
+        req.setRemoteAddr("1.2.3.4");
+        req.addHeader("CF-Connecting-IP", "1.2.3.4");
+        VideoViewController controller = new VideoViewController(service, history,
+                new com.canhlabs.funnyapp.aop.LoadTestBypass("1.2.3.4"));
+
+        controller.record(5L, req);
+        controller.record(5L, req);
+
+        org.mockito.ArgumentCaptor<String> keys = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(service, org.mockito.Mockito.times(2)).recordView(org.mockito.ArgumentMatchers.eq(5L), keys.capture());
+        assertThat(keys.getAllValues()).allSatisfy(k -> assertThat(k).startsWith("IP:1.2.3.4#"));
+        assertThat(keys.getAllValues().get(0)).isNotEqualTo(keys.getAllValues().get(1));
+    }
 }
