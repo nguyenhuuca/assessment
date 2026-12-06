@@ -131,3 +131,46 @@ describe('API client 204 handling', () => {
     expect(json).not.toHaveBeenCalled()
   })
 })
+
+describe('API client: server busy (503 load shedding)', () => {
+  const busy = (body, retryAfter = '1') => ({
+    ok: false,
+    status: 503,
+    headers: { get: (h) => (h === 'Retry-After' ? retryAfter : null) },
+    json: body,
+  })
+
+  it('maps the app/nginx JSON 503 to code SERVER_BUSY with a translated message', async () => {
+    const { api, SERVER_BUSY } = await import('../client.js')
+    mockFetch.mockResolvedValueOnce(busy(async () => ({ status: 'FAILED', error: { code: 'SERVER_BUSY', message: 'Server busy, please retry' } }), '2'))
+
+    await expect(api.get('/video-stream/list')).rejects.toMatchObject({
+      status: 503, code: SERVER_BUSY, retryAfterMs: 2000,
+    })
+  })
+
+  it('treats a 503 without a JSON body the same and never throws a parse error', async () => {
+    const { api } = await import('../client.js')
+    mockFetch.mockResolvedValueOnce(busy(async () => { throw new SyntaxError('Unexpected token <') }, null))
+
+    const err = await api.post('/payments/orders', {}).catch((e) => e)
+    expect(err.code).toBe('SERVER_BUSY')
+    expect(err.retryAfterMs).toBe(1000)
+    expect(err.message).not.toMatch(/Unexpected token/)
+    expect(err.message).toBeTruthy()
+  })
+
+  it('retries a busy server up to 3 times and other errors once', async () => {
+    const { queryRetry } = await import('../client.js')
+    const busyErr = { code: 'SERVER_BUSY' }
+    expect([0, 1, 2, 3].map((n) => queryRetry(n, busyErr))).toEqual([true, true, true, false])
+    expect([0, 1].map((n) => queryRetry(n, { status: 500 }))).toEqual([true, false])
+  })
+
+  it('waits Retry-After doubled per attempt, capped at 4 s', async () => {
+    const { queryRetryDelay } = await import('../client.js')
+    const busyErr = { code: 'SERVER_BUSY', retryAfterMs: 1000 }
+    expect([0, 1, 2, 3].map((a) => queryRetryDelay(a, busyErr))).toEqual([1000, 2000, 4000, 4000])
+    expect(queryRetryDelay(0, { status: 500 })).toBe(1000)
+  })
+})

@@ -18,5 +18,6 @@
   "play": "Play",
   "login": "Log in",
   "logout": "Log out",
-  "errorGeneric": "Something went wrong. Please try again."
+  "errorGeneric": "Something went wrong. Please try again.",
+  "serverBusy": "The server is busy right now. Please try again in a few seconds."
 }

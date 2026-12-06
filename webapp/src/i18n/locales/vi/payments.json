@@ -46,6 +46,7 @@
     "planInvalid": "Gói này không khả dụng. Vui lòng chọn gói khác.",
     "notConfigured": "Thanh toán chưa khả dụng. Vui lòng thử lại sau.",
     "authRequired": "Vui lòng đăng nhập để mua Premium.",
-    "generic": "Không thể hoàn tất yêu cầu. Vui lòng thử lại."
+    "generic": "Không thể hoàn tất yêu cầu. Vui lòng thử lại.",
+    "serverBusy": "Hệ thống đang quá tải, đơn chưa được tạo. Vui lòng bấm lại sau vài giây."
   }
 }

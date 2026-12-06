@@ -4,6 +4,22 @@ export const getBaseUrl = () => import.meta.env.VITE_API_BASE_URL || 'https://ca
 
 export const AUTH_REVOKED_EVENT = 'auth:revoked'
 
+/** 503 from the load shedding (nginx limit_conn or the app's ConcurrencyLimitFilter): temporary, worth retrying. */
+export const SERVER_BUSY = 'SERVER_BUSY'
+
+export const isServerBusy = (err) => err?.code === SERVER_BUSY
+
+/** React Query `retry`: a busy server is retried up to 3 times, any other error once (the previous default). */
+export function queryRetry(failureCount, err) {
+  return isServerBusy(err) ? failureCount < 3 : failureCount < 1
+}
+
+/** React Query `retryDelay`: Retry-After (at least 1 s), doubled per attempt, at most 4 s. */
+export function queryRetryDelay(attempt, err) {
+  const base = isServerBusy(err) ? Math.max(err.retryAfterMs || 0, 1000) : 1000
+  return Math.min(base * 2 ** attempt, 4000)
+}
+
 function createHeaders(extra = {}) {
   const headers = {
     'Content-Type': 'application/json',
@@ -26,6 +42,16 @@ async function request(method, path, body, { keepalive = false } = {}) {
   })
   // 204 No Content (e.g. PATCH .../read) has an empty body
   if (res.status === 204) return null
+  if (res.status === 503) {
+    // nginx and the app both send a JSON body with code SERVER_BUSY; any other 503 body is treated the same
+    const seconds = Number(res.headers?.get?.('Retry-After'))
+    throw {
+      message: i18n.t('common:serverBusy'),
+      status: 503,
+      code: SERVER_BUSY,
+      retryAfterMs: Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 1000,
+    }
+  }
   const data = await res.json()
   if (!res.ok) {
     const msg = data?.error?.message || `HTTP ${res.status}`

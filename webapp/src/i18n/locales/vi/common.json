@@ -18,5 +18,6 @@
   "play": "Phát",
   "login": "Đăng nhập",
   "logout": "Đăng xuất",
-  "errorGeneric": "Đã xảy ra lỗi. Vui lòng thử lại."
+  "errorGeneric": "Đã xảy ra lỗi. Vui lòng thử lại.",
+  "serverBusy": "Hệ thống đang quá tải, vui lòng thử lại sau vài giây."
 }

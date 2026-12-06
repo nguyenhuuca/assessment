@@ -1,6 +1,7 @@
 package com.canhlabs.funnyapp.filter;
 
 import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.servlet.FilterChain;
@@ -10,10 +11,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -44,27 +48,40 @@ import java.util.concurrent.atomic.AtomicLong;
 public class ConcurrencyLimitFilter extends OncePerRequestFilter {
 
     private static final long LOG_EVERY_NANOS = TimeUnit.SECONDS.toNanos(10);
+    /** Same envelope as RestExceptionHandler, so the webapp reads {@code error.code}; it maps SERVER_BUSY to its own text. */
+    static final String BUSY_BODY = "{\"status\":\"FAILED\",\"error\":{\"status\":\"SERVICE_UNAVAILABLE\","
+            + "\"message\":\"Server busy, please retry\",\"code\":\"SERVER_BUSY\"}}";
 
     private final Semaphore slots;
     private final long maxWaitNanos;
     private final Counter shedCounter;
     private final AtomicLong shedSinceLog = new AtomicLong();
     private final AtomicLong lastLogNanos = new AtomicLong(System.nanoTime() - LOG_EVERY_NANOS);
+    /** Runs before Spring Security's CORS filter, so the 503 adds the CORS headers itself; null in web slice tests. */
+    private final CorsConfigurationSource corsSource;
 
     @Autowired
     public ConcurrencyLimitFilter(@Value("${app.overload.max-concurrent:256}") int maxConcurrent,
                                   @Value("${app.overload.max-wait:1s}") Duration maxWait,
-                                  ObjectProvider<MeterRegistry> meterRegistry) {
+                                  ObjectProvider<MeterRegistry> meterRegistry,
+                                  @Qualifier("corsConfigurationSource") ObjectProvider<CorsConfigurationSource> corsSource) {
         // web slice tests have no MeterRegistry
-        this(maxConcurrent, maxWait, meterRegistry.getIfAvailable(SimpleMeterRegistry::new));
+        this(maxConcurrent, maxWait, meterRegistry.getIfAvailable(SimpleMeterRegistry::new), corsSource.getIfAvailable());
     }
 
-    ConcurrencyLimitFilter(int maxConcurrent, Duration maxWait, MeterRegistry meterRegistry) {
+    ConcurrencyLimitFilter(int maxConcurrent, Duration maxWait, MeterRegistry meterRegistry,
+                           CorsConfigurationSource corsSource) {
         this.slots = maxConcurrent > 0 ? new Semaphore(maxConcurrent) : null;
         this.maxWaitNanos = maxWait.toNanos();
+        this.corsSource = corsSource;
         this.shedCounter = Counter.builder("http.server.requests.shed")
                 .description("Requests answered 503 by ConcurrencyLimitFilter")
                 .register(meterRegistry);
+        if (slots != null) {
+            Gauge.builder("http.server.requests.inflight", slots, s -> maxConcurrent - s.availablePermits())
+                    .description("Requests being processed now (limit app.overload.max-concurrent; nginx limits /api/ at 200)")
+                    .register(meterRegistry);
+        }
         if (slots != null) {
             log.info("Load shedding: at most {} concurrent requests, wait up to {} ms", maxConcurrent, maxWait.toMillis());
         }
@@ -86,7 +103,7 @@ public class ConcurrencyLimitFilter extends OncePerRequestFilter {
             acquired = false;
         }
         if (!acquired) {
-            shed(response);
+            shed(request, response);
             return;
         }
         try {
@@ -96,7 +113,7 @@ public class ConcurrencyLimitFilter extends OncePerRequestFilter {
         }
     }
 
-    private void shed(HttpServletResponse response) throws IOException {
+    private void shed(HttpServletRequest request, HttpServletResponse response) throws IOException {
         shedCounter.increment();
         shedSinceLog.incrementAndGet();
         long now = System.nanoTime();
@@ -105,10 +122,27 @@ public class ConcurrencyLimitFilter extends OncePerRequestFilter {
             log.warn("Overloaded: shed {} request(s) with 503 in the last {} s", shedSinceLog.getAndSet(0),
                     TimeUnit.NANOSECONDS.toSeconds(now - last));
         }
+        addCorsHeaders(request, response);
         response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
         response.setHeader("Retry-After", "1");
         response.setContentType("application/json");
-        response.getWriter().write("{\"status\":\"FAILED\",\"message\":\"Server busy, please retry\"}");
+        response.getWriter().write(BUSY_BODY);
+    }
+
+    /** Lets the browser read the 503 from an allowed origin; any other origin gets no CORS header (as Spring would). */
+    private void addCorsHeaders(HttpServletRequest request, HttpServletResponse response) {
+        String origin = request.getHeader("Origin");
+        CorsConfiguration cors = corsSource == null || origin == null ? null : corsSource.getCorsConfiguration(request);
+        String allowed = cors == null ? null : cors.checkOrigin(origin);
+        if (allowed == null) {
+            return;
+        }
+        response.setHeader("Access-Control-Allow-Origin", allowed);
+        response.addHeader("Vary", "Origin");
+        response.setHeader("Access-Control-Expose-Headers", "Retry-After");
+        if (Boolean.TRUE.equals(cors.getAllowCredentials())) {
+            response.setHeader("Access-Control-Allow-Credentials", "true");
+        }
     }
 
     /** Free slots right now (tests, diagnostics). */

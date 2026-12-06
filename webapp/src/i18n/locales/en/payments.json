@@ -46,6 +46,7 @@
     "planInvalid": "This plan is not available. Please pick another one.",
     "notConfigured": "Payments are not available yet. Please try again later.",
     "authRequired": "Please log in to buy Premium.",
-    "generic": "Could not complete the request. Please try again."
+    "generic": "Could not complete the request. Please try again.",
+    "serverBusy": "The server is busy and the order was not created. Please try again in a few seconds."
   }
 }
