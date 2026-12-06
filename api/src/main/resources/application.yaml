@@ -3,6 +3,10 @@
 #######################################################
 
 spring:
+  lifecycle:
+    # Graceful shutdown waits at most this long for in-flight requests; SSE streams never finish on their own,
+    # so the 30 s default made every stop wait 30 s. Clients reconnect to SSE by themselves.
+    timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:10s}
   profiles:
     active: prod   # prod (swagger disable)
 
