@@ -5969,6 +5969,8 @@
       
         
       
+        
+      
     
     
     
@@ -6015,6 +6017,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reports/load-test-2026-12-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Load Test Report 2026-12-06 (HTML)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -9663,6 +9693,17 @@
 <td>—</td>
 <td>✅</td>
 <td>2026-12-05: playlist (10 min), reaction counts (60 s) and library (10 min) caches, no transaction on hits, DB pool 20. Load test Run 4: peak ≈ 414 req/s (was ≈ 297), 0 HTTP 500, CPU is the new limit</td>
+</tr>
+<tr>
+<td><strong>HLS on Cloudflare R2</strong></td>
+<td><a href="../prd/PRD-hls-r2-migration/">PRD 📝</a></td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>📝</td>
+<td>Scoped 2026-12-06: move HLS segments of existing videos to R2 (per video + bulk from Admin), public bucket on a custom domain, playlist stays on Spring; goal = no segment traffic through the VM</td>
 </tr>
 <tr>
 <td><strong>Gradle Build (Maven → Gradle)</strong></td>

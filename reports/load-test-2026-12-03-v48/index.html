@@ -13,7 +13,7 @@
       
       
       
-        <link rel="prev" href="../agent-metrics-2026-10/">
+        <link rel="prev" href="../load-test-2026-12-06.html">
       
       
         <link rel="next" href="../code-health-2026-10-18/">
@@ -5841,6 +5841,8 @@
       
         
       
+        
+      
     
     
     
@@ -5888,6 +5890,34 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../load-test-2026-12-06.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Load Test Report 2026-12-06 (HTML)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -5960,6 +5990,28 @@
     <span class="md-ellipsis">
       
         Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-6-30-minute-soak-api-only-2026-12-06-07390809-vietnam-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run 6: 30-minute soak, API only (2026-12-06 07:39–08:09 Vietnam time)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-5-daytime-rerun-baseline-before-hls-on-r2-2026-12-06-0730-vietnam-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run 5: daytime rerun, baseline before HLS on R2 (2026-12-06 07:30 Vietnam time)
       
     </span>
   </a>
@@ -9211,6 +9263,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#run-6-30-minute-soak-api-only-2026-12-06-07390809-vietnam-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run 6: 30-minute soak, API only (2026-12-06 07:39–08:09 Vietnam time)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-5-daytime-rerun-baseline-before-hls-on-r2-2026-12-06-0730-vietnam-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run 5: daytime rerun, baseline before HLS on R2 (2026-12-06 07:30 Vietnam time)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#run-4-after-the-caches-2026-12-05-1-vcpu-2-gb" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -9428,10 +9502,13 @@
 </tr>
 <tr>
 <td>Result</td>
-<td>Run 4 (after caches, 2026-12-05): <strong>peak ≈ 414 req/s, 0 HTTP 500, DB no longer the limit, CPU is</strong>. Run 1: 0 errors up to 13 req/s. Run 2 (test IP whitelisted): <strong>100 req/s steady with 0.2 % client timeouts, CPU near 100 %</strong>; bursts of 50/100 visitors OK, <strong>200 visitors at once is the limit</strong> (p95 12.7 s, liveness probe missed once)</td>
+<td>Run 6 (soak, 2026-12-06): <strong>300 req/s for 30 min, 0 errors, no leak</strong>. Run 5 (daytime, 2026-12-06): <strong>API ≈ 550–600 req/s, CPU-bound; with video the limit is bandwidth (≈ 177 Mbit/s at 50 req/s, CPU 72 % idle)</strong>. Run 4 (after caches, 2026-12-05): <strong>peak ≈ 414 req/s, 0 HTTP 500, DB no longer the limit, CPU is</strong>. Run 1: 0 errors up to 13 req/s. Run 2 (test IP whitelisted): <strong>100 req/s steady with 0.2 % client timeouts, CPU near 100 %</strong>; bursts of 50/100 visitors OK, <strong>200 visitors at once is the limit</strong> (p95 12.7 s, liveness probe missed once)</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p>Visual summary with charts (runs 3–5 and the 30-minute soak test): <a href="../load-test-2026-12-06.html">Load Test Report 2026-12-06 (HTML)</a>.</p>
+</blockquote>
 <h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
 <p><strong>Run 2 (12:38–12:45 UTC, test IP whitelisted in the rate-limit jail for the run, removed afterwards):</strong></p>
 <ul>
@@ -9448,6 +9525,153 @@
 <li>Server stayed mostly idle: CPU 80–90 % idle, load average 0.3–0.5, JVM RSS ≈ 380 MB and flat.</li>
 <li>The test stopped at 13 req/s on purpose: the nginx rate-limit jail (fail2ban) bans a single IP above a per-minute request count, and the test ran from one IP. The breaking point is still unknown.</li>
 <li>Side finding: <code>/actuator/health</code> takes ≈ 2.3 s even when idle, while <code>/actuator/health/liveness</code> (30 ms) and <code>/readiness</code> (7 ms) are fast.</li>
+</ul>
+<h2 id="run-6-30-minute-soak-api-only-2026-12-06-07390809-vietnam-time">Run 6: 30-minute soak, API only (2026-12-06 07:39–08:09 Vietnam time)<a class="headerlink" href="#run-6-30-minute-soak-api-only-2026-12-06-07390809-vietnam-time" title="Permanent link">&para;</a></h2>
+<p>Constant <strong>300 req/s</strong> (≈ 55 % of the run-5 ceiling) on the same 4 read-only endpoints, 30 one-minute steps, server sampled every minute (Prometheus + <code>/proc</code>).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Minutes 1–10</th>
+<th>11–20</th>
+<th>21–30</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Errors</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>p50</td>
+<td>80–82 ms</td>
+<td>80–83 ms</td>
+<td>81–86 ms</td>
+</tr>
+<tr>
+<td>p95</td>
+<td>94–289 ms</td>
+<td>99–157 ms</td>
+<td>99–239 ms</td>
+</tr>
+<tr>
+<td>max</td>
+<td>0.4–3.8 s</td>
+<td>0.4–4.7 s</td>
+<td>0.7–3.7 s</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>540 080 requests, 0 errors</strong>; p50 flat for the whole run.</li>
+<li>JVM RSS 1 024 → 1 031 MB (no leak); heap saw-tooth 491–571 MB; ≈ 21 minor GCs/min, 4.4 s of GC pause in 30 min (0.24 %).</li>
+<li>Hikari: 155 connections taken for 540 k requests, 0 timeouts; threads 53–57; swap 46 → 56 MB; liveness 2–100 ms.</li>
+<li>None of the 4 endpoints writes to the database (<code>POST /videos/{id}/view</code> is left out on purpose).</li>
+</ul>
+<h2 id="run-5-daytime-rerun-baseline-before-hls-on-r2-2026-12-06-0730-vietnam-time">Run 5: daytime rerun, baseline before HLS on R2 (2026-12-06 07:30 Vietnam time)<a class="headerlink" href="#run-5-daytime-rerun-baseline-before-hls-on-r2-2026-12-06-0730-vietnam-time" title="Permanent link">&para;</a></h2>
+<p>Same machine and code as run 4 (1 vCPU / 2 GB, caches, pool 20). Morning in Vietnam, so the international path was not congested.</p>
+<p><strong>API-only ramp</strong> (same 4 endpoints as runs 3–4):</p>
+<table>
+<thead>
+<tr>
+<th>Rate sent</th>
+<th>Errors</th>
+<th>p50</th>
+<th>p95</th>
+<th>CPU idle</th>
+<th>Java</th>
+<th>nginx</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 req/s</td>
+<td>0 %</td>
+<td>81 ms</td>
+<td>106 ms</td>
+<td>48 %</td>
+<td>33 %</td>
+<td>7 %</td>
+</tr>
+<tr>
+<td>200 req/s</td>
+<td>0 %</td>
+<td>83 ms</td>
+<td>117 ms</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>300 req/s</td>
+<td>0 %</td>
+<td>91 ms</td>
+<td>201 ms</td>
+<td>16 %</td>
+<td>43 %</td>
+<td>16 %</td>
+</tr>
+<tr>
+<td>500 req/s</td>
+<td>0 %</td>
+<td>348 ms</td>
+<td>1.1 s</td>
+<td><strong>0 %</strong></td>
+<td>50 %</td>
+<td>20 %</td>
+</tr>
+<tr>
+<td>800 req/s</td>
+<td>5.1 %</td>
+<td>11 s</td>
+<td>30 s</td>
+<td>0 %</td>
+<td>50 %</td>
+<td>20 %</td>
+</tr>
+<tr>
+<td>1200 req/s</td>
+<td>42.4 %</td>
+<td>27 s</td>
+<td>31 s</td>
+<td>9 %</td>
+<td>46 %</td>
+<td>17 %</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>nginx peaked at <strong>≈ 596 req/s</strong>, every response 200 (≈ 80 000 requests). Run 4's 414 req/s was capped by the night-time network, not the server.</li>
+<li>The CPU saturates from ≈ 500 req/s. <strong>Real API capacity of this VM ≈ 550–600 req/s.</strong></li>
+</ul>
+<p><strong>Full scenario with video</strong> (shell, assets, API, playlist, 2 segments, 1 MB Range):</p>
+<table>
+<thead>
+<tr>
+<th>Rate sent</th>
+<th>Errors</th>
+<th>p50</th>
+<th>p95</th>
+<th>Data</th>
+<th>CPU idle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50 req/s × 60 s</td>
+<td>0 %</td>
+<td>339 ms</td>
+<td><strong>13.5 s</strong> (stop rule)</td>
+<td>1 331 MB (≈ 177 Mbit/s)</td>
+<td><strong>72 %</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The server was mostly idle (Java 8.5 %, nginx 9.6 %), yet even the static JS took 13 s at p95: the limit was <strong>bandwidth</strong>, not CPU. One download alone ran at ≈ 1.3–1.9 MB/s (≈ 10–15 Mbit/s) from this client.</li>
+<li>From one home connection it is not possible to tell whether the cap is the client link, the international path or the VM's egress; a run from a SGP droplet would separate them. Either way, video bytes are what fill the pipe, which is the case for moving segments to R2 (<a href="../../prd/PRD-hls-r2-migration/">PRD</a>).</li>
 </ul>
 <h2 id="run-4-after-the-caches-2026-12-05-1-vcpu-2-gb">Run 4: after the caches (2026-12-05, 1 vCPU / 2 GB)<a class="headerlink" href="#run-4-after-the-caches-2026-12-05-1-vcpu-2-gb" title="Permanent link">&para;</a></h2>
 <p>Same API-only ramp as run 3 (<code>list</code>, <code>payments/config</code>, <code>reaction</code>, <code>playlist</code>; 30 s per step), after <a href="../../plans/plan-reaction-playlist-cache/">plan-reaction-playlist-cache</a> RC-1/RC-2/RC-4 (playlist cache 10 min, reaction counts 60 s, library cache 10 min, cache hits without a transaction) and <code>DB_POOL_SIZE=20</code>. Heap 800 MB, JDK 25. Run at night from Vietnam, so the client side adds latency and connection errors.</p>
