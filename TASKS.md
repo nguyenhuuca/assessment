@@ -833,7 +833,7 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **RC-3** Push after approval, prod smoke, rerun API ramp load test (+pidstat), report Run 4, tracking — deployed c381ab37 + library cache b2f7c1f8; Run 4: peak ≈ 414 req/s, 0 HTTP 500, 25 Hikari acquires for ≈ 31.6k requests
 
 ## Feature: Cold start and warm-up (2026-12-06, [plan](docs/plans/plan-cold-start-warmup.md))
-- [ ] **WU-1** Warm-up `SmartLifecycle` before Tomcat listens: feed (both HLS flags), public collections, top-10 reaction + playlist, payment config, JSON rounds; time budget, never fails startup; tests
+- [x] **WU-1** Warm-up `SmartLifecycle` before Tomcat listens: feed (both HLS flags), public collections, top-10 reaction + playlist, payment config, JSON rounds; time budget, never fails startup; tests (1ac3301b)
 - [ ] **WU-2** Server-only `stopServer.sh`: SIGTERM + wait ≤ 35 s, `kill -9` fallback (owner go-ahead)
 - [ ] **WU-3** Deploy + verify: restart then Run 7 mix immediately; first-minute errors < 5 % (was 65 %); report Run 8 — blocked by WU-1
 - [ ] **WU-4** Docs: tracking, report, memory — blocked by WU-3
