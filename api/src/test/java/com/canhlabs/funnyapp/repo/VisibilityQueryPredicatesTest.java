@@ -68,8 +68,8 @@ class VisibilityQueryPredicatesTest {
     }
 
     @Test
-    void incrementViewCount_countsEveryNonHiddenVideo() {
-        String sql = query(VideoSourceRepository.class, "incrementViewCount");
+    void addViewCount_countsEveryNonHiddenVideo() {
+        String sql = query(VideoSourceRepository.class, "addViewCount");
 
         assertThat(sql).contains("AND " + PLAYABLE).doesNotContain("is_hide").doesNotContain("visibility = 'FEED'");
     }

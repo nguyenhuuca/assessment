@@ -48,8 +48,8 @@ public interface VideoSourceRepository extends JpaRepository<VideoSource, Long>,
     /** Atomic increment in the DB; hidden videos are not counted. Returns rows updated (0 = unknown or hidden). */
     @Modifying
     @Transactional
-    @Query(value = "UPDATE video_sources SET view_count = view_count + 1 WHERE id = :id AND visibility <> 'HIDDEN'", nativeQuery = true)
-    int incrementViewCount(@Param("id") Long id);
+    @Query(value = "UPDATE video_sources SET view_count = view_count + :delta WHERE id = :id AND visibility <> 'HIDDEN'", nativeQuery = true)
+    int addViewCount(@Param("id") Long id, @Param("delta") long delta);
 
     List<VideoSource> findAllBySourceType(String sourceType);
 

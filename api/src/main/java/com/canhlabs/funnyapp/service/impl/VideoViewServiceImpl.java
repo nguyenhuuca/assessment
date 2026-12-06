@@ -1,7 +1,6 @@
 package com.canhlabs.funnyapp.service.impl;
 
 import com.canhlabs.funnyapp.cache.AppCache;
-import com.canhlabs.funnyapp.repo.VideoSourceRepository;
 import com.canhlabs.funnyapp.service.VideoViewService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -11,12 +10,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class VideoViewServiceImpl implements VideoViewService {
 
-    private final VideoSourceRepository videoSourceRepository;
+    private final ViewCountBuffer viewCountBuffer;
     private final AppCache<String, Boolean> dedupCache;
 
-    public VideoViewServiceImpl(VideoSourceRepository videoSourceRepository,
+    public VideoViewServiceImpl(ViewCountBuffer viewCountBuffer,
                                 @Qualifier("videoViewDedupCache") AppCache<String, Boolean> dedupCache) {
-        this.videoSourceRepository = videoSourceRepository;
+        this.viewCountBuffer = viewCountBuffer;
         this.dedupCache = dedupCache;
     }
 
@@ -27,11 +26,8 @@ public class VideoViewServiceImpl implements VideoViewService {
         if (dedupCache.asMap().putIfAbsent(key, Boolean.TRUE) != null) {
             return false;
         }
-        boolean counted = videoSourceRepository.incrementViewCount(videoId) > 0;
-        if (!counted) {
-            // unknown or hidden video: do not keep the key, nothing was counted
-            dedupCache.invalidate(key);
-        }
-        return counted;
+        // No database work per view: the buffer writes batched counts (unknown or hidden ids are ignored there)
+        viewCountBuffer.add(videoId);
+        return true;
     }
 }

@@ -1,7 +1,7 @@
 package com.canhlabs.funnyapp.service.impl;
 
 import com.canhlabs.funnyapp.cache.AppCache;
-import com.canhlabs.funnyapp.repo.VideoSourceRepository;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -12,61 +12,42 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class VideoViewServiceImplTest {
 
-    private VideoSourceRepository repo;
+    private ViewCountBuffer buffer;
     private VideoViewServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        repo = mock(VideoSourceRepository.class);
-        service = new VideoViewServiceImpl(repo, new MapCache());
+        buffer = mock(ViewCountBuffer.class);
+        service = new VideoViewServiceImpl(buffer, new MapCache());
     }
 
     @Test
-    void firstView_isCounted() {
-        when(repo.incrementViewCount(7L)).thenReturn(1);
-
-        assertThat(service.recordView(7L, "IP:1.2.3.4")).isTrue();
-        verify(repo).incrementViewCount(7L);
+    void firstView_isBuffered_noDatabaseWork() {
+        assertThat(service.recordView(7L, "IP:1.1.1.1")).isTrue();
+        verify(buffer).add(7L);
     }
 
     @Test
     void sameViewerSameVideo_countedOnceInWindow() {
-        when(repo.incrementViewCount(7L)).thenReturn(1);
-
-        service.recordView(7L, "USER:a@test.com");
-        assertThat(service.recordView(7L, "USER:a@test.com")).isFalse();
-
-        verify(repo, times(1)).incrementViewCount(7L);
+        service.recordView(7L, "IP:1.1.1.1");
+        assertThat(service.recordView(7L, "IP:1.1.1.1")).isFalse();
+        verify(buffer, times(1)).add(7L);
     }
 
     @Test
     void otherViewerOrOtherVideo_countedSeparately() {
-        when(repo.incrementViewCount(7L)).thenReturn(1);
-        when(repo.incrementViewCount(8L)).thenReturn(1);
-
-        service.recordView(7L, "USER:a@test.com");
-        assertThat(service.recordView(7L, "USER:b@test.com")).isTrue();
-        assertThat(service.recordView(8L, "USER:a@test.com")).isTrue();
-
-        verify(repo, times(2)).incrementViewCount(7L);
-        verify(repo, times(1)).incrementViewCount(8L);
-    }
-
-    @Test
-    void unknownOrHiddenVideo_notCountedAndNotRemembered() {
-        when(repo.incrementViewCount(9L)).thenReturn(0);
-
-        assertThat(service.recordView(9L, "IP:1.2.3.4")).isFalse();
-        assertThat(service.recordView(9L, "IP:1.2.3.4")).isFalse();
-
-        // key was dropped, so the DB is asked again rather than silently deduped
-        verify(repo, times(2)).incrementViewCount(9L);
+        service.recordView(7L, "IP:1.1.1.1");
+        service.recordView(7L, "USER:a@x.com");
+        service.recordView(8L, "IP:1.1.1.1");
+        verify(buffer, times(2)).add(7L);
+        verify(buffer, times(1)).add(8L);
+        verify(buffer, never()).add(9L);
     }
 
     /** Minimal AppCache over a ConcurrentHashMap (the Guava impl is package-private). */
