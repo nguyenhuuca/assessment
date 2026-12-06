@@ -15,8 +15,9 @@ metadata:
 | Token | `GRAFANA_SA_TOKEN` in `api/.env` — read it inside a command, never echo or print it |
 | Prometheus datasource | uid `grafanacloud-prom`, app label `application="funny-app-springboot"` |
 | Loki datasource | uid `grafanacloud-logs`, app selector `{service_name="funny-app"}` |
+| nginx logs (Loki) | `{service_name="nginx", log_type="access"|"error"}` since 2026-12-06, shipped by Alloy (`loki.source.file "nginx"` in `/etc/alloy/config.alloy`, server-only). Access log is nginx `combined`: parse with `` | pattern `<_> - <_> [<_>] "<method> <uri> <_>" <status> <_>` `` |
 | Business Stats | uid `acxn74` — almost all panels are **Loki log-string matches** on app logs |
-| Observability | uid `dLsDQIUnzb` — Prometheus `http_server_requests_*` panels + logs; row "Load shedding" (v14, panels 24–27): `http_server_requests_inflight` gauge and `http_server_requests_shed_total` from `ConcurrencyLimitFilter`. nginx's own 503s (limit_conn 200) are not in Loki (no nginx logs shipped) |
+| Observability | uid `dLsDQIUnzb` — Prometheus `http_server_requests_*` panels + logs; row "Load shedding" (v14, panels 24–27): `http_server_requests_inflight` gauge and `http_server_requests_shed_total` from `ConcurrencyLimitFilter`. v15 adds panels 28–30 from nginx logs |
 
 From outside, `https://canhlabs.com/api/actuator/prometheus` and `/metrics` return 403 (nginx), and SSH to prod is blocked in auto mode. So query the data through Grafana, not the app.
 
