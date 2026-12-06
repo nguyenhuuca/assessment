@@ -5997,6 +5997,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#run-9-180-reqs-soak-with-writes-2026-12-06-17501925-vietnam-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run 9: 180 req/s soak with writes (2026-12-06 17:50–19:25 Vietnam time)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#run-8-cold-start-fixes-2026-12-06-12401415-vietnam-time" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -9302,6 +9313,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#run-9-180-reqs-soak-with-writes-2026-12-06-17501925-vietnam-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run 9: 180 req/s soak with writes (2026-12-06 17:50–19:25 Vietnam time)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#run-8-cold-start-fixes-2026-12-06-12401415-vietnam-time" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -9580,7 +9602,7 @@
 </tr>
 <tr>
 <td>Result</td>
-<td>Run 8 (cold start, 2026-12-06): <strong>view counts batched + nginx limit_conn 200: no more collapse after a restart; first-2-min errors 28 % fast 503s (was 65 % timeouts), p50 0.3 s, 0 pool timeouts</strong>. Run 7 (writes, 2026-12-06): <strong>warm, 200 req/s incl. 50 writes/s runs clean; a burst right after a restart failed (65 % errors)</strong>. Run 6 (soak, 2026-12-06): <strong>300 req/s for 30 min, 0 errors, no leak</strong>. Run 5 (daytime, 2026-12-06): <strong>API ≈ 550–600 req/s, CPU-bound; with video the limit is bandwidth (≈ 177 Mbit/s at 50 req/s, CPU 72 % idle)</strong>. Run 4 (after caches, 2026-12-05): <strong>peak ≈ 414 req/s, 0 HTTP 500, DB no longer the limit, CPU is</strong>. Run 1: 0 errors up to 13 req/s. Run 2 (test IP whitelisted): <strong>100 req/s steady with 0.2 % client timeouts, CPU near 100 %</strong>; bursts of 50/100 visitors OK, <strong>200 visitors at once is the limit</strong> (p95 12.7 s, liveness probe missed once)</td>
+<td>Run 9 (soak with writes, 2026-12-06): <strong>180 req/s for 67 min, server p99 ≤ 22 ms, 0 server-side errors; the client stopped it on network timeouts (Vietnam ↔ Cloudflare evening peak)</strong>. Run 8 (cold start, 2026-12-06): <strong>view counts batched + nginx limit_conn 200: no more collapse after a restart; first-2-min errors 28 % fast 503s (was 65 % timeouts), p50 0.3 s, 0 pool timeouts</strong>. Run 7 (writes, 2026-12-06): <strong>warm, 200 req/s incl. 50 writes/s runs clean; a burst right after a restart failed (65 % errors)</strong>. Run 6 (soak, 2026-12-06): <strong>300 req/s for 30 min, 0 errors, no leak</strong>. Run 5 (daytime, 2026-12-06): <strong>API ≈ 550–600 req/s, CPU-bound; with video the limit is bandwidth (≈ 177 Mbit/s at 50 req/s, CPU 72 % idle)</strong>. Run 4 (after caches, 2026-12-05): <strong>peak ≈ 414 req/s, 0 HTTP 500, DB no longer the limit, CPU is</strong>. Run 1: 0 errors up to 13 req/s. Run 2 (test IP whitelisted): <strong>100 req/s steady with 0.2 % client timeouts, CPU near 100 %</strong>; bursts of 50/100 visitors OK, <strong>200 visitors at once is the limit</strong> (p95 12.7 s, liveness probe missed once)</td>
 </tr>
 </tbody>
 </table>
@@ -9603,6 +9625,63 @@
 <li>Server stayed mostly idle: CPU 80–90 % idle, load average 0.3–0.5, JVM RSS ≈ 380 MB and flat.</li>
 <li>The test stopped at 13 req/s on purpose: the nginx rate-limit jail (fail2ban) bans a single IP above a per-minute request count, and the test ran from one IP. The breaking point is still unknown.</li>
 <li>Side finding: <code>/actuator/health</code> takes ≈ 2.3 s even when idle, while <code>/actuator/health/liveness</code> (30 ms) and <code>/readiness</code> (7 ms) are fast.</li>
+</ul>
+<h2 id="run-9-180-reqs-soak-with-writes-2026-12-06-17501925-vietnam-time">Run 9: 180 req/s soak with writes (2026-12-06 17:50–19:25 Vietnam time)<a class="headerlink" href="#run-9-180-reqs-soak-with-writes-2026-12-06-17501925-vietnam-time" title="Permanent link">&para;</a></h2>
+<p>Run 7 mix (per second: 9 order inserts, 36 views, 135 reads), after the cold-start fixes (view counts batched, nginx <code>limit_conn 200</code>). Warm-up ramp 60 / 120 / 180 req/s for 1 min each (0 % errors), then 120 one-minute steps planned, stop when a minute is over 5 % errors.</p>
+<table>
+<thead>
+<tr>
+<th>Minutes</th>
+<th>Requests</th>
+<th>Errors</th>
+<th>p50 (client)</th>
+<th>p95 (client)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–10</td>
+<td>108 016</td>
+<td>0.01 %</td>
+<td>84–92 ms</td>
+<td>0.4–0.7 s</td>
+</tr>
+<tr>
+<td>11–30</td>
+<td>216 036</td>
+<td>0.06 %</td>
+<td>84–89 ms</td>
+<td>0.4–0.7 s</td>
+</tr>
+<tr>
+<td>31–50</td>
+<td>216 046</td>
+<td>0.11 %</td>
+<td>84–89 ms</td>
+<td>0.7–0.77 s</td>
+</tr>
+<tr>
+<td>51–60</td>
+<td>108 008</td>
+<td>0.27 %</td>
+<td>89–96 ms</td>
+<td>0.7–1.3 s</td>
+</tr>
+<tr>
+<td>61–67</td>
+<td>75 611</td>
+<td>1.29 % (5.9 % in minute 67 → stop)</td>
+<td>90–395 ms</td>
+<td>1.3–30 s</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Every error was a client-side 30 s timeout.</strong> nginx (Loki) logged 745 068 <code>/api/</code> responses 200/204 and 3 × 502 for 745 322 requests sent: at least ≈ 1 400 of the 1 636 timeouts were answered by the server and lost or delayed between Cloudflare and the client in Vietnam.</li>
+<li><strong>The server did not degrade:</strong> app-side p50 1.2–1.5 ms and p99 15–22 ms from start to stop (Prometheus), at most 3 requests in flight (limit 200), 0 Hikari timeouts, heap 120–190 MB, GC ≈ 0.14 s per minute, liveness 3–70 ms, load 1–3, RSS +64 MB in 95 min (592 → 656 MB, no OOM risk at this pace).</li>
+<li>The growing error rate follows the evening peak of Vietnam's international links (17:50 → 19:25), as in Run 2 (timeouts only on the Cloudflare host). The test client is the bottleneck, not the app: a long soak should run from a server near the origin (e.g. a SGP droplet).</li>
+<li>180 req/s with writes for 67 min = 36 000 orders and 145 000 views without a single server-side failure.</li>
+<li>Clean-up: 37 285 test orders deleted, video 48 <code>view_count</code> reset to 126, bypass removed and app restarted, fail2ban whitelist removed.</li>
 </ul>
 <h2 id="run-8-cold-start-fixes-2026-12-06-12401415-vietnam-time">Run 8: cold start fixes (2026-12-06 12:40–14:15 Vietnam time)<a class="headerlink" href="#run-8-cold-start-fixes-2026-12-06-12401415-vietnam-time" title="Permanent link">&para;</a></h2>
 <p>Goal of <a href="../../plans/plan-cold-start-warmup/">plan-cold-start-warmup</a>: the Run 7 mix (200 req/s, 10 orders + 40 views + 150 reads per second) started the moment the port opens after a restart. Same bypass, same client (one IP in Vietnam via Cloudflare). Each row is a full restart, then load as soon as <code>/actuator/health/liveness</code> answers.</p>
