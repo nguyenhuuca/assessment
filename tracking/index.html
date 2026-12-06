@@ -9706,6 +9706,17 @@
 <td>Scoped 2026-12-06: move HLS segments of existing videos to R2 (per video + bulk from Admin), public bucket on a custom domain, playlist stays on Spring; goal = no segment traffic through the VM</td>
 </tr>
 <tr>
+<td><strong>Cold Start Warm-up</strong></td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td><a href="../plans/plan-cold-start-warmup/">Plan 📋</a></td>
+<td>—</td>
+<td>🔍</td>
+<td>Planned 2026-12-06 after Run 7 (65 % errors when load hits 77 s after a restart): WU-1..WU-4; warm-up SmartLifecycle before Tomcat listens, graceful stop (no AOT cache)</td>
+</tr>
+<tr>
 <td><strong>Gradle Build (Maven → Gradle)</strong></td>
 <td>—</td>
 <td><a href="../adr/0040-gradle-build/">0040 📝</a></td>
