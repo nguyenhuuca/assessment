@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>*,*::before,*::after{box-sizing:border-box} body{margin:0} img{max-width:100%} [hidden]{display:none!important}</style>
+<title>Funny Movies Load Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: one reading column of report sections; figures full column width, numeric tables scroll on their own */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --fg: #1b1f24;
+  --muted: #5d6671;
+  --line: #dfe3e8;
+  --grid: #eceff3;
+  --accent: #1f5fbf;
+  --good: #1f7a3a;
+  --good-bg: #e6f3ea;
+  --warn: #8a5a00;
+  --warn-bg: #fbf0d9;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121417; --surface: #1a1d21; --fg: #e8eaed; --muted: #9aa3ad; --line: #2c3137; --grid: #23272c;
+    --accent: #7fb0ff; --good: #6fcf8b; --good-bg: #183222; --warn: #f0c060; --warn-bg: #33280f;
+    --series-1: #338ced; --series-2: #e76624; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121417; --surface: #1a1d21; --fg: #e8eaed; --muted: #9aa3ad; --line: #2c3137; --grid: #23272c;
+  --accent: #7fb0ff; --good: #6fcf8b; --good-bg: #183222; --warn: #f0c060; --warn-bg: #33280f;
+  --series-1: #338ced; --series-2: #e76624; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font: 15px/1.6 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; line-height: 1.25; }
+h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 19px; font-weight: 600; }
+h3 { font-size: 15px; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.meta { font: 12.5px/1.6 var(--mono); color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.lede { color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; min-width: 0; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.kpi .label { font-size: 12px; color: var(--muted); letter-spacing: 0.02em; }
+.kpi .value { font: 500 24px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+.kpi .note { font-size: 12.5px; color: var(--muted); }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; padding: 2px 9px; border-radius: 999px; width: fit-content; }
+.pill.good { color: var(--good); background: var(--good-bg); }
+.pill.warn { color: var(--warn); background: var(--warn-bg); }
+.figure { display: flex; flex-direction: column; gap: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--muted); font: 11px var(--mono); }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: 12px/1.5 var(--mono); color: var(--fg); box-shadow: 0 6px 18px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
+.tip b { font-weight: 500; }
+.caption { font-size: 13px; color: var(--muted); }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 500; color: var(--muted); font-size: 12.5px; }
+td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+details summary { cursor: pointer; color: var(--accent); font-size: 13.5px; }
+details[open] summary { margin-bottom: 10px; }
+ul.findings { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+code { font: 12.5px var(--mono); background: var(--grid); padding: 1px 5px; border-radius: 4px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } h1 { font-size: 24px; } }
+</style>
+
+</head>
+<body>
+<main>
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <h1>Funny Movies Load Test</h1>
+    <div class="meta">
+      <span>Target: canh-labs.com/api/v1/funny-app</span>
+      <span>VM: 1 vCPU / 2 GB, JDK 25, heap 800 MB</span>
+      <span>2026-12-03 → 2026-12-06</span>
+    </div>
+    <p class="lede">Tổng hợp các lần test tải backend: trần request/giây, ảnh hưởng của cache, và soak test 30 phút chỉ gọi API. Số liệu phía server lấy từ access log nginx, Prometheus (<code>/actuator/prometheus</code>), <code>pidstat</code> và <code>vmstat</code>.</p>
+  </header>
+
+  <section aria-labelledby="sum">
+    <h2 id="sum">Tóm tắt</h2>
+    <div class="kpis">
+      <div class="kpi"><span class="label">Trần API (ban ngày)</span><span class="value">≈ 596 req/s</span><span class="note">CPU hết từ ≈ 500 req/s</span></div>
+      <div class="kpi"><span class="label">Soak 30 phút @ 300 req/s</span><span class="value">540 080</span><span class="note">request, <b>0 lỗi</b></span></div>
+      <div class="kpi"><span class="label">p50 / p95 soak</span><span class="value">81 / ~120 ms</span><span class="note">không chậm dần theo thời gian</span></div>
+      <div class="kpi"><span class="label">Kết nối DB trong soak</span><span class="value">155</span><span class="note">cho 540k request, 0 timeout</span></div>
+    </div>
+    <ul class="findings">
+      <li><span class="pill good">Ổn định</span> 30 phút ở 300 req/s: không lỗi, RAM Java chỉ tăng 7 MB, heap dao động đều, GC dừng 0.24% thời gian.</li>
+      <li><span class="pill good">Cache hiệu quả</span> Sau khi cache playlist, reaction và library, DB không còn là điểm nghẽn: 0 HTTP 500 (trước đó 269 lỗi do hết pool Hikari).</li>
+      <li><span class="pill warn">Giới hạn tiếp theo</span> 1 vCPU: Java ≈ 50%, nginx ≈ 20%, kernel phần còn lại ở 500 req/s. Với video, giới hạn là băng thông (CPU còn rảnh 72% ở 50 req/s).</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="soak">
+    <h2 id="soak">Soak test 30 phút, chỉ API</h2>
+    <p class="caption">2026-12-06, 07:39–08:09 giờ VN. 300 req/s cố định, 4 endpoint chỉ đọc: <code>video-stream/list</code>, <code>payments/config</code>, <code>videos/48/reaction</code>, <code>hls/…/playlist.m3u8</code>. Mỗi điểm là 1 phút (≈ 18 000 request).</p>
+    <div class="panel figure">
+      <h3>Độ trễ phía client theo phút</h3>
+      <div class="legend" id="lat-legend"></div>
+      <div class="chart" id="lat-chart" role="img" aria-label="Biểu đồ đường p50 và p95 theo từng phút của soak test; p50 giữ quanh 80–86 ms, p95 trong khoảng 94–289 ms"></div>
+      <p class="caption">p50 gần như đi ngang suốt 30 phút; phần lớn 80 ms là thời gian đường mạng từ Việt Nam tới Singapore qua Cloudflare. Tỉ lệ lỗi: 0% ở mọi phút.</p>
+    </div>
+    <div class="panel figure">
+      <h3>Bộ nhớ Java trên server</h3>
+      <div class="legend" id="mem-legend"></div>
+      <div class="chart" id="mem-chart" role="img" aria-label="Biểu đồ đường RSS và heap theo phút; RSS đi ngang quanh 1022–1031 MB, heap dao động răng cưa 491–571 MB"></div>
+      <p class="caption">RSS đi ngang (1 024 → 1 031 MB): không có dấu hiệu rò rỉ. Heap dao động hình răng cưa do Serial GC dọn đều đặn.</p>
+    </div>
+    <div class="panel">
+      <details>
+        <summary>Bảng số liệu theo phút</summary>
+        <div class="table-wrap"><table id="soak-table"><thead><tr>
+          <th class="num">Phút</th><th class="num">Request</th><th class="num">Lỗi</th><th class="num">p50 ms</th><th class="num">p95 ms</th><th class="num">max ms</th>
+          <th class="num">RSS MB</th><th class="num">Heap MB</th><th class="num">GC tổng s</th><th class="num">Hikari lấy</th><th class="num">Liveness ms</th>
+        </tr></thead><tbody></tbody></table></div>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="runs">
+    <h2 id="runs">Trần request/giây qua các lần test</h2>
+    <div class="panel figure">
+      <h3>Số request nhiều nhất nginx nhận trong 1 giây (chỉ API)</h3>
+      <div class="chart" id="peak-chart" role="img" aria-label="Biểu đồ cột: trước cache 297, sau cache buổi tối 414, sau cache ban ngày 596 request mỗi giây"></div>
+      <p class="caption">Run 4 bị giới hạn bởi mạng quốc tế buổi tối; Run 5 chạy buổi sáng cho thấy trần thật của VM.</p>
+    </div>
+    <div class="panel table-wrap">
+      <table>
+        <thead><tr><th>Run</th><th>Ngày</th><th>Cấu hình</th><th>Kịch bản</th><th class="num">Đỉnh tại nginx</th><th>Kết quả</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>12-03 tối</td><td>1 vCPU / 1 GB</td><td>Đầy đủ có video, ≤ 13 req/s</td><td class="num">13</td><td>0 lỗi, CPU rảnh 80–90%</td></tr>
+          <tr><td>2</td><td>12-03</td><td>1 vCPU / 1 GB</td><td>Đầy đủ, 25–100 req/s + burst</td><td class="num">≈ 100</td><td>CPU gần đầy ở 100 req/s; 200 người vào cùng lúc là giới hạn</td></tr>
+          <tr><td>3</td><td>12-05 tối</td><td>1 vCPU / 2 GB</td><td>Chỉ API, tăng tới hỏng</td><td class="num">≈ 297</td><td>269 HTTP 500, hết pool Hikari (10)</td></tr>
+          <tr><td>4</td><td>12-05 tối</td><td>+ cache, pool 20</td><td>Chỉ API, tăng tới hỏng</td><td class="num">≈ 414</td><td>0 HTTP 500; bị mạng buổi tối giới hạn</td></tr>
+          <tr><td>5</td><td>12-06 sáng</td><td>+ cache, pool 20</td><td>Chỉ API + đầy đủ có video</td><td class="num">≈ 596</td><td>CPU hết từ ≈ 500 req/s; có video thì nghẽn băng thông</td></tr>
+          <tr><td>Soak</td><td>12-06 sáng</td><td>+ cache, pool 20</td><td>Chỉ API, 300 req/s × 30 phút</td><td class="num">300</td><td>540 080 request, 0 lỗi, ổn định</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="next">
+    <h2 id="next">Việc tiếp theo</h2>
+    <ul class="findings">
+      <li>Chuyển segment HLS lên Cloudflare R2 (PRD <code>docs/prd/PRD-hls-r2-migration.md</code>) để VM không còn phải gửi dữ liệu video.</li>
+      <li>Test tải có ghi DB (lượt xem, reaction, lịch sử xem) trên video test hoặc môi trường riêng.</li>
+      <li>Chạy test từ một droplet ở Singapore để tách giới hạn mạng phía client khỏi giới hạn server.</li>
+      <li>Giảm CPU: bớt log trên luồng stream, cân nhắc vCPU thứ 2.</li>
+    </ul>
+    <p class="caption">Chi tiết từng lần chạy: <a href="load-test-2026-12-03-v48/" style="color:var(--accent)">Load Test 2026-12-03 (/v/48)</a> (<code>docs/reports/load-test-2026-12-03-v48.md</code>).</p>
+  </section>
+</main>
+
+<script>
+const soak = {
+  p50: [81,81,81,82,81,82,82,81,80,80,81,81,81,81,83,83,80,80,82,83,83,86,84,83,84,82,83,82,82,81],
+  p95: [112,104,102,150,100,289,102,110,107,94,126,102,99,101,124,151,100,119,157,140,187,239,196,122,203,122,186,128,127,99],
+  max: [590,1288,407,403,2413,3789,419,431,765,402,1099,419,422,465,532,4676,391,492,709,541,2212,3701,1300,703,1295,707,1297,716,1298,1285],
+  req: [18003,18002,18001,18001,18003,18004,18002,18002,18004,18004,18001,18002,18003,18005,18004,18001,18001,18005,18005,18002,18005,18002,18005,18003,18002,18002,18003,18002,18003,18004],
+  rss: [1026,1022,1022,1023,1023,1023,1024,1027,1028,1028,1028,1027,1027,1027,1027,1027,1027,1029,1029,1029,1030,1030,1030,1030,1030,1030,1030,1030,1031,1031],
+  heap:[547,518,491,557,526,500,571,540,508,571,544,519,493,557,528,499,567,549,541,514,495,538,517,494,555,522,496,554,520,571],
+  gc:  [5.90,6.04,6.19,6.33,6.46,6.60,6.79,6.93,7.07,7.21,7.37,7.51,7.66,7.78,7.92,8.09,8.22,8.37,8.54,8.70,8.85,9.00,9.16,9.31,9.46,9.61,9.75,9.89,10.03,10.16],
+  hik: [919,924,927,930,933,936,946,949,952,955,959,964,967,970,973,976,981,992,1024,1027,1041,1044,1047,1050,1053,1058,1061,1064,1067,1070],
+  live:[2,19,2,11,15,11,12,15,8,4,18,12,5,12,5,21,18,33,33,2,43,100,75,13,18,57,30,16,15,13]
+};
+
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function niceMax(v, step) { return Math.ceil(v / step) * step; }
+
+function lineChart(id, legendId, series, opts) {
+  const host = document.getElementById(id);
+  const W = 860, H = 260, m = { l: 48, r: 16, t: 12, b: 30 };
+  const n = series[0].data.length;
+  const yMin = opts.yMin, yMax = opts.yMax;
+  const x = i => m.l + (i / (n - 1)) * (W - m.l - m.r);
+  const y = v => m.t + (1 - (v - yMin) / (yMax - yMin)) * (H - m.t - m.b);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "xMidYMid meet" }, host);
+  for (const t of opts.ticks) {
+    el("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    const tx = el("text", { x: m.l - 8, y: y(t) + 4, "text-anchor": "end" }, svg); tx.textContent = t;
+  }
+  el("line", { x1: m.l, x2: W - m.r, y1: y(yMin), y2: y(yMin), stroke: "var(--line)", "stroke-width": 1 }, svg);
+  for (const i of [0, 4, 9, 14, 19, 24, 29]) {
+    const tx = el("text", { x: x(i), y: H - 10, "text-anchor": "middle" }, svg); tx.textContent = (i + 1) + "′";
+  }
+  const leg = document.getElementById(legendId);
+  for (const s of series) {
+    const d = s.data.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+    el("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    const last = s.data.length - 1;
+    el("circle", { cx: x(last), cy: y(s.data[last]), r: 4, fill: s.color, stroke: "var(--surface)", "stroke-width": 2 }, svg);
+    const item = document.createElement("span");
+    item.innerHTML = `<i class="swatch" style="background:${s.color}"></i>${s.name}`;
+    leg.appendChild(item);
+  }
+  const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "var(--muted)", "stroke-width": 1, "stroke-dasharray": "3 3", visibility: "hidden" }, svg);
+  const dots = series.map(s => el("circle", { r: 4.5, fill: s.color, stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" }, svg));
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; host.appendChild(tip);
+  const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent", tabindex: 0 }, svg);
+  function show(i) {
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    series.forEach((s, k) => { dots[k].setAttribute("cx", x(i)); dots[k].setAttribute("cy", y(s.data[i])); dots[k].setAttribute("visibility", "visible"); });
+    tip.innerHTML = `<b>Phút ${i + 1}</b><br>` + series.map(s => `<i class="swatch" style="background:${s.color}"></i> ${s.name}: <b>${s.data[i]}</b> ${opts.unit}`).join("<br>") + (opts.extra ? "<br>" + opts.extra(i) : "");
+    tip.hidden = false;
+    const r = host.getBoundingClientRect(), px = (x(i) / W) * r.width;
+    const tw = tip.offsetWidth;
+    tip.style.left = Math.min(Math.max(px + 12, 0), r.width - tw) + "px";
+    tip.style.top = "8px";
+  }
+  function hide() { cross.setAttribute("visibility", "hidden"); dots.forEach(d => d.setAttribute("visibility", "hidden")); tip.hidden = true; }
+  let cur = n - 1;
+  hit.addEventListener("pointermove", e => {
+    const r = svg.getBoundingClientRect(); const sx = (e.clientX - r.left) / r.width * W;
+    cur = Math.round((sx - m.l) / (W - m.l - m.r) * (n - 1)); cur = Math.max(0, Math.min(n - 1, cur)); show(cur);
+  });
+  hit.addEventListener("pointerleave", hide);
+  hit.addEventListener("focus", () => show(cur));
+  hit.addEventListener("blur", hide);
+  hit.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") { cur = Math.min(n - 1, cur + 1); show(cur); e.preventDefault(); }
+    if (e.key === "ArrowLeft") { cur = Math.max(0, cur - 1); show(cur); e.preventDefault(); }
+  });
+}
+
+lineChart("lat-chart", "lat-legend", [
+  { name: "p50", data: soak.p50, color: "var(--series-1)" },
+  { name: "p95", data: soak.p95, color: "var(--series-2)" }
+], { yMin: 0, yMax: 300, ticks: [0, 100, 200, 300], unit: "ms", extra: i => `max: ${soak.max[i]} ms · lỗi: 0` });
+
+lineChart("mem-chart", "mem-legend", [
+  { name: "RSS", data: soak.rss, color: "var(--series-1)" },
+  { name: "Heap đang dùng", data: soak.heap, color: "var(--series-2)" }
+], { yMin: 400, yMax: 1100, ticks: [400, 600, 800, 1000], unit: "MB", extra: i => `GC tổng: ${soak.gc[i].toFixed(2)} s` });
+
+(function bars() {
+  const host = document.getElementById("peak-chart");
+  const data = [["Run 3 · trước cache", 297], ["Run 4 · sau cache, tối", 414], ["Run 5 · sau cache, sáng", 596]];
+  const W = 860, rowH = 44, m = { l: 190, r: 60, t: 6 }, H = m.t + data.length * rowH + 22;
+  const max = 700, x = v => m.l + v / max * (W - m.l - m.r);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}` }, host);
+  for (const t of [0, 200, 400, 600]) {
+    el("line", { x1: x(t), x2: x(t), y1: m.t, y2: H - 22, stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    const tx = el("text", { x: x(t), y: H - 6, "text-anchor": "middle" }, svg); tx.textContent = t;
+  }
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; host.appendChild(tip);
+  data.forEach(([label, v], i) => {
+    const yy = m.t + i * rowH + 10, h = 22;
+    const lt = el("text", { x: m.l - 10, y: yy + h / 2 + 4, "text-anchor": "end" }, svg); lt.textContent = label;
+    const w = x(v) - x(0);
+    el("path", { d: `M${x(0)} ${yy} H${x(0) + w - 4} Q${x(0) + w} ${yy} ${x(0) + w} ${yy + 4} V${yy + h - 4} Q${x(0) + w} ${yy + h} ${x(0) + w - 4} ${yy + h} H${x(0)} Z`, fill: "var(--series-1)" }, svg);
+    const vt = el("text", { x: x(v) + 8, y: yy + h / 2 + 4 }, svg); vt.textContent = v + " req/s"; vt.style.fill = "var(--fg)";
+    const hit = el("rect", { x: 0, y: yy - 8, width: W, height: h + 16, fill: "transparent" }, svg);
+    hit.addEventListener("pointerenter", () => {
+      tip.innerHTML = `<b>${label}</b><br>Đỉnh tại nginx: <b>${v}</b> req/s`; tip.hidden = false;
+      const r = host.getBoundingClientRect(); tip.style.left = Math.min((x(v) / W) * r.width + 12, r.width - tip.offsetWidth) + "px";
+      tip.style.top = ((yy - 4) / H * r.height) + "px";
+    });
+    hit.addEventListener("pointerleave", () => { tip.hidden = true; });
+  });
+})();
+
+(function table() {
+  const tb = document.querySelector("#soak-table tbody");
+  for (let i = 0; i < 30; i++) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = [i + 1, soak.req[i].toLocaleString("vi-VN"), 0, soak.p50[i], soak.p95[i], soak.max[i], soak.rss[i], soak.heap[i], soak.gc[i].toFixed(2), soak.hik[i], soak.live[i]]
+      .map(v => `<td class="num">${v}</td>`).join("");
+    tb.appendChild(tr);
+  }
+})();
+</script>
+
+</body>
+</html>

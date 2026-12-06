@@ -238,6 +238,7 @@ nav:
           - 2026-10-19 Reopen Button Disable: reports/autopilot-2026-10-19-reopen-button-disable.md
       - Agent Metrics 2026-10: reports/agent-metrics-2026-10.md
       - Health & Quality:
+          - Load Test Report 2026-12-06 (HTML): reports/load-test-2026-12-06.html
           - Load Test 2026-12-03 (/v/48): reports/load-test-2026-12-03-v48.md
           - Code Health 2026-10-18: reports/code-health-2026-10-18.md
           - System Health 2026-05-30: reports/system-health-2026-05-30.md
