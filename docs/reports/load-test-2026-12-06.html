@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -96,81 +96,81 @@ code { font: 12.5px var(--mono); background: var(--grid); padding: 1px 5px; bord
       <span>VM: 1 vCPU / 2 GB, JDK 25, heap 800 MB</span>
       <span>2026-12-03 → 2026-12-06</span>
     </div>
-    <p class="lede">Tổng hợp các lần test tải backend: trần request/giây, ảnh hưởng của cache, và soak test 30 phút chỉ gọi API. Số liệu phía server lấy từ access log nginx, Prometheus (<code>/actuator/prometheus</code>), <code>pidstat</code> và <code>vmstat</code>.</p>
+    <p class="lede">Backend load tests of Funny Movies: requests-per-second ceiling, the effect of the API caches, and a 30-minute API-only soak test. Server-side numbers come from the nginx access log, Prometheus (<code>/actuator/prometheus</code>), <code>pidstat</code> and <code>vmstat</code>.</p>
   </header>
 
   <section aria-labelledby="sum">
-    <h2 id="sum">Tóm tắt</h2>
+    <h2 id="sum">Summary</h2>
     <div class="kpis">
-      <div class="kpi"><span class="label">Trần API (ban ngày)</span><span class="value">≈ 596 req/s</span><span class="note">CPU hết từ ≈ 500 req/s</span></div>
-      <div class="kpi"><span class="label">Soak 30 phút @ 300 req/s</span><span class="value">540 080</span><span class="note">request, <b>0 lỗi</b></span></div>
-      <div class="kpi"><span class="label">p50 / p95 soak</span><span class="value">81 / ~120 ms</span><span class="note">không chậm dần theo thời gian</span></div>
-      <div class="kpi"><span class="label">Kết nối DB trong soak</span><span class="value">155</span><span class="note">cho 540k request, 0 timeout</span></div>
+      <div class="kpi"><span class="label">API ceiling (daytime)</span><span class="value">≈ 596 req/s</span><span class="note">CPU saturates from ≈ 500 req/s</span></div>
+      <div class="kpi"><span class="label">30-min soak @ 300 req/s</span><span class="value">540,080</span><span class="note">requests, <b>0 errors</b></span></div>
+      <div class="kpi"><span class="label">Soak p50 / p95</span><span class="value">81 / ~120 ms</span><span class="note">no slowdown over time</span></div>
+      <div class="kpi"><span class="label">DB connections in soak</span><span class="value">155</span><span class="note">for 540k requests, 0 timeouts</span></div>
     </div>
     <ul class="findings">
-      <li><span class="pill good">Ổn định</span> 30 phút ở 300 req/s: không lỗi, RAM Java chỉ tăng 7 MB, heap dao động đều, GC dừng 0.24% thời gian.</li>
-      <li><span class="pill good">Cache hiệu quả</span> Sau khi cache playlist, reaction và library, DB không còn là điểm nghẽn: 0 HTTP 500 (trước đó 269 lỗi do hết pool Hikari).</li>
-      <li><span class="pill warn">Giới hạn tiếp theo</span> 1 vCPU: Java ≈ 50%, nginx ≈ 20%, kernel phần còn lại ở 500 req/s. Với video, giới hạn là băng thông (CPU còn rảnh 72% ở 50 req/s).</li>
+      <li><span class="pill good">Stable</span> 30 minutes at 300 req/s: no errors, JVM memory grew by only 7 MB, a regular heap saw-tooth, GC paused 0.24 % of the time.</li>
+      <li><span class="pill good">Caches work</span> With the playlist, reaction and library caches the database is no longer the bottleneck: 0 HTTP 500 (269 before, from an exhausted Hikari pool).</li>
+      <li><span class="pill warn">Next limit</span> The single vCPU: at 500 req/s Java ≈ 50 %, nginx ≈ 20 %, the kernel the rest. With video traffic the limit is bandwidth (CPU still 72 % idle at 50 req/s).</li>
     </ul>
   </section>
 
   <section aria-labelledby="soak">
-    <h2 id="soak">Soak test 30 phút, chỉ API</h2>
-    <p class="caption">2026-12-06, 07:39–08:09 giờ VN. 300 req/s cố định, 4 endpoint chỉ đọc: <code>video-stream/list</code>, <code>payments/config</code>, <code>videos/48/reaction</code>, <code>hls/…/playlist.m3u8</code>. Mỗi điểm là 1 phút (≈ 18 000 request).</p>
+    <h2 id="soak">30-minute soak test, API only</h2>
+    <p class="caption">2026-12-06, 07:39–08:09 Vietnam time. Constant 300 req/s on 4 read-only endpoints: <code>video-stream/list</code>, <code>payments/config</code>, <code>videos/48/reaction</code>, <code>hls/…/playlist.m3u8</code>. Each point is one minute (≈ 18,000 requests).</p>
     <div class="panel figure">
-      <h3>Độ trễ phía client theo phút</h3>
+      <h3>Client latency per minute</h3>
       <div class="legend" id="lat-legend"></div>
-      <div class="chart" id="lat-chart" role="img" aria-label="Biểu đồ đường p50 và p95 theo từng phút của soak test; p50 giữ quanh 80–86 ms, p95 trong khoảng 94–289 ms"></div>
-      <p class="caption">p50 gần như đi ngang suốt 30 phút; phần lớn 80 ms là thời gian đường mạng từ Việt Nam tới Singapore qua Cloudflare. Tỉ lệ lỗi: 0% ở mọi phút.</p>
+      <div class="chart" id="lat-chart" role="img" aria-label="Line chart of p50 and p95 per minute of the soak test; p50 stays around 80–86 ms, p95 between 94 and 289 ms"></div>
+      <p class="caption">p50 stays flat for all 30 minutes; most of the 80 ms is the network path from Vietnam to Singapore through Cloudflare. Error rate: 0 % in every minute.</p>
     </div>
     <div class="panel figure">
-      <h3>Bộ nhớ Java trên server</h3>
+      <h3>JVM memory on the server</h3>
       <div class="legend" id="mem-legend"></div>
-      <div class="chart" id="mem-chart" role="img" aria-label="Biểu đồ đường RSS và heap theo phút; RSS đi ngang quanh 1022–1031 MB, heap dao động răng cưa 491–571 MB"></div>
-      <p class="caption">RSS đi ngang (1 024 → 1 031 MB): không có dấu hiệu rò rỉ. Heap dao động hình răng cưa do Serial GC dọn đều đặn.</p>
+      <div class="chart" id="mem-chart" role="img" aria-label="Line chart of RSS and heap per minute; RSS flat around 1022–1031 MB, heap saw-tooth between 491 and 571 MB"></div>
+      <p class="caption">RSS is flat (1,024 → 1,031 MB): no sign of a leak. The heap saw-tooth is the Serial GC collecting regularly.</p>
     </div>
     <div class="panel">
       <details>
-        <summary>Bảng số liệu theo phút</summary>
+        <summary>Per-minute data table</summary>
         <div class="table-wrap"><table id="soak-table"><thead><tr>
-          <th class="num">Phút</th><th class="num">Request</th><th class="num">Lỗi</th><th class="num">p50 ms</th><th class="num">p95 ms</th><th class="num">max ms</th>
-          <th class="num">RSS MB</th><th class="num">Heap MB</th><th class="num">GC tổng s</th><th class="num">Hikari lấy</th><th class="num">Liveness ms</th>
+          <th class="num">Minute</th><th class="num">Requests</th><th class="num">Errors</th><th class="num">p50 ms</th><th class="num">p95 ms</th><th class="num">max ms</th>
+          <th class="num">RSS MB</th><th class="num">Heap MB</th><th class="num">GC total s</th><th class="num">Hikari acquires</th><th class="num">Liveness ms</th>
         </tr></thead><tbody></tbody></table></div>
       </details>
     </div>
   </section>
 
   <section aria-labelledby="runs">
-    <h2 id="runs">Trần request/giây qua các lần test</h2>
+    <h2 id="runs">Requests-per-second ceiling across runs</h2>
     <div class="panel figure">
-      <h3>Số request nhiều nhất nginx nhận trong 1 giây (chỉ API)</h3>
-      <div class="chart" id="peak-chart" role="img" aria-label="Biểu đồ cột: trước cache 297, sau cache buổi tối 414, sau cache ban ngày 596 request mỗi giây"></div>
-      <p class="caption">Run 4 bị giới hạn bởi mạng quốc tế buổi tối; Run 5 chạy buổi sáng cho thấy trần thật của VM.</p>
+      <h3>Busiest second at nginx (API only)</h3>
+      <div class="chart" id="peak-chart" role="img" aria-label="Bar chart: before caches 297, after caches at night 414, after caches in daytime 596 requests per second"></div>
+      <p class="caption">Run 4 was capped by the night-time international network; run 5, in the morning, shows the VM's real ceiling.</p>
     </div>
     <div class="panel table-wrap">
       <table>
-        <thead><tr><th>Run</th><th>Ngày</th><th>Cấu hình</th><th>Kịch bản</th><th class="num">Đỉnh tại nginx</th><th>Kết quả</th></tr></thead>
+        <thead><tr><th>Run</th><th>Date</th><th>Setup</th><th>Scenario</th><th class="num">Peak at nginx</th><th>Result</th></tr></thead>
         <tbody>
-          <tr><td>1</td><td>12-03 tối</td><td>1 vCPU / 1 GB</td><td>Đầy đủ có video, ≤ 13 req/s</td><td class="num">13</td><td>0 lỗi, CPU rảnh 80–90%</td></tr>
-          <tr><td>2</td><td>12-03</td><td>1 vCPU / 1 GB</td><td>Đầy đủ, 25–100 req/s + burst</td><td class="num">≈ 100</td><td>CPU gần đầy ở 100 req/s; 200 người vào cùng lúc là giới hạn</td></tr>
-          <tr><td>3</td><td>12-05 tối</td><td>1 vCPU / 2 GB</td><td>Chỉ API, tăng tới hỏng</td><td class="num">≈ 297</td><td>269 HTTP 500, hết pool Hikari (10)</td></tr>
-          <tr><td>4</td><td>12-05 tối</td><td>+ cache, pool 20</td><td>Chỉ API, tăng tới hỏng</td><td class="num">≈ 414</td><td>0 HTTP 500; bị mạng buổi tối giới hạn</td></tr>
-          <tr><td>5</td><td>12-06 sáng</td><td>+ cache, pool 20</td><td>Chỉ API + đầy đủ có video</td><td class="num">≈ 596</td><td>CPU hết từ ≈ 500 req/s; có video thì nghẽn băng thông</td></tr>
-          <tr><td>Soak</td><td>12-06 sáng</td><td>+ cache, pool 20</td><td>Chỉ API, 300 req/s × 30 phút</td><td class="num">300</td><td>540 080 request, 0 lỗi, ổn định</td></tr>
+          <tr><td>1</td><td>12-03 night</td><td>1 vCPU / 1 GB</td><td>Full visit with video, ≤ 13 req/s</td><td class="num">13</td><td>0 errors, CPU 80–90 % idle</td></tr>
+          <tr><td>2</td><td>12-03</td><td>1 vCPU / 1 GB</td><td>Full visit, 25–100 req/s + bursts</td><td class="num">≈ 100</td><td>CPU near full at 100 req/s; 200 simultaneous visitors is the limit</td></tr>
+          <tr><td>3</td><td>12-05 night</td><td>1 vCPU / 2 GB</td><td>API only, ramp to failure</td><td class="num">≈ 297</td><td>269 HTTP 500, Hikari pool (10) exhausted</td></tr>
+          <tr><td>4</td><td>12-05 night</td><td>+ caches, pool 20</td><td>API only, ramp to failure</td><td class="num">≈ 414</td><td>0 HTTP 500; capped by the night-time network</td></tr>
+          <tr><td>5</td><td>12-06 morning</td><td>+ caches, pool 20</td><td>API only + full visit with video</td><td class="num">≈ 596</td><td>CPU saturates from ≈ 500 req/s; with video, bandwidth is the limit</td></tr>
+          <tr><td>Soak</td><td>12-06 morning</td><td>+ caches, pool 20</td><td>API only, 300 req/s × 30 min</td><td class="num">300</td><td>540,080 requests, 0 errors, stable</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <section aria-labelledby="next">
-    <h2 id="next">Việc tiếp theo</h2>
+    <h2 id="next">Next steps</h2>
     <ul class="findings">
-      <li>Chuyển segment HLS lên Cloudflare R2 (PRD <code>docs/prd/PRD-hls-r2-migration.md</code>) để VM không còn phải gửi dữ liệu video.</li>
-      <li>Test tải có ghi DB (lượt xem, reaction, lịch sử xem) trên video test hoặc môi trường riêng.</li>
-      <li>Chạy test từ một droplet ở Singapore để tách giới hạn mạng phía client khỏi giới hạn server.</li>
-      <li>Giảm CPU: bớt log trên luồng stream, cân nhắc vCPU thứ 2.</li>
+      <li>Move HLS segments to Cloudflare R2 (PRD <code>docs/prd/PRD-hls-r2-migration.md</code>) so the VM no longer sends video bytes.</li>
+      <li>Load test the write paths (views, reactions, watch history) on a test video or a separate environment.</li>
+      <li>Run the next test from a droplet in Singapore to separate client-side network limits from server limits.</li>
+      <li>Reduce CPU: fewer log lines on the stream path; consider a second vCPU.</li>
     </ul>
-    <p class="caption">Chi tiết từng lần chạy: <a href="load-test-2026-12-03-v48/" style="color:var(--accent)">Load Test 2026-12-03 (/v/48)</a> (<code>docs/reports/load-test-2026-12-03-v48.md</code>).</p>
+    <p class="caption">Details of every run: <a href="load-test-2026-12-03-v48/" style="color:var(--accent)">Load Test 2026-12-03 (/v/48)</a> (<code>docs/reports/load-test-2026-12-03-v48.md</code>).</p>
   </section>
 </main>
 
@@ -224,7 +224,7 @@ function lineChart(id, legendId, series, opts) {
   function show(i) {
     cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
     series.forEach((s, k) => { dots[k].setAttribute("cx", x(i)); dots[k].setAttribute("cy", y(s.data[i])); dots[k].setAttribute("visibility", "visible"); });
-    tip.innerHTML = `<b>Phút ${i + 1}</b><br>` + series.map(s => `<i class="swatch" style="background:${s.color}"></i> ${s.name}: <b>${s.data[i]}</b> ${opts.unit}`).join("<br>") + (opts.extra ? "<br>" + opts.extra(i) : "");
+    tip.innerHTML = `<b>Minute ${i + 1}</b><br>` + series.map(s => `<i class="swatch" style="background:${s.color}"></i> ${s.name}: <b>${s.data[i]}</b> ${opts.unit}`).join("<br>") + (opts.extra ? "<br>" + opts.extra(i) : "");
     tip.hidden = false;
     const r = host.getBoundingClientRect(), px = (x(i) / W) * r.width;
     const tw = tip.offsetWidth;
@@ -249,16 +249,16 @@ function lineChart(id, legendId, series, opts) {
 lineChart("lat-chart", "lat-legend", [
   { name: "p50", data: soak.p50, color: "var(--series-1)" },
   { name: "p95", data: soak.p95, color: "var(--series-2)" }
-], { yMin: 0, yMax: 300, ticks: [0, 100, 200, 300], unit: "ms", extra: i => `max: ${soak.max[i]} ms · lỗi: 0` });
+], { yMin: 0, yMax: 300, ticks: [0, 100, 200, 300], unit: "ms", extra: i => `max: ${soak.max[i]} ms · errors: 0` });
 
 lineChart("mem-chart", "mem-legend", [
   { name: "RSS", data: soak.rss, color: "var(--series-1)" },
-  { name: "Heap đang dùng", data: soak.heap, color: "var(--series-2)" }
-], { yMin: 400, yMax: 1100, ticks: [400, 600, 800, 1000], unit: "MB", extra: i => `GC tổng: ${soak.gc[i].toFixed(2)} s` });
+  { name: "Heap used", data: soak.heap, color: "var(--series-2)" }
+], { yMin: 400, yMax: 1100, ticks: [400, 600, 800, 1000], unit: "MB", extra: i => `GC total: ${soak.gc[i].toFixed(2)} s` });
 
 (function bars() {
   const host = document.getElementById("peak-chart");
-  const data = [["Run 3 · trước cache", 297], ["Run 4 · sau cache, tối", 414], ["Run 5 · sau cache, sáng", 596]];
+  const data = [["Run 3 · before caches", 297], ["Run 4 · caches, night", 414], ["Run 5 · caches, morning", 596]];
   const W = 860, rowH = 44, m = { l: 190, r: 60, t: 6 }, H = m.t + data.length * rowH + 22;
   const max = 700, x = v => m.l + v / max * (W - m.l - m.r);
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}` }, host);
@@ -275,7 +275,7 @@ lineChart("mem-chart", "mem-legend", [
     const vt = el("text", { x: x(v) + 8, y: yy + h / 2 + 4 }, svg); vt.textContent = v + " req/s"; vt.style.fill = "var(--fg)";
     const hit = el("rect", { x: 0, y: yy - 8, width: W, height: h + 16, fill: "transparent" }, svg);
     hit.addEventListener("pointerenter", () => {
-      tip.innerHTML = `<b>${label}</b><br>Đỉnh tại nginx: <b>${v}</b> req/s`; tip.hidden = false;
+      tip.innerHTML = `<b>${label}</b><br>Peak at nginx: <b>${v}</b> req/s`; tip.hidden = false;
       const r = host.getBoundingClientRect(); tip.style.left = Math.min((x(v) / W) * r.width + 12, r.width - tip.offsetWidth) + "px";
       tip.style.top = ((yy - 4) / H * r.height) + "px";
     });
@@ -287,7 +287,7 @@ lineChart("mem-chart", "mem-legend", [
   const tb = document.querySelector("#soak-table tbody");
   for (let i = 0; i < 30; i++) {
     const tr = document.createElement("tr");
-    tr.innerHTML = [i + 1, soak.req[i].toLocaleString("vi-VN"), 0, soak.p50[i], soak.p95[i], soak.max[i], soak.rss[i], soak.heap[i], soak.gc[i].toFixed(2), soak.hik[i], soak.live[i]]
+    tr.innerHTML = [i + 1, soak.req[i].toLocaleString("en-US"), 0, soak.p50[i], soak.p95[i], soak.max[i], soak.rss[i], soak.heap[i], soak.gc[i].toFixed(2), soak.hik[i], soak.live[i]]
       .map(v => `<td class="num">${v}</td>`).join("");
     tb.appendChild(tr);
   }
