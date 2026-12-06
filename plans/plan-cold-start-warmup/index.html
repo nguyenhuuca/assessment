@@ -9019,6 +9019,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#outcome-2026-12-06-load-test-run-8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Outcome (2026-12-06, load test Run 8)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tasks" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -9065,7 +9076,7 @@
 <tbody>
 <tr>
 <td>Status</td>
-<td>📋 Ready (planned 2026-12-06)</td>
+<td>✅ Done (2026-12-06), target partly met: see Outcome</td>
 </tr>
 <tr>
 <td>Date</td>
@@ -9134,6 +9145,13 @@
 <li><strong>D3 — Safe by construction.</strong> <code>app.warmup.enabled</code> (default <code>true</code>) and <code>app.warmup.max-duration</code> (default <code>20s</code>): a time budget, every call wrapped so an error is logged at WARN and never fails or blocks startup beyond the budget. One INFO line at the end: duration, rounds, caches filled.</li>
 <li><strong>D4 — Stop gracefully.</strong> Server-only <code>stopServer.sh</code>: SIGTERM, wait up to 35 s for the PID to exit (Spring graceful shutdown finishes in-flight requests), <code>kill -9</code> only as a fallback. Backup first.</li>
 <li><strong>Not in scope:</strong> JDK 25 AOT cache (owner decision 2026-12-06: warm-up is enough), zero-downtime blue/green deploy (two ports + nginx upstream switch), load shedding / admission control (bounded in-flight requests returning 503), CRaC (not in Temurin 25).</li>
+</ul>
+<h2 id="outcome-2026-12-06-load-test-run-8">Outcome (2026-12-06, load test Run 8)<a class="headerlink" href="#outcome-2026-12-06-load-test-run-8" title="Permanent link">&para;</a></h2>
+<p>Warm-up alone did not help (64.5 % errors). A thread dump and per-10 s error buckets found the real chain, fixed in this order:</p>
+<ul>
+<li><strong>D5, view counts batched</strong> (<code>ViewCountBuffer</code>, c8f45586): one <code>UPDATE view_count + 1</code> per view put every viewer of a video on one row lock; when the app is slow the lock holder waits for CPU and the waiters take the whole pool. Now views add to an in-memory counter, written once per video every <code>app.views.flush-interval-ms</code> (5 s) and on graceful shutdown; up to 5 s of views lost on <code>kill -9</code>.</li>
+<li><strong>D6, load shedding at nginx</strong> (server-only): <code>limit_conn api_conc 200</code> on <code>/api/</code> (video Range streams and SSE not counted), <code>limit_conn_status 503</code>, upstream <code>127.0.0.1:8081</code> instead of <code>localhost</code> (two addresses, each marked down after one timeout → <code>no live upstreams</code>). App-level <code>ConcurrencyLimitFilter</code> (fa6f1360, bfb87a6a) stays as a safety net at 256: shedding inside the app was measured worse, a rejected request still costs CPU there.</li>
+<li><strong>Result:</strong> first two minutes after a restart under 200 req/s: 28 % fast 503s (was 65 % timeouts/500/502), p50 0.3 s, 0 pool timeouts, errors falling to ≈ 6–8 % by 110 s. The &lt; 5 % target is not met; the remaining cost is JIT CPU on 1 vCPU. Next levers if needed: JDK 25 AOT cache, a second vCPU, deploy off peak.</li>
 </ul>
 <h2 id="tasks">Tasks<a class="headerlink" href="#tasks" title="Permanent link">&para;</a></h2>
 <table>

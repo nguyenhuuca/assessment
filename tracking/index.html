@@ -9711,10 +9711,10 @@
 <td>—</td>
 <td>—</td>
 <td>—</td>
-<td><a href="../plans/plan-cold-start-warmup/">Plan 📋</a></td>
+<td><a href="../plans/plan-cold-start-warmup/">Plan ✅</a></td>
 <td>—</td>
-<td>🔍</td>
-<td>Planned 2026-12-06 after Run 7 (65 % errors when load hits 77 s after a restart): WU-1..WU-4; warm-up SmartLifecycle before Tomcat listens, graceful stop (no AOT cache)</td>
+<td>✅</td>
+<td>Done 2026-12-06 (Run 8): warm-up + graceful stop, view counts batched in memory, nginx limit_conn 200 (server-only) + app safety net; errors after restart 65 % → 28 % fast 503s, p50 0.3 s, no collapse; &lt; 5 % not met (JIT CPU on 1 vCPU)</td>
 </tr>
 <tr>
 <td><strong>Gradle Build (Maven → Gradle)</strong></td>
