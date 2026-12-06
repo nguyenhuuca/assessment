@@ -836,5 +836,4 @@ Report: docs/reports/system-health-2026-11-08.md
 - [ ] **WU-1** Warm-up `SmartLifecycle` before Tomcat listens: feed (both HLS flags), public collections, top-10 reaction + playlist, payment config, JSON rounds; time budget, never fails startup; tests
 - [ ] **WU-2** Server-only `stopServer.sh`: SIGTERM + wait ≤ 35 s, `kill -9` fallback (owner go-ahead)
 - [ ] **WU-3** Deploy + verify: restart then Run 7 mix immediately; first-minute errors < 5 % (was 65 %); report Run 8 — blocked by WU-1
-- [ ] **WU-4** AOT cache spike on the VM (extract + training, with/without OTel agent); ADR-0045 only if adopted — blocked by WU-3
-- [ ] **WU-5** Docs: tracking, report, memory — blocked by WU-3
+- [ ] **WU-4** Docs: tracking, report, memory — blocked by WU-3
