@@ -96,7 +96,7 @@ code { font: 12.5px var(--mono); background: var(--grid); padding: 1px 5px; bord
       <span>VM: 1 vCPU / 2 GB, JDK 25, heap 800 MB</span>
       <span>2026-12-03 → 2026-12-06</span>
     </div>
-    <p class="lede">Backend load tests of Funny Movies: requests-per-second ceiling, the effect of the API caches, and a 30-minute API-only soak test. Server-side numbers come from the nginx access log, Prometheus (<code>/actuator/prometheus</code>), <code>pidstat</code> and <code>vmstat</code>.</p>
+    <p class="lede">Backend load tests of Funny Movies: requests-per-second ceiling, the effect of the API caches, a 30-minute API-only soak test, and the write paths (payment orders, view counts). Server-side numbers come from the nginx access log, Prometheus (<code>/actuator/prometheus</code>), <code>pidstat</code> and <code>vmstat</code>.</p>
   </header>
 
   <section aria-labelledby="sum">
@@ -110,6 +110,7 @@ code { font: 12.5px var(--mono); background: var(--grid); padding: 1px 5px; bord
     <ul class="findings">
       <li><span class="pill good">Stable</span> 30 minutes at 300 req/s: no errors, JVM memory grew by only 7 MB, a regular heap saw-tooth, GC paused 0.24 % of the time.</li>
       <li><span class="pill good">Caches work</span> With the playlist, reaction and library caches the database is no longer the bottleneck: 0 HTTP 500 (269 before, from an exhausted Hikari pool).</li>
+      <li><span class="pill warn">Cold start</span> Writes are fine once the app is warm (200 req/s incl. 50 writes/s: 0.1 % errors), but the same load 77 s after a restart failed with 65 % errors.</li>
       <li><span class="pill warn">Next limit</span> The single vCPU: at 500 req/s Java ≈ 50 %, nginx ≈ 20 %, the kernel the rest. With video traffic the limit is bandwidth (CPU still 72 % idle at 50 req/s).</li>
     </ul>
   </section>
@@ -156,17 +157,39 @@ code { font: 12.5px var(--mono); background: var(--grid); padding: 1px 5px; bord
           <tr><td>3</td><td>12-05 night</td><td>1 vCPU / 2 GB</td><td>API only, ramp to failure</td><td class="num">≈ 297</td><td>269 HTTP 500, Hikari pool (10) exhausted</td></tr>
           <tr><td>4</td><td>12-05 night</td><td>+ caches, pool 20</td><td>API only, ramp to failure</td><td class="num">≈ 414</td><td>0 HTTP 500; capped by the night-time network</td></tr>
           <tr><td>5</td><td>12-06 morning</td><td>+ caches, pool 20</td><td>API only + full visit with video</td><td class="num">≈ 596</td><td>CPU saturates from ≈ 500 req/s; with video, bandwidth is the limit</td></tr>
+          <tr><td>7</td><td>12-06 midday</td><td>+ caches, pool 20</td><td>Writes: orders + views (+ reads)</td><td class="num">200</td><td>Warm: 0.1 % errors; 77 s after a restart: 65 % errors</td></tr>
           <tr><td>Soak</td><td>12-06 morning</td><td>+ caches, pool 20</td><td>API only, 300 req/s × 30 min</td><td class="num">300</td><td>540,080 requests, 0 errors, stable</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
+  <section aria-labelledby="writes">
+    <h2 id="writes">Write paths: orders and views</h2>
+    <p class="caption">2026-12-06, 11:30–11:50 Vietnam time. <code>POST /payments/orders</code> inserts a DONATION order; <code>POST /videos/48/view</code> adds 1 to the same row each time. A temporary <code>LOADTEST_BYPASS_IPS</code> setting let the test IP skip the rate limit and view de-dup; it was removed right after. No external calls: the SePay QR is only a URL, no email, no notification on creation.</p>
+    <div class="panel table-wrap">
+      <table>
+        <thead><tr><th>Step</th><th>Load</th><th class="num">Errors</th><th class="num">p50</th><th class="num">p95</th><th class="num">New Hikari timeouts</th></tr></thead>
+        <tbody>
+          <tr><td>1 · mixed, 77 s after a restart</td><td>200 req/s: 10 orders + 40 views + 150 reads</td><td class="num"><span class="pill warn">65 %</span></td><td class="num">30 s</td><td class="num">31 s</td><td class="num">1,769</td></tr>
+          <tr><td>2 · orders only, warm</td><td>50 / 100 / 150 req/s</td><td class="num">0.1 %</td><td class="num">96–100 ms</td><td class="num">≈ 700 ms</td><td class="num">0</td></tr>
+          <tr><td>3 · views only (one row), warm</td><td>10 / 20 / 40 req/s</td><td class="num">≈ 0 %</td><td class="num">81–84 ms</td><td class="num">≈ 700 ms</td><td class="num">0</td></tr>
+          <tr><td>4 · same mix as step 1, warm</td><td>200 req/s × 2 min</td><td class="num"><span class="pill good">0.1 %</span></td><td class="num">88 ms</td><td class="num">700 ms</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="findings">
+      <li><span class="pill good">Writes scale</span> Warm, 150 inserts/s and 40 updates/s on a single row run clean. Java ≈ 30 % CPU, Postgres ≈ 2.5 %, nginx ≈ 8 % at 200 req/s with 50 writes/s.</li>
+      <li><span class="pill warn">Cold start risk</span> Step 1 failed because the app had just restarted: cold JIT and empty caches under full load. Java held the 20 connections while starved for CPU, 250–280 requests queued for a connection, then 500s and 502s. Postgres stayed at 0–3 % CPU. A burst right after a deploy can take the app down for about a minute.</li>
+      <li>Clean-up: 19,264 test orders deleted, video 48 view count reset to 126, bypass removed and app restarted.</li>
+    </ul>
+  </section>
+
   <section aria-labelledby="next">
     <h2 id="next">Next steps</h2>
     <ul class="findings">
       <li>Move HLS segments to Cloudflare R2 (PRD <code>docs/prd/PRD-hls-r2-migration.md</code>) so the VM no longer sends video bytes.</li>
-      <li>Load test the write paths (views, reactions, watch history) on a test video or a separate environment.</li>
+      <li>Warm the app up before it takes traffic after a deploy (JDK 25 AOT cache or a startup warm-up of the hot paths); deploy off peak.</li>
       <li>Run the next test from a droplet in Singapore to separate client-side network limits from server limits.</li>
       <li>Reduce CPU: fewer log lines on the stream path; consider a second vCPU.</li>
     </ul>
