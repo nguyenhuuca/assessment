@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | 📋 Ready (planned 2026-12-06) |
+| Status | ✅ Done (2026-12-06), target partly met: see Outcome |
 | Date | 2026-12-06 |
 | Size | Small feature (~1 day): plan only, no ADR |
 | Related | [load test report, Run 7](../reports/load-test-2026-12-03-v48.md) · [ADR-0043](../adr/0043-jdk-25-lts.md) (JDK 25) · [plan-reaction-playlist-cache](plan-reaction-playlist-cache.md) |
@@ -35,6 +35,14 @@ Every deploy hits this window:
 - **D3 — Safe by construction.** `app.warmup.enabled` (default `true`) and `app.warmup.max-duration` (default `20s`): a time budget, every call wrapped so an error is logged at WARN and never fails or blocks startup beyond the budget. One INFO line at the end: duration, rounds, caches filled.
 - **D4 — Stop gracefully.** Server-only `stopServer.sh`: SIGTERM, wait up to 35 s for the PID to exit (Spring graceful shutdown finishes in-flight requests), `kill -9` only as a fallback. Backup first.
 - **Not in scope:** JDK 25 AOT cache (owner decision 2026-12-06: warm-up is enough), zero-downtime blue/green deploy (two ports + nginx upstream switch), load shedding / admission control (bounded in-flight requests returning 503), CRaC (not in Temurin 25).
+
+## Outcome (2026-12-06, load test Run 8)
+
+Warm-up alone did not help (64.5 % errors). A thread dump and per-10 s error buckets found the real chain, fixed in this order:
+
+- **D5, view counts batched** (`ViewCountBuffer`, c8f45586): one `UPDATE view_count + 1` per view put every viewer of a video on one row lock; when the app is slow the lock holder waits for CPU and the waiters take the whole pool. Now views add to an in-memory counter, written once per video every `app.views.flush-interval-ms` (5 s) and on graceful shutdown; up to 5 s of views lost on `kill -9`.
+- **D6, load shedding at nginx** (server-only): `limit_conn api_conc 200` on `/api/` (video Range streams and SSE not counted), `limit_conn_status 503`, upstream `127.0.0.1:8081` instead of `localhost` (two addresses, each marked down after one timeout → `no live upstreams`). App-level `ConcurrencyLimitFilter` (fa6f1360, bfb87a6a) stays as a safety net at 256: shedding inside the app was measured worse, a rejected request still costs CPU there.
+- **Result:** first two minutes after a restart under 200 req/s: 28 % fast 503s (was 65 % timeouts/500/502), p50 0.3 s, 0 pool timeouts, errors falling to ≈ 6–8 % by 110 s. The < 5 % target is not met; the remaining cost is JIT CPU on 1 vCPU. Next levers if needed: JDK 25 AOT cache, a second vCPU, deploy off peak.
 
 ## Tasks
 

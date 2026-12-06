@@ -834,6 +834,6 @@ Report: docs/reports/system-health-2026-11-08.md
 
 ## Feature: Cold start and warm-up (2026-12-06, [plan](docs/plans/plan-cold-start-warmup.md))
 - [x] **WU-1** Warm-up `SmartLifecycle` before Tomcat listens: feed (both HLS flags), public collections, top-10 reaction + playlist, payment config, JSON rounds; time budget, never fails startup; tests (1ac3301b)
-- [ ] **WU-2** Server-only `stopServer.sh`: SIGTERM + wait ≤ 35 s, `kill -9` fallback (owner go-ahead)
-- [ ] **WU-3** Deploy + verify: restart then Run 7 mix immediately; first-minute errors < 5 % (was 65 %); report Run 8 — blocked by WU-1
-- [ ] **WU-4** Docs: tracking, report, memory — blocked by WU-3
+- [x] **WU-2** Server-only `stopServer.sh`: SIGTERM + wait ≤ 35 s, `kill -9` fallback; `SHUTDOWN_TIMEOUT` 10 s (2cbd924a); stops now take 2–13 s
+- [x] **WU-3** Deploy + verify (Run 8): warm-up alone no gain; root causes fixed: view counts batched (c8f45586), nginx `limit_conn 200` + upstream 127.0.0.1 (server-only), app shedding safety net 256 (fa6f1360, bfb87a6a). Errors after restart 65 % → 28 % fast 503s, p50 0.3 s, 0 pool timeouts; < 5 % not met (JIT CPU on 1 vCPU)
+- [x] **WU-4** Docs: plan Outcome, report Run 8 (md), tracking, memory
