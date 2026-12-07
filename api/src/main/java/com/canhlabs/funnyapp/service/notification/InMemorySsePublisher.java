@@ -61,7 +61,7 @@ public class InMemorySsePublisher implements NotificationPublisher, Notification
         evicted.forEach(SseEmitter::complete);
 
         try {
-            send(emitter, unreadEvent(repository.countByUserIdAndReadAtIsNull(userId)));
+            send(emitter, unreadEvent(repository.countUnreadCapped(userId, NotificationRepository.UNREAD_CAP)));
         } catch (Exception e) {
             log.debug("Initial unread send failed for user {}", userId, e);
             remove(userId, emitter);
@@ -77,7 +77,7 @@ public class InMemorySsePublisher implements NotificationPublisher, Notification
             return;
         }
         try {
-            long unread = repository.countByUserIdAndReadAtIsNull(userId); // once for all of the user's tabs
+            long unread = repository.countUnreadCapped(userId, NotificationRepository.UNREAD_CAP); // once for all of the user's tabs
             for (SseEmitter emitter : targets) {
                 sendOrDrop(userId, emitter, unreadEvent(unread)); // builders are single-use
             }
