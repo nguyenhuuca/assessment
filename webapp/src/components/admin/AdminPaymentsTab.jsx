@@ -1,4 +1,5 @@
 import AdminPager from './AdminPager.jsx'
+import AdminSearchInput from './AdminSearchInput.jsx'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import ConfirmModal from '../common/ConfirmModal.jsx'
@@ -49,11 +50,14 @@ function OrdersSection() {
   const { t } = useTranslation('admin')
   const [type, setType] = useState('')
   const [status, setStatus] = useState('')
+  const [search, setSearch] = useState('')
+  // Searched term: set only on submit (Enter / Search button), so typing sends no requests
+  const [q, setQ] = useState('')
   const [page, setPage] = useState(0)
   const [resolving, setResolving] = useState(null)
   const [grant, setGrant] = useState(false)
   const [error, setError] = useState('')
-  const { data, isLoading } = useAdminPaymentOrders({ type, status, page, size: PAGE_SIZE })
+  const { data, isLoading } = useAdminPaymentOrders({ type, status, q, page, size: PAGE_SIZE })
   const resolve = useResolveOrder()
   const markPaid = useMarkOrderPaid()
   const cancel = useCancelOrder()
@@ -122,6 +126,13 @@ function OrdersSection() {
       <div className="pay-section-head">
         <h2 className="pay-section-title">{t('pay.ordersTitle')}</h2>
         <div className="admin-filters">
+          <AdminSearchInput
+            value={search}
+            onChange={setSearch}
+            onSubmit={term => { setQ(term); setPage(0) }}
+            placeholder={t('pay.searchPlaceholder')}
+            label={t('pay.search')}
+          />
           <select className="admin-status-select" aria-label={t('pay.filterType')} value={type}
             onChange={e => { setType(e.target.value); setPage(0) }}>
             <option value="">{t('pay.allTypes')}</option>
@@ -147,7 +158,7 @@ function OrdersSection() {
           </thead>
           <tbody>
             {!isLoading && orders.length === 0 && (
-              <tr className="admin-table-row"><td colSpan={9} className="admin-cell-muted">{t('pay.noOrders')}</td></tr>
+              <tr className="admin-table-row"><td colSpan={9} className="admin-cell-muted">{q ? t('noSearchResults', { q }) : t('pay.noOrders')}</td></tr>
             )}
             {orders.map(o => (
               <tr className="admin-table-row" key={o.id}>

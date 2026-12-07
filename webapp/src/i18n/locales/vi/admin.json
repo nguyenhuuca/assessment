@@ -468,6 +468,8 @@
     "ordersTitle": "Đơn hàng",
     "filterType": "Lọc theo loại",
     "filterStatus": "Lọc theo trạng thái",
+    "search": "Tìm đơn ủng hộ",
+    "searchPlaceholder": "Mã đơn, tên, lời nhắn…",
     "allTypes": "Mọi loại",
     "allStatuses": "Mọi trạng thái",
     "type": {

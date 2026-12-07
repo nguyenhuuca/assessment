@@ -79,7 +79,7 @@ class AdminPaymentControllerTest {
     void orders_admin_passesFiltersAndPaging() throws Exception {
         AdminOrderDto dto = AdminOrderDto.builder().id(1L).code("FMABCD1234").type(PaymentType.PREMIUM)
                 .status(PaymentOrderStatus.PAID).expectedAmount(99000L).paidAmount(100000).surplus(1000).build();
-        when(service.listOrders(eq(PaymentType.PREMIUM), eq(PaymentOrderStatus.PAID), eq(PageRequest.of(1, 5))))
+        when(service.listOrders(eq(PaymentType.PREMIUM), eq(PaymentOrderStatus.PAID), eq(null), eq(PageRequest.of(1, 5))))
                 .thenReturn(new PageImpl<>(List.of(dto), PageRequest.of(1, 5), 6));
 
         mockMvc.perform(get(BASE + "/orders").param("type", "PREMIUM").param("status", "PAID")
@@ -91,12 +91,22 @@ class AdminPaymentControllerTest {
 
     @Test
     void orders_sizeIsClampedAndNegativePageFixed() throws Exception {
-        when(service.listOrders(any(), any(), any())).thenReturn(new PageImpl<>(List.of()));
+        when(service.listOrders(any(), any(), any(), any())).thenReturn(new PageImpl<>(List.of()));
 
         mockMvc.perform(get(BASE + "/orders").param("page", "-3").param("size", "5000")
                         .with(authentication(principal(UserRole.ADMIN))))
                 .andExpect(status().isOk());
-        verify(service).listOrders(null, null, PageRequest.of(0, AdminPaymentController.MAX_PAGE_SIZE));
+        verify(service).listOrders(null, null, null, PageRequest.of(0, AdminPaymentController.MAX_PAGE_SIZE));
+    }
+
+    @Test
+    void orders_passesTheSearchTerm() throws Exception {
+        when(service.listOrders(any(), any(), any(), any())).thenReturn(new PageImpl<>(List.of()));
+
+        mockMvc.perform(get(BASE + "/orders").param("q", "Nguyễn 50%").param("type", "DONATION")
+                        .with(authentication(principal(UserRole.ADMIN))))
+                .andExpect(status().isOk());
+        verify(service).listOrders(PaymentType.DONATION, null, "Nguyễn 50%", PageRequest.of(0, 20));
     }
 
     @Test

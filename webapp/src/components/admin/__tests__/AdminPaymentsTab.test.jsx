@@ -57,9 +57,21 @@ describe('AdminPaymentsTab', () => {
     expect(within(screen.getByTestId('pay-summary')).getByText('3')).toBeInTheDocument()
     expect(screen.getAllByText(/10\.000/).length).toBeGreaterThan(0)
     fireEvent.change(screen.getByLabelText('Lọc theo trạng thái'), { target: { value: 'PAID' } })
-    await waitFor(() => expect(api.getOrders).toHaveBeenLastCalledWith({ type: '', status: 'PAID', page: 0, size: 10 }))
+    await waitFor(() => expect(api.getOrders).toHaveBeenLastCalledWith({ type: '', status: 'PAID', q: '', page: 0, size: 10 }))
     fireEvent.change(screen.getByLabelText('Lọc theo loại'), { target: { value: 'DONATION' } })
-    await waitFor(() => expect(api.getOrders).toHaveBeenLastCalledWith({ type: 'DONATION', status: 'PAID', page: 0, size: 10 }))
+    await waitFor(() => expect(api.getOrders).toHaveBeenLastCalledWith({ type: 'DONATION', status: 'PAID', q: '', page: 0, size: 10 }))
+  })
+
+  it('searches orders only on submit and shows a no-result message', async () => {
+    renderTab()
+    expect(await screen.findByText('FM2')).toBeInTheDocument()
+    const box = screen.getByLabelText('Tìm đơn ủng hộ')
+    fireEvent.change(box, { target: { value: 'Nguyễn' } })
+    expect(api.getOrders).not.toHaveBeenCalledWith(expect.objectContaining({ q: 'Nguyễn' }))
+    api.getOrders.mockResolvedValue(page([]))
+    fireEvent.submit(box.closest('form'))
+    await waitFor(() => expect(api.getOrders).toHaveBeenLastCalledWith({ type: '', status: '', q: 'Nguyễn', page: 0, size: 10 }))
+    expect(await screen.findByText(/Nguyễn/, { selector: 'td' })).toBeInTheDocument()
   })
 
   it('links an unmatched transfer to an order and invalidates', async () => {

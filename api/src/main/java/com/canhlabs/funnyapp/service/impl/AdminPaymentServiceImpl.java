@@ -1,5 +1,10 @@
 package com.canhlabs.funnyapp.service.impl;
 
+import jakarta.persistence.criteria.Predicate;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import java.util.Collection;
 import com.canhlabs.funnyapp.dto.payment.AdminOrderCheckDto;
 import com.canhlabs.funnyapp.dto.payment.AdminOrderDto;
 import com.canhlabs.funnyapp.dto.payment.AdminPaymentSummaryDto;
@@ -29,6 +34,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.canhlabs.funnyapp.utils.LikePattern;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -85,13 +91,41 @@ public class AdminPaymentServiceImpl implements AdminPaymentService {
     @Override
     @Transactional(readOnly = true)
     public Page<AdminOrderDto> listOrders(PaymentType type, PaymentOrderStatus status, Pageable pageable) {
+        return listOrders(type, status, null, pageable);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<AdminOrderDto> listOrders(PaymentType type, PaymentOrderStatus status, String q, Pageable pageable) {
         var statuses = status == null ? EnumSet.allOf(PaymentOrderStatus.class) : EnumSet.of(status);
-        Page<PaymentOrder> page = type == null
-                ? orderRepo.search(statuses, pageable)
-                : orderRepo.searchByType(type, statuses, pageable);
+        Page<PaymentOrder> page;
+        if (q == null || q.isBlank()) {
+            page = type == null ? orderRepo.search(statuses, pageable) : orderRepo.searchByType(type, statuses, pageable);
+        } else {
+            page = orderRepo.findAll(searchSpec(type, statuses, q), newestFirst(pageable));
+        }
         Map<Long, String> planCodes = planRepo.findAll().stream()
                 .collect(Collectors.toMap(PremiumPlan::getId, PremiumPlan::getCode));
         return page.map(o -> toDto(o, planCodes));
+    }
+
+    /** Same order as the unfiltered admin list (index idx_payment_orders_created). */
+    static Pageable newestFirst(Pageable pageable) {
+        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+                Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
+    }
+
+    /** Status (and type) filter AND code / donor name / message containing {@code q}, case-insensitive. */
+    static Specification<PaymentOrder> searchSpec(PaymentType type, Collection<PaymentOrderStatus> statuses, String q) {
+        return (root, query, cb) -> {
+            String pattern = LikePattern.contains(q);
+            Predicate text = cb.or(
+                    cb.like(cb.lower(root.get("code")), pattern, LikePattern.ESCAPE),
+                    cb.like(cb.lower(root.get("donorName")), pattern, LikePattern.ESCAPE),
+                    cb.like(cb.lower(root.get("message")), pattern, LikePattern.ESCAPE));
+            Predicate status = root.get("status").in(statuses);
+            return type == null ? cb.and(status, text) : cb.and(cb.equal(root.get("type"), type), status, text);
+        };
     }
 
     @Override

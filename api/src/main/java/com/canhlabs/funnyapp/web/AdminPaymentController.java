@@ -54,9 +54,10 @@ public class AdminPaymentController {
     public ResponseEntity<ResultObjectInfo<Page<AdminOrderDto>>> orders(
             @RequestParam(required = false) PaymentType type,
             @RequestParam(required = false) PaymentOrderStatus status,
+            @RequestParam(required = false) String q,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return ok(service.listOrders(type, status, pageable(page, size)));
+        return ok(service.listOrders(type, status, q, pageable(page, size)));
     }
 
     @GetMapping("/transactions/unmatched")

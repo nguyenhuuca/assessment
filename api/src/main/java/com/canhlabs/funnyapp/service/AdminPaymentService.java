@@ -19,6 +19,9 @@ public interface AdminPaymentService {
     /** Newest first; null filters mean "all". */
     Page<AdminOrderDto> listOrders(PaymentType type, PaymentOrderStatus status, Pageable pageable);
 
+    /** {@link #listOrders} narrowed to orders whose code, donor name or message contains {@code q} (blank = no search). */
+    Page<AdminOrderDto> listOrders(PaymentType type, PaymentOrderStatus status, String q, Pageable pageable);
+
     Page<AdminTransactionDto> listUnmatched(Pageable pageable);
 
     AdminPaymentSummaryDto summary();

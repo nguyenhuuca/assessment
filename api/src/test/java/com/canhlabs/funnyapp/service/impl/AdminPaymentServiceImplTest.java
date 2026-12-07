@@ -1,5 +1,15 @@
 package com.canhlabs.funnyapp.service.impl;
 
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Path;
+import jakarta.persistence.criteria.Root;
+import org.mockito.ArgumentCaptor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import com.canhlabs.funnyapp.utils.LikePattern;
+import static org.mockito.ArgumentMatchers.anyString;
 import com.canhlabs.funnyapp.dto.payment.AdminOrderDto;
 import com.canhlabs.funnyapp.dto.payment.AdminPaymentSummaryDto;
 import com.canhlabs.funnyapp.dto.payment.AdminPlanDto;
@@ -111,6 +121,64 @@ class AdminPaymentServiceImplTest {
 
         assertThat(dto.getSurplus()).isEqualTo(30000);
         assertThat(dto.getPlanCode()).isEqualTo("P1");
+    }
+
+    @Test
+    void listOrders_blankSearch_usesTheUnfilteredQuery() {
+        PageRequest pr = PageRequest.of(0, 20);
+        when(planRepo.findAll()).thenReturn(List.of());
+        when(orderRepo.search(EnumSet.allOf(PaymentOrderStatus.class), pr)).thenReturn(new PageImpl<>(List.of()));
+
+        service.listOrders(null, null, "   ", pr);
+
+        verify(orderRepo).search(EnumSet.allOf(PaymentOrderStatus.class), pr);
+        verify(orderRepo, never()).findAll(org.mockito.ArgumentMatchers.<Specification<PaymentOrder>>any(), any(Pageable.class));
+    }
+
+    @Test
+    void listOrders_search_usesTheSpecNewestFirst() {
+        PaymentOrder order = PaymentOrder.builder().id(1L).code("FMAB12CD34").type(PaymentType.DONATION)
+                .status(PaymentOrderStatus.PAID).paidAmount(10000).donorName("Nguyễn An").expiresAt(NOW).build();
+        when(planRepo.findAll()).thenReturn(List.of());
+        when(orderRepo.findAll(org.mockito.ArgumentMatchers.<Specification<PaymentOrder>>any(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(order)));
+
+        var page = service.listOrders(null, null, "nguyễn", PageRequest.of(2, 10));
+
+        assertThat(page.getContent()).extracting(AdminOrderDto::getCode).containsExactly("FMAB12CD34");
+        ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
+        verify(orderRepo).findAll(org.mockito.ArgumentMatchers.<Specification<PaymentOrder>>any(), pageable.capture());
+        assertThat(pageable.getValue().getPageNumber()).isEqualTo(2);
+        assertThat(pageable.getValue().getSort()).containsExactly(Sort.Order.desc("createdAt"), Sort.Order.desc("id"));
+        verify(orderRepo, never()).search(any(), any());
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static CriteriaBuilder applySpec(PaymentType type, String q) {
+        Root root = mock(Root.class);
+        CriteriaBuilder cb = mock(CriteriaBuilder.class);
+        Path path = mock(Path.class);
+        when(root.get(anyString())).thenReturn(path);
+        when(cb.lower(any())).thenAnswer(inv -> inv.getArgument(0));
+        AdminPaymentServiceImpl.searchSpec(type, EnumSet.of(PaymentOrderStatus.PAID), q)
+                .toPredicate(root, mock(CriteriaQuery.class), cb);
+        return cb;
+    }
+
+    @Test
+    void searchSpec_matchesCodeDonorAndMessage_withEscapedPattern() {
+        CriteriaBuilder cb = applySpec(null, "  50%_Nguyễn ");
+
+        verify(cb, times(3)).like(any(), org.mockito.ArgumentMatchers.eq("%50\\%\\_nguyễn%"),
+                org.mockito.ArgumentMatchers.eq(LikePattern.ESCAPE));
+        verify(cb, never()).equal(any(), any(Object.class));
+    }
+
+    @Test
+    void searchSpec_withType_addsTheTypeFilter() {
+        CriteriaBuilder cb = applySpec(PaymentType.PREMIUM, "fm");
+
+        verify(cb).equal(any(), org.mockito.ArgumentMatchers.eq(PaymentType.PREMIUM));
     }
 
     @Test
