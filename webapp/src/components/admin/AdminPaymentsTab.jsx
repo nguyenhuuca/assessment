@@ -1,3 +1,4 @@
+import AdminPager from './AdminPager.jsx'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import ConfirmModal from '../common/ConfirmModal.jsx'
@@ -19,18 +20,6 @@ const OPEN_STATUSES = ['PENDING', 'EXPIRED']
 const DATE_TIME = { dateStyle: 'medium', timeStyle: 'short' }
 const STATUS_BADGE = { PENDING: 'pending', UNDERPAID: 'pending', PAID: 'done', RESOLVED: 'done', EXPIRED: 'cancelled', CANCELLED: 'cancelled' }
 
-function Pager({ page, totalPages, onPage }) {
-  if (totalPages <= 1) return null
-  return (
-    <div className="admin-pagination">
-      <button className="admin-page-btn" disabled={page === 0} onClick={() => onPage(page - 1)}>‹</button>
-      {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => (
-        <button key={i} className={`admin-page-btn${page === i ? ' active' : ''}`} onClick={() => onPage(i)}>{i + 1}</button>
-      ))}
-      <button className="admin-page-btn" disabled={page >= totalPages - 1} onClick={() => onPage(page + 1)}>›</button>
-    </div>
-  )
-}
 
 function SummaryCards() {
   const { t } = useTranslation('admin')
@@ -180,7 +169,7 @@ function OrdersSection() {
           </tbody>
         </table>
       </div>
-      <Pager page={page} totalPages={data?.totalPages ?? 0} onPage={setPage} />
+      <AdminPager page={page} totalPages={data?.totalPages ?? 0} onPage={setPage} />
       {paying && (
         <ConfirmModal
           title={t('pay.markPaidTitle', { code: paying.code })}
@@ -316,7 +305,7 @@ function UnmatchedSection() {
           </tbody>
         </table>
       </div>
-      <Pager page={page} totalPages={data?.totalPages ?? 0} onPage={setPage} />
+      <AdminPager page={page} totalPages={data?.totalPages ?? 0} onPage={setPage} />
       {ignoring && (
         <ConfirmModal
           title={t('pay.ignoreTitle', { amount: formatVnd(ignoring.amount) })}

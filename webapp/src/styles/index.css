@@ -1994,8 +1994,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent-cyan); 
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   color: var(--text-muted);
-  width: 30px;
+  min-width: 30px;
   height: 30px;
+  padding: 0 6px;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
@@ -2012,6 +2013,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent-cyan); 
 .admin-page-btn:disabled {
   opacity: 0.3;
   cursor: not-allowed;
+}
+
+.admin-page-gap {
+  color: var(--text-muted);
+  font-size: 12px;
+  padding: 0 2px;
+  user-select: none;
 }
 
 .admin-stat-cards {

@@ -1,3 +1,4 @@
+import AdminPager from './AdminPager.jsx'
 import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -180,15 +181,7 @@ export default function ImportTable() {
               </tbody>
             </table>
           </div>
-          {totalPages > 1 && (
-            <div className="admin-pagination">
-              <button className="admin-page-btn" disabled={page === 0} onClick={() => setPage(page - 1)}>‹</button>
-              {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => (
-                <button key={i} className={`admin-page-btn${page === i ? ' active' : ''}`} onClick={() => setPage(i)}>{i + 1}</button>
-              ))}
-              <button className="admin-page-btn" disabled={page >= totalPages - 1} onClick={() => setPage(page + 1)}>›</button>
-            </div>
-          )}
+          <AdminPager page={page} totalPages={totalPages} onPage={setPage} />
         </>
       )}
     </div>
