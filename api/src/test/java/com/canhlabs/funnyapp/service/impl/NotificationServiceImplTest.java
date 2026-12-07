@@ -146,9 +146,10 @@ class NotificationServiceImplTest {
 
     @Test
     void unreadCount_countsForCurrentUser() {
-        when(repository.countByUserIdAndReadAtIsNull(7L)).thenReturn(4L);
+        when(repository.countUnreadCapped(7L, 100)).thenReturn(4L);
 
         assertThat(service.unreadCount()).isEqualTo(4L);
+        verify(repository).countUnreadCapped(7L, 100);
     }
 
     @Test

@@ -29,7 +29,18 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
     Page<Notification> findByUserIdAndTypeNotInOrderByUpdatedAtDesc(Long userId, Collection<NotificationType> types,
                                                                     Pageable pageable);
 
-    long countByUserIdAndReadAtIsNull(Long userId);
+    /** Upper bound of the unread count: the UI shows "9+" anyway, and counting every row is O(unread). */
+    int UNREAD_CAP = 100;
+
+    /**
+     * Unread count capped at {@code cap}: an index scan of at most {@code cap} rows instead of all of them.
+     */
+    @Query(value = """
+            SELECT count(*) FROM (
+                SELECT 1 FROM notifications WHERE user_id = :userId AND read_at IS NULL LIMIT :cap
+            ) t
+            """, nativeQuery = true)
+    long countUnreadCapped(@Param("userId") Long userId, @Param("cap") int cap);
 
     Optional<Notification> findByIdAndUserId(UUID id, Long userId);
 

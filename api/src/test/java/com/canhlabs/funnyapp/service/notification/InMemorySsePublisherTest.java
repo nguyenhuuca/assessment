@@ -20,6 +20,7 @@ import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -75,7 +76,7 @@ class InMemorySsePublisherTest {
     @Test
     void register_sendsCurrentUnreadOnConnect() throws Exception {
         SseEmitter e = next();
-        when(repository.countByUserIdAndReadAtIsNull(7L)).thenReturn(3L);
+        when(repository.countUnreadCapped(7L, 100)).thenReturn(3L);
 
         SseEmitter result = publisher.register(7L);
 
@@ -96,7 +97,7 @@ class InMemorySsePublisherTest {
         for (int i = 0; i < 6; i++) {
             all.add(next());
         }
-        when(repository.countByUserIdAndReadAtIsNull(7L)).thenReturn(0L);
+        when(repository.countUnreadCapped(7L, 100)).thenReturn(0L);
 
         for (int i = 0; i < 6; i++) {
             publisher.register(7L);
@@ -114,7 +115,7 @@ class InMemorySsePublisherTest {
         for (int i = 0; i < 6; i++) {
             next();
         }
-        when(repository.countByUserIdAndReadAtIsNull(any(Long.class))).thenReturn(0L);
+        when(repository.countUnreadCapped(any(Long.class), eq(100))).thenReturn(0L);
 
         for (int i = 0; i < 3; i++) {
             publisher.register(1L);
@@ -127,7 +128,7 @@ class InMemorySsePublisherTest {
     @Test
     void register_initialSendFails_removesAndCompletes() throws Exception {
         SseEmitter e = next();
-        when(repository.countByUserIdAndReadAtIsNull(7L)).thenReturn(1L);
+        when(repository.countUnreadCapped(7L, 100)).thenReturn(1L);
         doThrow(new IOException("broken pipe")).when(e).send(any(SseEmitter.SseEventBuilder.class));
 
         publisher.register(7L);
@@ -139,7 +140,7 @@ class InMemorySsePublisherTest {
     @Test
     void register_completionCallbackRemovesEmitter() {
         SseEmitter e = next();
-        when(repository.countByUserIdAndReadAtIsNull(7L)).thenReturn(0L);
+        when(repository.countUnreadCapped(7L, 100)).thenReturn(0L);
         publisher.register(7L);
         ArgumentCaptor<Runnable> cap = ArgumentCaptor.forClass(Runnable.class);
         verify(e).onCompletion(cap.capture());
@@ -154,7 +155,7 @@ class InMemorySsePublisherTest {
     void register_timeoutAndErrorCallbacksRemoveEmitter() {
         SseEmitter timedOut = next();
         SseEmitter errored = next();
-        when(repository.countByUserIdAndReadAtIsNull(7L)).thenReturn(0L);
+        when(repository.countUnreadCapped(7L, 100)).thenReturn(0L);
         publisher.register(7L);
         publisher.register(7L);
         ArgumentCaptor<Runnable> timeout = ArgumentCaptor.forClass(Runnable.class);
@@ -177,8 +178,8 @@ class InMemorySsePublisherTest {
         SseEmitter tab1 = next();
         SseEmitter tab2 = next();
         SseEmitter other = next();
-        when(repository.countByUserIdAndReadAtIsNull(7L)).thenReturn(0L, 0L, 4L); // 2 connects, then the change
-        when(repository.countByUserIdAndReadAtIsNull(8L)).thenReturn(0L);
+        when(repository.countUnreadCapped(7L, 100)).thenReturn(0L, 0L, 4L); // 2 connects, then the change
+        when(repository.countUnreadCapped(8L, 100)).thenReturn(0L);
         publisher.register(7L);
         publisher.register(7L);
         publisher.register(8L);
@@ -188,21 +189,21 @@ class InMemorySsePublisherTest {
         assertThat(frames(tab1, 2).get(1)).isEqualTo("event:unread\ndata:{\"unread\":4}\n\n");
         assertThat(frames(tab2, 2).get(1)).isEqualTo("event:unread\ndata:{\"unread\":4}\n\n");
         frames(other, 1); // only its own initial event
-        verify(repository, times(4)).countByUserIdAndReadAtIsNull(any(Long.class));
-        verify(repository, times(3)).countByUserIdAndReadAtIsNull(7L); // 2 connects + exactly 1 for the change
+        verify(repository, times(4)).countUnreadCapped(any(Long.class), eq(100));
+        verify(repository, times(3)).countUnreadCapped(7L, 100); // 2 connects + exactly 1 for the change
     }
 
     @Test
     void unreadChanged_countQueriedOncePerChangeRegardlessOfTabs() {
         next();
         next();
-        when(repository.countByUserIdAndReadAtIsNull(7L)).thenReturn(0L, 0L, 2L);
+        when(repository.countUnreadCapped(7L, 100)).thenReturn(0L, 0L, 2L);
         publisher.register(7L);
         publisher.register(7L);
 
         publisher.unreadChanged(7L);
 
-        verify(repository, times(3)).countByUserIdAndReadAtIsNull(7L);
+        verify(repository, times(3)).countUnreadCapped(7L, 100);
     }
 
     @Test
@@ -216,7 +217,7 @@ class InMemorySsePublisherTest {
     void unreadChanged_dropsFailedEmitterAndKeepsOthers() throws Exception {
         SseEmitter dead = next();
         SseEmitter alive = next();
-        when(repository.countByUserIdAndReadAtIsNull(7L)).thenReturn(0L, 0L, 1L);
+        when(repository.countUnreadCapped(7L, 100)).thenReturn(0L, 0L, 1L);
         publisher.register(7L);
         publisher.register(7L);
         doThrow(new IOException("gone")).when(dead).send(any(SseEmitter.SseEventBuilder.class));
@@ -231,7 +232,7 @@ class InMemorySsePublisherTest {
     @Test
     void unreadChanged_repositoryFailure_isSwallowed() throws Exception {
         SseEmitter e = next();
-        when(repository.countByUserIdAndReadAtIsNull(7L)).thenReturn(0L).thenThrow(new IllegalStateException("db"));
+        when(repository.countUnreadCapped(7L, 100)).thenReturn(0L).thenThrow(new IllegalStateException("db"));
         publisher.register(7L);
 
         publisher.unreadChanged(7L);
@@ -246,7 +247,7 @@ class InMemorySsePublisherTest {
     void heartbeat_sendsCommentPingToAll() throws Exception {
         SseEmitter a = next();
         SseEmitter b = next();
-        when(repository.countByUserIdAndReadAtIsNull(any(Long.class))).thenReturn(0L);
+        when(repository.countUnreadCapped(any(Long.class), eq(100))).thenReturn(0L);
         publisher.register(1L);
         publisher.register(2L);
 
@@ -259,7 +260,7 @@ class InMemorySsePublisherTest {
     @Test
     void heartbeat_dropsFailedEmitter() throws Exception {
         SseEmitter dead = next();
-        when(repository.countByUserIdAndReadAtIsNull(1L)).thenReturn(0L);
+        when(repository.countUnreadCapped(1L, 100)).thenReturn(0L);
         publisher.register(1L);
         doThrow(new IllegalStateException("completed")).when(dead).send(any(SseEmitter.SseEventBuilder.class));
 
@@ -281,7 +282,7 @@ class InMemorySsePublisherTest {
     void gauge_reportsActiveConnections() {
         next();
         next();
-        when(repository.countByUserIdAndReadAtIsNull(any(Long.class))).thenReturn(0L);
+        when(repository.countUnreadCapped(any(Long.class), eq(100))).thenReturn(0L);
 
         assertThat(meters.get("notifications_sse_active_connections").gauge().value()).isZero();
         publisher.register(1L);

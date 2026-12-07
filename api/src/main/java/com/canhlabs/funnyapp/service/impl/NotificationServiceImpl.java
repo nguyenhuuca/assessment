@@ -46,7 +46,7 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional(readOnly = true)
     public long unreadCount() {
-        return repository.countByUserIdAndReadAtIsNull(currentUserId());
+        return repository.countUnreadCapped(currentUserId(), NotificationRepository.UNREAD_CAP);
     }
 
     // Deliberately not @Transactional: each repository update commits before the publisher recounts unread
