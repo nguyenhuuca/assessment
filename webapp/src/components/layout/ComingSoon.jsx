@@ -28,8 +28,8 @@ export default function ComingSoon({ page = 'explore' }) {
       </span>
       <div style={{ textAlign: 'center' }}>
         <p style={{
-          fontFamily: 'var(--font-brand)',
-          fontSize: 28, letterSpacing: 4,
+          fontFamily: 'var(--font-brand)', fontWeight: 'var(--font-brand-weight)',
+          fontSize: 26, letterSpacing: 0.5,
           color: 'var(--text)', marginBottom: 8,
         }}>
           {t('comingSoon')}

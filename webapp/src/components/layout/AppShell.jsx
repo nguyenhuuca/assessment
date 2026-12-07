@@ -272,8 +272,8 @@ export default function AppShell() {
       }}>
         {/* Brand (hidden on mobile) */}
         <div className="topnav-brand" style={{
-          fontFamily: 'var(--font-brand)',
-          fontSize: 26, letterSpacing: 3,
+          fontFamily: 'var(--font-brand)', fontWeight: 'var(--font-brand-weight)',
+          fontSize: 24, letterSpacing: 0.5,
           color: 'var(--text)',
           userSelect: 'none',
           minWidth: 180, whiteSpace: 'nowrap',

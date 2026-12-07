@@ -30,8 +30,10 @@
   --sidenav-w:        88px;
   --topnav-h:         64px;
 
-  --font-brand:       'Bebas Neue', sans-serif;
-  --font-body:        'DM Sans', sans-serif;
+  /* One family for everything (TikTok Sans has Vietnamese glyphs); brand titles use a heavy weight */
+  --font-brand:       'TikTok Sans', system-ui, sans-serif;
+  --font-body:        'TikTok Sans', system-ui, sans-serif;
+  --font-brand-weight: 800;
   --font-icon:        'Material Symbols Outlined';
 
   --transition:       0.18s cubic-bezier(.4,0,.2,1);
@@ -1337,7 +1339,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent-cyan); 
   font-family: var(--font-brand);
   font-size: clamp(32px, 5vw, 60px);
   font-weight: 900;
-  letter-spacing: 0.04em;
+  letter-spacing: -0.02em;
   line-height: 1;
   color: var(--text);
 }
@@ -1443,7 +1445,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent-cyan); 
 .explore-section-title-xl {
   font-family: var(--font-brand);
   font-size: 28px;
-  letter-spacing: 0.05em;
+  font-weight: var(--font-brand-weight);
+  letter-spacing: -0.01em;
 }
 
 /* ── Category Cards ── */
@@ -1685,10 +1688,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent-cyan); 
 .admin-title {
   font-size: 28px;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: -0.01em;
   color: var(--text);
   margin: 0 0 4px;
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: var(--font-brand);
+  font-weight: var(--font-brand-weight);
 }
 
 .admin-subtitle {
@@ -2048,10 +2052,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent-cyan); 
 
 .admin-stat-value {
   font-size: 24px;
-  font-weight: 800;
+  font-weight: var(--font-brand-weight);
   color: var(--text);
-  font-family: 'Bebas Neue', sans-serif;
-  letter-spacing: 0.05em;
+  font-family: var(--font-brand);
+  letter-spacing: -0.01em;
 }
 
 .admin-loading {
@@ -2095,7 +2099,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent-cyan); 
 .settings-title {
   font-family: var(--font-brand);
   font-size: 42px;
-  letter-spacing: 0.04em;
+  font-weight: var(--font-brand-weight);
+  letter-spacing: -0.02em;
   color: var(--text);
   margin: 0 0 6px;
 }
@@ -3300,8 +3305,7 @@ input[aria-busy="true"] { cursor: progress; opacity: .5; }
 .pay-row-value { font-weight: 700; color: var(--text); word-break: break-all; }
 .pay-outcome { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 0; text-align: center; }
 
-/* Admin Donations tab: card sections with a padded header; titles use the body font because
-   Bebas Neue has no Vietnamese glyphs (Ơ, Ư, Ớ fell back to lowercase-looking glyphs) */
+/* Admin Donations tab: card sections with a padded header */
 .pay-section-head {
   display: flex;
   flex-wrap: wrap;
