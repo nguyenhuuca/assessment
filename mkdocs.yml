@@ -160,6 +160,7 @@ nav:
       - AI Video Chat: sequence/sequence-ai-video-chat.md
 
   - Plans:
+      - AI Video Chat: plans/plan-ai-video-chat.md
       - Gradle Migration: plans/plan-gradle-migration.md
       - DB Backup to Google Drive: plans/plan-db-backup-google-drive.md
       - Job Run History: plans/plan-job-run-history.md

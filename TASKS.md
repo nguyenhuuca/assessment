@@ -846,3 +846,15 @@ Report: docs/reports/system-health-2026-11-08.md
 ## Fix: Explore filter bar overflows on mobile (2026-12-08, issue #109, lite, no plan file)
 - [x] **FB-1** Mobile (<=768px) CSS: hide the no-op "Lọc" button and divider, tighter padding/gap, sort options shrink and scroll (`index.css`)
 - [x] **FB-2** CSS regression test in `ExploreView.test.jsx` (reads the 768px block; fails without FB-1); qa-twice 6/6
+
+## Feature: AI Video Chat (2026-12-08, [plan](docs/plans/plan-ai-video-chat.md), [spec](docs/specs/spec-ai-video-chat.md), [ADR-0044](docs/adr/0044-ai-video-chat-pgvector.md))
+
+- [ ] **AC-0** Ops: prod Postgres → `pgvector/pgvector:pg17` (backup, scratch restore, recreate `my-postgres` on the same volume), scripts + restore runbook updated — owner go-ahead; must land before AC-1 is pushed
+- [ ] **AC-1** Schema + config: `video_embeddings` (HNSW), `ai_chat_usage`, job seed, `AppProperties.AiChat`, native repositories — push only after AC-0
+- [ ] **AC-2** `OpenAiClient` on JDK HttpClient: embeddings + streamed chat, timeouts, cancellation, usage
+- [ ] **AC-3** Embedding sync: debounced sweep on `FeedCache.onInvalidate`, job `ai-chat-embedding-sync`, admin re-index — blocked by AC-1, AC-2
+- [ ] **AC-4** Quota + cost: `AiChatQuotaService`, `GET /ai-chat/quota`, `POST /ai-chat/opened` — blocked by AC-1
+- [ ] **AC-5** `POST /ai-chat/messages` SSE: retrieval, prompt, marker parse, whitelist + re-check, events, abort, metrics — blocked by AC-2, AC-3, AC-4
+- [ ] **AC-6** Webapp: `sseStream` POST + error body, `api/aiChat.js`, `useAiChat`, `aiChat` i18n
+- [ ] **AC-7** Webapp: `AiChatPanel` + entry buttons, cards, quota line, errors, guest hint — blocked by AC-6
+- [ ] **AC-8** Rollout: nginx chat path out of `limit_conn`, backfill, flag on, smoke test, Grafana row, tech-strategy + ADR Accepted — blocked by AC-5, AC-7

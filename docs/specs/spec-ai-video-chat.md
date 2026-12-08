@@ -36,16 +36,16 @@ The server retrieves the top **10** candidates (`app.ai-chat.top-k`) by cosine d
 Immediately before the final `videos` event the server reloads the chosen videos and drops any that are no longer `PUBLISHED` or are `HIDDEN` (or deleted). The text already streamed is not changed.
 
 ### Rule 4 — Daily quota per user
-A user may send **20** successful messages per calendar day (`app.ai-chat.daily-limit`), day boundary 00:00 **Asia/Ho_Chi_Minh**. A message counts when the server has started streaming a model answer (first `delta` sent). Validation errors, quota/limit refusals, `AI_CHAT_DISABLED`, and upstream errors before the first token do not count. A message aborted by the client after the first token counts.
+A user may send **20** successful messages per calendar day (`app.ai-chat.daily-limit`), day boundary 00:00 **Asia/Ho_Chi_Minh**. A message counts when the server has started streaming a model answer (first `delta` sent). Validation errors, quota/limit refusals, `error.aiChat.disabled`, and upstream errors before the first token do not count. A message aborted by the client after the first token counts.
 
 ### Rule 5 — Admins are exempt from the daily quota
 Users with role `ADMIN` or `SUPER_ADMIN` skip Rule 4. Their usage is still recorded and still counts toward Rule 6.
 
 ### Rule 6 — Monthly spend cap
-The server estimates the cost of every OpenAI call (chat + embeddings) from the token usage the API returns and the configured prices, and sums it per calendar month (Asia/Ho_Chi_Minh). When the month's total reaches `app.ai-chat.monthly-budget-usd` (**10 USD** assumed), new chat messages return `503 AI_CHAT_DISABLED` until the next month or until the cap is raised. Embedding sync for catalog changes keeps running (it is tiny) but is included in the total. The feature can also be turned off with `app.ai-chat.enabled=false`.
+The server estimates the cost of every OpenAI call (chat + embeddings) from the token usage the API returns and the configured prices, and sums it per calendar month (Asia/Ho_Chi_Minh). When the month's total reaches `app.ai-chat.monthly-budget-usd` (**10 USD** assumed), new chat messages return `503 error.aiChat.disabled` until the next month or until the cap is raised. Embedding sync for catalog changes keeps running (it is tiny) but is included in the total. The feature can also be turned off with `app.ai-chat.enabled=false`.
 
 ### Rule 7 — One running chat per user
-A user may have at most one chat stream in progress. A second message while one is streaming returns `409 AI_CHAT_BUSY`.
+A user may have at most one chat stream in progress. A second message while one is streaming returns `409 error.aiChat.busy`.
 
 ### Rule 8 — Session context is client-held and capped
 The request carries up to **6** previous turns (`history`) plus the new `message`. Each text ≤ **2,000** characters. The server stores no chat text (logs keep ids, lengths, token counts, timings only).
@@ -72,7 +72,7 @@ System prompt (frozen): role, rules (only suggest from the candidate list, say p
 `GET /v1/funny-app/ai-chat/quota` returns limit, used today, remaining, reset time, whether the user is exempt, and whether the feature is enabled.
 
 ### FR-5: Embedding sync
-After commit of any change that affects a video's title, description, status, visibility or existence, the server enqueues the video id; an async worker (re)embeds `title + "\n" + description` when the text hash differs or the model changed, and deletes the row when the video is gone (FK cascade covers hard deletes). Same hooks as `FeedCache.invalidate()` / `onInvalidate` listeners.
+`FeedCache.invalidate()` already runs after commit on every catalog write path (AdminVideoServiceImpl status/priority/details/visibility/delete/HLS, VideoStorageServiceImpl Drive save/upsert, DriveVideoDownloaderImpl, HlsTranscodeWorker, StreamVideoServiceImpl.updateDesc). Its `onInvalidate(Runnable)` listeners receive **no video ids**, so the sync is a debounced sweep: a new listener schedules `VideoEmbeddingService.syncStale()` 5 s after the last invalidation (bursts coalesced). The sweep selects videos with no embedding row, or whose sha256 of `title + newline + desc` differs from `video_embeddings.text_hash`, or whose model differs (≤ 50 per sweep), re-embeds and upserts them. Hard deletes are covered by the FK cascade.
 
 ### FR-6: Backfill and re-index
 Scheduled job `ai-chat-embedding-sync` (registered in the job registry, cron default every 30 min) embeds rows that are missing, stale (hash/model differ) — batched (≤ 50 per run, ≤ 2 embedding calls/second). Admin endpoint triggers it for all videos or one video.
@@ -133,14 +133,16 @@ data: {"remaining":17,"resetsAt":"2026-12-09T00:00:00+07:00"}
 
 | HTTP Status | Code | Message | Condition |
 |-------------|------|---------|-----------|
-| 400 | `AI_CHAT_MESSAGE_INVALID` | Message is empty or too long | `message` blank, any text > 2,000 chars, `history` > 6 items, role not `user`/`assistant` |
-| 401 | `UNAUTHORIZED` | Sign in to chat | Missing/invalid/revoked JWT |
-| 409 | `AI_CHAT_BUSY` | A reply is still in progress | Rule 7 |
-| 429 | `AI_CHAT_DAILY_LIMIT` | Daily chat limit reached | Rule 4 (body includes `resetsAt`) |
-| 429 | `RATE_LIMITED` | Too many requests | `@RateLimited` |
-| 503 | `AI_CHAT_DISABLED` | Chat is temporarily unavailable | Rule 6 or `enabled=false` |
-| 502 | `AI_CHAT_UPSTREAM_ERROR` | The assistant is unavailable, try again | OpenAI 5xx/429/network error |
-| 504 | `AI_CHAT_TIMEOUT` | The assistant took too long | No first token within 20 s, or whole answer > 60 s |
+| 400 | `error.aiChat.messageInvalid` | Message is empty or too long | `message` blank, any text > 2,000 chars, `history` > 6 items, role not `user`/`assistant` |
+| 401 | `error.auth.required` | Sign in to chat | Missing/invalid/revoked JWT |
+| 409 | `error.aiChat.busy` | A reply is still in progress | Rule 7 |
+| 429 | `error.aiChat.dailyLimit` | Daily chat limit reached | Rule 4 (body includes `resetsAt`) |
+| 429 | rate-limit key (existing) | Too many requests | `@RateLimited` |
+| 503 | `error.aiChat.disabled` | Chat is temporarily unavailable | Rule 6, `enabled=false`, or 8 streams running |
+| 502 | `error.aiChat.upstream` | The assistant is unavailable, try again | OpenAI 5xx/429/network error |
+| 504 | `error.aiChat.timeout` | The assistant took too long | No first token within 20 s, or whole answer > 60 s |
+
+> Codes follow the repo convention: `CustomException.of(status, subCode, messageKey)`; `RestExceptionHandler` puts the i18n key in `error.code`, and the webapp reads `code`. The SSE `error` event carries the same key as `code`. The webapp's generic 503 → `SERVER_BUSY` mapping (load shedding) must not hide `error.aiChat.disabled`: the chat stream client reads the JSON body itself.
 
 #### GET /v1/funny-app/ai-chat/quota
 
@@ -224,8 +226,8 @@ Chat endpoints: any authenticated user. Re-index: `ADMIN`/`SUPER_ADMIN` through 
 
 | Field | Rule | Error |
 |-------|------|-------|
-| `message` | not blank after trim, ≤ 2,000 chars | `AI_CHAT_MESSAGE_INVALID` |
-| `history` | ≤ 6 items; each `role` ∈ {`user`,`assistant`}, `content` ≤ 2,000 chars | `AI_CHAT_MESSAGE_INVALID` |
+| `message` | not blank after trim, ≤ 2,000 chars | `error.aiChat.messageInvalid` |
+| `history` | ≤ 6 items; each `role` ∈ {`user`,`assistant`}, `content` ≤ 2,000 chars | `error.aiChat.messageInvalid` |
 | `videoId` (opened, reindex) | positive long | `400` |
 
 ### Prompt-injection hardening
@@ -302,7 +304,7 @@ Chat endpoints: any authenticated user. Re-index: `ADMIN`/`SUPER_ADMIN` through 
 | Quota check + upsert | ≤ 5 ms | PK access |
 
 ### Availability
-Chat failures never affect other endpoints. No DB connection is held while waiting on OpenAI (quota check and upsert are short transactions before/after). Global cap of **8** concurrent chat streams (`app.ai-chat.max-streams`); beyond it `503 AI_CHAT_DISABLED` with `Retry-After: 5`.
+Chat failures never affect other endpoints. No DB connection is held while waiting on OpenAI (quota check and upsert are short transactions before/after). Global cap of **8** concurrent chat streams (`app.ai-chat.max-streams`); beyond it `503 error.aiChat.disabled` with `Retry-After: 5`.
 
 ### Scalability
 Single JVM: per-user lock and month-to-date cost are in memory; quota and usage are in the DB, so restarts keep counts. nginx: add `/api/v1/funny-app/ai-chat/messages` to the `limit_conn` exclusion map (streams), `proxy_read_timeout` ≥ 75 s (server-only config).
@@ -318,22 +320,22 @@ Rule 3 re-check drops it from `videos`; text may still mention it by name (accep
 The `SseEmitter` completion/timeout callback cancels the OpenAI request (stream closed) within 1 s; usage already reported is recorded; the message counts toward the quota if a `delta` was sent (Rule 4).
 
 ### EC-3: Concurrent requests
-Two messages from the same user at once: the second gets `409 AI_CHAT_BUSY` (in-memory per-user lock, released in `finally` and on emitter completion/timeout/error). Quota upsert is atomic, so two tabs near the limit cannot both exceed it by more than the in-flight message.
+Two messages from the same user at once: the second gets `409 error.aiChat.busy` (in-memory per-user lock, released in `finally` and on emitter completion/timeout/error). Quota upsert is atomic, so two tabs near the limit cannot both exceed it by more than the in-flight message.
 
 ### EC-4: Model returns unknown ids or a broken marker
 Ids not in the candidate set are dropped; a missing/unparseable `<<VIDEOS>>` line → `videos.items = []`, WARN log `AI_CHAT bad-ids`. Any text after the marker is never streamed.
 
 ### EC-5: Exactly at the quota
-20th message of the day → allowed (`remaining: 0` in `done`); 21st → `429 AI_CHAT_DAILY_LIMIT`. Exempt roles never get it.
+20th message of the day → allowed (`remaining: 0` in `done`); 21st → `429 error.aiChat.dailyLimit`. Exempt roles never get it.
 
 ### EC-6: Monthly cap reached mid-answer
-The running answer completes; the next message gets `503 AI_CHAT_DISABLED`.
+The running answer completes; the next message gets `503 error.aiChat.disabled`.
 
 ### EC-7: Empty catalog or no embeddings yet
 Retrieval returns 0 candidates → the model is told nothing is available and replies so; `videos.items = []`.
 
 ### EC-8: OpenAI rate limit / outage
-Before the first token → `502 AI_CHAT_UPSTREAM_ERROR` (not counted). After → `event: error` and close (counted).
+Before the first token → `502 error.aiChat.upstream` (not counted). After → `event: error` and close (counted).
 
 ---
 
@@ -342,9 +344,9 @@ Before the first token → `502 AI_CHAT_UPSTREAM_ERROR` (not counted). After →
 - [ ] Guest `POST /ai-chat/messages` → 401; signed-in user gets an SSE stream with `delta`…, `videos`, `done`.
 - [ ] Every card in `videos` is a PUBLISHED, non-HIDDEN video from the 10 retrieved candidates; at most 5; unknown ids from the model are dropped (unit test with a fake model).
 - [ ] Hiding a video makes it disappear from suggestions without a manual re-index (integration of FR-5 + Rule 3).
-- [ ] 21st message of a day → 429 `AI_CHAT_DAILY_LIMIT` with `resetsAt` at 00:00 Asia/Ho_Chi_Minh; admins never get it.
-- [ ] Month-to-date cost ≥ cap → 503 `AI_CHAT_DISABLED`; not counted toward the quota.
-- [ ] Second concurrent message → 409 `AI_CHAT_BUSY`.
+- [ ] 21st message of a day → 429 `error.aiChat.dailyLimit` with `resetsAt` at 00:00 Asia/Ho_Chi_Minh; admins never get it.
+- [ ] Month-to-date cost ≥ cap → 503 `error.aiChat.disabled`; not counted toward the quota.
+- [ ] Second concurrent message → 409 `error.aiChat.busy`.
 - [ ] Closing the panel cancels the OpenAI call (verified with a fake upstream that records cancellation).
 - [ ] No chat text in DB tables or log lines (test on the log appender).
 - [ ] Retrieval query uses the HNSW index (EXPLAIN in an integration check) and returns ≤ 50 ms at 10,000 rows.

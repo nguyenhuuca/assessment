@@ -77,17 +77,17 @@ sequenceDiagram
     FE->>API: POST /ai-chat/messages
     API->>S: chat(user, request)
     alt message blank / > 2,000 chars / history > 6
-        S-->>FE: 400 AI_CHAT_MESSAGE_INVALID
+        S-->>FE: 400 error.aiChat.messageInvalid
     else feature off or month cost ≥ cap, or 8 streams running
-        S-->>FE: 503 AI_CHAT_DISABLED
+        S-->>FE: 503 error.aiChat.disabled
     else another stream of this user running
-        S-->>FE: 409 AI_CHAT_BUSY
+        S-->>FE: 409 error.aiChat.busy
     else quota used (role USER)
         S->>Q: checkQuota(user)
         Q->>DB: SELECT messages … today_VN
         DB-->>Q: 20
         Q-->>S: exhausted, resetsAt 00:00+07:00
-        S-->>FE: 429 AI_CHAT_DAILY_LIMIT {resetsAt}
+        S-->>FE: 429 error.aiChat.dailyLimit {resetsAt}
     end
     FE-->>FE: show error message (vi/en), refetch ['aiChat','quota']
 ```
@@ -108,10 +108,10 @@ sequenceDiagram
     S->>OA: chat completion (stream)
     alt OpenAI 5xx / 429 / no first token in 20 s
         OA-->>S: error / timeout
-        S-->>FE: 502 AI_CHAT_UPSTREAM_ERROR or 504 AI_CHAT_TIMEOUT (not counted)
+        S-->>FE: 502 error.aiChat.upstream or 504 error.aiChat.timeout (not counted)
     else error after first delta
         OA-->>S: partial deltas, then connection error
-        S-->>FE: event: error {"code":"AI_CHAT_UPSTREAM_ERROR"}
+        S-->>FE: event: error {"code":"error.aiChat.upstream"}
         S->>Q: record(user, +1, tokens so far)
     else user closes the panel
         FE->>FE: controller.abort()
@@ -124,34 +124,31 @@ sequenceDiagram
 
 ## 4. Keep embeddings in sync after a catalog change
 
-Any change of title, description, status, visibility or existence re-embeds after commit, using the existing `FeedCache` invalidation hook.
+Every catalog write path already calls `FeedCache.invalidate()` after commit. Its listeners get no video ids, so a new listener triggers a debounced sweep that re-embeds only the rows whose text hash or model changed.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor A as Admin
-    participant AV as AdminVideoServiceImpl (updateStatus / updateVisibility / edit / delete)
+    participant AV as AdminVideoServiceImpl (updateStatus, updateDetails, updateVisibility, deleteVideo)
     participant DB as PostgreSQL
     participant FC as FeedCache (AfterCommit invalidate + onInvalidate listeners)
-    participant E as VideoEmbeddingService (async worker)
+    participant E as VideoEmbeddingService (debounced sweep)
     participant OA as OpenAI embeddings
 
     A->>AV: change title / hide / delete video 48
-    AV->>DB: UPDATE / DELETE video_sources (transaction)
+    AV->>DB: UPDATE or DELETE video_sources (transaction)
     DB-->>AV: commit
     AV->>FC: invalidate() after commit
-    FC->>E: onInvalidate → enqueue(48)
-    E->>DB: SELECT title, desc, status, visibility FROM video_sources WHERE id=48
-    alt video deleted
-        Note over DB: video_embeddings row already removed (ON DELETE CASCADE)
-    else text hash or model changed
-        E->>OA: POST /v1/embeddings (title + "\n" + desc)
-        OA-->>E: vector[1536] + usage
-        E->>DB: UPSERT video_embeddings (model, dimensions, text_hash, embedding)
-        E->>DB: add cost to ai_chat_usage (user_id = 0, today)
-    else hidden / unpublished
-        Note over E: keep the row; retrieval filters status/visibility (Rule 2)
-    end
+    FC->>E: onInvalidate, scheduleSweep() 5 s debounce
+    Note over DB: hard delete removes the video_embeddings row (ON DELETE CASCADE)
+    E->>DB: SELECT videos with no embedding, changed text hash, or other model (LIMIT 50)
+    DB-->>E: [48]
+    E->>OA: POST /v1/embeddings (title + newline + desc)
+    OA-->>E: vector[1536] + usage
+    E->>DB: UPSERT video_embeddings (model, dimensions, text_hash, embedding)
+    E->>DB: add cost to ai_chat_usage (user_id = 0, today)
+    Note over E: hidden or unpublished rows keep their vector, retrieval filters them (Rule 2)
 ```
 
 ## 5. Backfill job and admin re-index
