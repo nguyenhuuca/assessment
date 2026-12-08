@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "2026-12-08-explore-filter-bar-mobile",
+  "date": "2026-12-08",
+  "mode": "headless",
+  "lite": true,
+  "issue": 109,
+  "pr": 110,
+  "result": "landed",
+  "gate1": "approved",
+  "rounds": { "plan": 1, "code": 1, "qa": 1 },
+  "verdicts": { "plan": "approve", "code": "approve" },
+  "codeReviewSkipped": false,
+  "blocking": 0,
+  "advisory": 5,
+  "locNonTest": 7,
+  "tests": { "passed": 6, "flaky": 0, "failed": 0 },
+  "costUsd": null
+}
