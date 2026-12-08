@@ -1,4 +1,6 @@
 import React from 'react'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import i18n from '../../../i18n/index.js'
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
@@ -43,6 +45,37 @@ describe('ExploreView reels grid', () => {
     const nav = renderView()
     fireEvent.click(tiles()[1])
     expect(nav).toHaveBeenCalledWith(2) // index of Clip 3 in the feed list
+  })
+})
+
+describe('Explore filter bar on mobile (CSS)', () => {
+  // jsdom ignores media queries, so read the stylesheet and check the mobile block directly
+  const css = readFileSync(resolve(__dirname, '../../../styles/index.css'), 'utf8')
+  const mobileBlock = () => {
+    const starts = [...css.matchAll(/@media \(max-width: 768px\) \{/g)].map(m => m.index)
+    for (const s of starts) {
+      let depth = 0, i = css.indexOf('{', s)
+      const begin = i
+      for (; i < css.length; i++) {
+        if (css[i] === '{') depth++
+        else if (css[i] === '}' && --depth === 0) break
+      }
+      const block = css.slice(begin, i)
+      if (block.includes('.explore-filter-bar')) return block
+    }
+    return ''
+  }
+
+  it('hides the no-op refine button and divider so the sort options fit the pill', () => {
+    const block = mobileBlock()
+    expect(block).toMatch(/\.explore-filter-refine,\s*\.explore-filter-divider\s*\{\s*display:\s*none;/)
+  })
+
+  it('lets the sort options shrink and scroll instead of spilling out', () => {
+    const block = mobileBlock()
+    expect(block).toMatch(/\.explore-filter-opts\s*\{[^}]*overflow-x:\s*auto/)
+    expect(block).toMatch(/\.explore-filter-opts\s*\{[^}]*min-width:\s*0/)
+    expect(block).toMatch(/\.explore-filter-opt\s*\{\s*font-size:\s*11px/)
   })
 })
 
