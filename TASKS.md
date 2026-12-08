@@ -856,5 +856,5 @@ Report: docs/reports/system-health-2026-11-08.md
 - [ ] **AC-4** Quota + cost: `AiChatQuotaService`, `GET /ai-chat/quota`, `POST /ai-chat/opened` — blocked by AC-1
 - [ ] **AC-5** `POST /ai-chat/messages` SSE: retrieval, prompt, marker parse, whitelist + re-check, events, abort, metrics — blocked by AC-2, AC-3, AC-4
 - [ ] **AC-6** Webapp: `sseStream` POST + error body, `api/aiChat.js`, `useAiChat`, `aiChat` i18n
-- [ ] **AC-7** Webapp: `AiChatPanel` + entry buttons, cards, quota line, errors, guest hint — blocked by AC-6
-- [ ] **AC-8** Rollout: nginx chat path out of `limit_conn`, backfill, flag on, smoke test, Grafana row, tech-strategy + ADR Accepted — blocked by AC-5, AC-7
+- [ ] **AC-7** Webapp: `AiChatPanel` + entry buttons, cards, quota line, errors; button only when `quota.enabled` (flag) — blocked by AC-6
+- [ ] **AC-8** Rollout: nginx chat path out of `limit_conn`, backfill, Harness flag `ai_video_chat_enabled` for the admin target group only, smoke test, Grafana row, tech-strategy + ADR Accepted — blocked by AC-5, AC-7

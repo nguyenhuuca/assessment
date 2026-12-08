@@ -26,8 +26,10 @@ A signed-in user sends a chat message describing what they want to watch. The se
 
 ## Business Rules
 
-### Rule 1 — Signed-in users only
-Only authenticated users (valid JWT, credentials version current) may call the chat endpoints. Guests get 401; the webapp shows the sign-in prompt.
+### Rule 1 — Signed-in users the feature flag targets
+Only authenticated users (valid JWT, credentials version current) **for whom the Harness flag `ai_video_chat_enabled` evaluates to true** may chat. The flag is checked per user through `FeatureFlagService.isEnabled(AppConstant.Flags.AI_VIDEO_CHAT, false)` (target identifier = the user's email), default **off**. Rollout v1: a Harness **target group listing the admin and super-admin emails** (option A, owner decision 2026-12-09; no role attribute is sent to Harness, so the group is maintained by hand when admins change). Guests get 401; signed-in users outside the target get 403 `error.aiChat.notEnabled`. The webapp shows the chat button only when `GET /ai-chat/quota` returns `enabled: true` (guests: hidden).
+
+The flag is evaluated **on the request thread before the SSE stream starts**: the streaming thread has no security context, so `FeatureFlagServiceImpl.currentUserId()` would return `"system"` there. `app.ai-chat.enabled` stays as a server-side kill switch (both must be on).
 
 ### Rule 2 — Suggestions come only from retrieved, playable videos
 The server retrieves the top **10** candidates (`app.ai-chat.top-k`) by cosine distance among videos with `status = 'PUBLISHED'` and `visibility <> 'HIDDEN'` that have an embedding for the current model. The model may reference only those ids. The server drops every id not in the candidate set, drops duplicates, keeps the model's order, and sends at most **5** cards (`app.ai-chat.max-suggestions`). A video without an embedding is never suggested.
@@ -78,7 +80,7 @@ System prompt (frozen): role, rules (only suggest from the candidate list, say p
 Scheduled job `ai-chat-embedding-sync` (registered in the job registry, cron default every 30 min) embeds rows that are missing, stale (hash/model differ) — batched (≤ 50 per run, ≤ 2 embedding calls/second). Admin endpoint triggers it for all videos or one video.
 
 ### FR-7: Webapp chat panel
-Entry point in the top bar (desktop) and the bottom nav / header (mobile). Panel with message list, input (Enter to send, Shift+Enter newline), "New chat", starter prompts, streamed text, video cards (existing card component, watched badge), quota line ("Còn 17 lượt hôm nay"), error states per error code. Guests see the button; tapping it opens the sign-in prompt.
+Entry point in the top bar (desktop) and the header (mobile), rendered only when the quota endpoint says `enabled: true` for the current user (Rule 1). Panel with message list, input (Enter to send, Shift+Enter newline), "New chat", starter prompts, streamed text, video cards (existing card component, watched badge), quota line ("Còn 17 lượt hôm nay"), error states per error code. Guests and users outside the flag target do not see the button.
 
 ### FR-8: Measurement
 Structured INFO log lines (contract for Grafana Loki, do not change without updating the board): `AI_CHAT message user=… candidates=… suggested=… inTok=… outTok=… firstTokenMs=… totalMs=…`, `AI_CHAT limit user=… code=…`, `AI_CHAT open video=… user=…` (from FR-9). Micrometer: `ai.chat.first_token` and `ai.chat.total` timers, `ai.chat.requests{outcome}` counter, `ai.chat.cost.usd` gauge (month to date).
@@ -135,6 +137,7 @@ data: {"remaining":17,"resetsAt":"2026-12-09T00:00:00+07:00"}
 |-------------|------|---------|-----------|
 | 400 | `error.aiChat.messageInvalid` | Message is empty or too long | `message` blank, any text > 2,000 chars, `history` > 6 items, role not `user`/`assistant` |
 | 401 | `error.auth.required` | Sign in to chat | Missing/invalid/revoked JWT |
+| 403 | `error.aiChat.notEnabled` | Chat is not available for your account | Flag `ai_video_chat_enabled` is false for this user (Rule 1) |
 | 409 | `error.aiChat.busy` | A reply is still in progress | Rule 7 |
 | 429 | `error.aiChat.dailyLimit` | Daily chat limit reached | Rule 4 (body includes `resetsAt`) |
 | 429 | rate-limit key (existing) | Too many requests | `@RateLimited` |
@@ -151,6 +154,8 @@ data: {"remaining":17,"resetsAt":"2026-12-09T00:00:00+07:00"}
 ```json
 { "status": "SUCCESS", "data": { "enabled": true, "exempt": false, "limit": 20, "used": 3, "remaining": 17, "resetsAt": "2026-12-09T00:00:00+07:00" } }
 ```
+
+`enabled` = kill switch on AND month cost below the cap AND the flag `ai_video_chat_enabled` is true for this user (Rule 1); the webapp shows the chat button only when it is true. The flag decides `enabled`, nothing else is returned to users outside the target.
 
 #### POST /v1/funny-app/ai-chat/opened
 
