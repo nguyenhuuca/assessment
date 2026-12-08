@@ -1660,12 +1660,17 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent-cyan); 
 
   .explore-filter-bar {
     bottom: 76px; /* above mobile nav */
-    padding: 8px 16px;
+    padding: 8px 12px;
     gap: 12px;
     max-width: calc(100vw - 32px);
   }
 
-  .explore-filter-opts { gap: 10px; }
+  /* The refine button does nothing yet and the pill is too narrow for it plus three sort labels */
+  .explore-filter-refine,
+  .explore-filter-divider { display: none; }
+
+  .explore-filter-opts { gap: 8px; overflow-x: auto; min-width: 0; }
+  .explore-filter-opt { font-size: 11px; }
 }
 
 /* ── Admin Dashboard ─────────────────────────────────────── */

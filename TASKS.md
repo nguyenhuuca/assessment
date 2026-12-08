@@ -842,3 +842,7 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **UC-1** `NotificationRepository.countUnreadCapped(userId, cap)` native `LIMIT` query + `UNREAD_CAP = 100`, replaces `countByUserIdAndReadAtIsNull`
 - [x] **UC-2** `NotificationServiceImpl.unreadCount` and `InMemorySsePublisher` (register + unreadChanged) use the capped count
 - [x] **UC-3** Tests updated (`InMemorySsePublisherTest`, `NotificationServiceImplTest`); qa-twice 44/44; owner: `EXPLAIN (ANALYZE)` check after deploy
+
+## Fix: Explore filter bar overflows on mobile (2026-12-08, issue #109, lite, no plan file)
+- [x] **FB-1** Mobile (<=768px) CSS: hide the no-op "Lọc" button and divider, tighter padding/gap, sort options shrink and scroll (`index.css`)
+- [x] **FB-2** CSS regression test in `ExploreView.test.jsx` (reads the 768px block; fails without FB-1); qa-twice 6/6
