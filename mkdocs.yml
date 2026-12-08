@@ -99,6 +99,7 @@ nav:
       - 0039 - DB Backup to Google Drive: adr/0039-db-backup-google-drive.md
       - 0040 - Gradle Build: adr/0040-gradle-build.md
       - 0043 - JDK 25 LTS: adr/0043-jdk-25-lts.md
+      - 0044 - AI Video Chat (pgvector): adr/0044-ai-video-chat-pgvector.md
 
   - PRD:
       - Hot Video Priority: prd/PRD-hot-video-priority.md
@@ -119,6 +120,7 @@ nav:
       - Spring Boot 4.1 Upgrade: prd/PRD-spring-boot-4-upgrade.md
       - Frontend Dependency Upgrade: prd/PRD-frontend-deps-upgrade.md
       - DB Backup to Google Drive: prd/PRD-db-backup-google-drive.md
+      - AI Video Chat: prd/PRD-ai-video-chat.md
 
   - Specs:
       - Overview: specs/index.md
@@ -132,6 +134,7 @@ nav:
       - Frontend Dependency Upgrade: specs/spec-frontend-deps-upgrade.md
       - Collection-Only Videos: specs/spec-collection-only-videos.md
       - DB Backup to Google Drive: specs/spec-db-backup-google-drive.md
+      - AI Video Chat: specs/spec-ai-video-chat.md
 
   - Sequence Diagrams:
       - Overview: sequence/index.md
@@ -154,6 +157,7 @@ nav:
       - Video Suggestions: sequence/sequence-video-suggestions.md
       - Watch History (v2): sequence/sequence-watch-history-v2.md
       - DB Backup to Google Drive: sequence/sequence-db-backup-google-drive.md
+      - AI Video Chat: sequence/sequence-ai-video-chat.md
 
   - Plans:
       - Gradle Migration: plans/plan-gradle-migration.md
