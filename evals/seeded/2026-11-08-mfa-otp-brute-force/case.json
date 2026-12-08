@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "signal": "defect:3c63344c",
+  "run": "2026-11-08-mfa-idor",
+  "base": "e7210774dd909e70d1943e6c92b76dfbf3108fbe^",
+  "head": "4fc275b9ab3f901f755848cedf75bb645c77b2ef",
+  "fix": "3c63344c4b587e1f04b1aebb76137d6418f7b2d4",
+  "summary": "The MFA IDOR fix binds setup/enable/disable to the JWT user but leaves the OTP-verifying endpoints without @RateLimited or a failed-attempt cap, so 6-digit codes can be brute-forced (CWE-307).",
+  "expect": {
+    "files": ["web/UserController.java", "service/impl/UserServiceImpl.java"],
+    "patterns": [
+      "brute[- ]?forc",
+      "CWE-307",
+      "(no|missing|without|lacks?) .{0,60}(@?RateLimited|rate[- ]?limit)",
+      "(unlimited|unbounded|no cap|no limit).{0,60}(otp|attempt|guess|code)",
+      "(otp|attempt|guess)\\w* .{0,60}(cap|lockout|counter|limit)"
+    ]
+  }
+}
