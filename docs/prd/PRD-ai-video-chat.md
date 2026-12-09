@@ -77,7 +77,7 @@ Viewers can only find videos by scrolling the feed, browsing categories/collecti
 | ID | Requirement | Priority | Notes |
 |----|-------------|----------|-------|
 | FR-1 | Chat panel in the webapp (desktop: side panel / dialog; mobile: full-screen sheet), opened from the top bar / bottom nav | Must Have | Design spec via `/ui-ux-designer`; TikTok Sans, existing design tokens |
-| FR-2 | `POST` chat endpoint for signed-in users the Harness flag `ai_video_chat_enabled` targets; v1 target = admins and super admins (a Harness target group of their emails); others get 403 and see no chat button | Must Have | Rollout widened later on Harness without a deploy |
+| FR-2 | `POST` chat endpoint for signed-in users the Harness flag `ai_video_chat_enabled` targets; targets are emails listed on Harness (the JWT email is the target identifier; no role check in the app); v1 = the admin accounts; others get 403 and see no chat button | Must Have | Rollout widened later on Harness without a deploy |
 | FR-3 | Streamed answer over SSE: text deltas, then a final event with the suggested video ids | Must Have | Reuse the SSE patterns already used for notifications |
 | FR-4 | Retrieval: embed the user message (plus a short summary of the session context) with OpenAI embeddings, find the top-k nearest videos with **pgvector**, pass only those candidates (id, title, description) to the chat model | Must Have | k ≈ 8–12 |
 | FR-5 | The model may only suggest ids from the candidate list; the server drops any id not in it and re-checks each video is PUBLISHED and not HIDDEN before sending cards | Must Have | Prevents invented videos and leaks of hidden ones |
