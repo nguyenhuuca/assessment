@@ -158,8 +158,9 @@ export default function AppShell() {
     navigate(pathFor('home', { videoId: id }))
   }
 
+  // Desktop keeps the docked chat open next to the player; the mobile sheet would cover the video, so it closes
   function openChatVideo(video) {
-    setChatOpen(false)
+    if (window.matchMedia?.('(max-width: 768px)').matches) setChatOpen(false)
     openFeedAt(video.id)
   }
 

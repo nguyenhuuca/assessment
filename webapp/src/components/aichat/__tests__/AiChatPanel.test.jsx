@@ -55,7 +55,9 @@ beforeEach(() => {
 describe('AiChatPanel', () => {
   it('shows starters when empty and the remaining quota line', async () => {
     const { container } = renderPanel()
-    expect(screen.getByRole('dialog', { name: 'Trợ lý video' })).toBeInTheDocument()
+    expect(screen.getByRole('complementary', { name: 'Trợ lý video' })).toBeInTheDocument()
+    // docked without a backdrop: nothing covers the page
+    expect(document.querySelector('.app-modal-backdrop')).toBeNull()
     expect(container.ownerDocument.querySelectorAll('.aichat-starter')).toHaveLength(3)
     expect(await screen.findByText(/17/)).toBeInTheDocument()
   })
@@ -148,12 +150,12 @@ describe('AiChatPanel', () => {
     expect(input()).not.toBeDisabled()
   })
 
-  it('X and backdrop call onClose; unmounting aborts the stream', () => {
+  it('X and Escape call onClose; unmounting aborts the stream', () => {
     const h = controlledSend()
     const { unmount, onClose } = renderPanel()
     typeAndEnter('hi')
     fireEvent.click(screen.getByRole('button', { name: 'Đóng' }))
-    fireEvent.click(document.querySelector('.aichat-backdrop'))
+    fireEvent.keyDown(window, { key: 'Escape' })
     expect(onClose).toHaveBeenCalledTimes(2)
     unmount()
     expect(h.signal.aborted).toBe(true)

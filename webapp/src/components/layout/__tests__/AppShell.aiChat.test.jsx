@@ -71,19 +71,39 @@ describe('AppShell AI chat entry', () => {
     expect(screen.queryAllByRole('button', { name: OPEN })).toHaveLength(0)
   })
 
-  it('enabled users open the panel; a card click opens the video and closes the panel', async () => {
+  it('enabled users open the docked panel; a card click opens the video and keeps the panel on desktop', async () => {
     aiChatApi.send.mockImplementationOnce(async (_r, opts) => {
       opts.onEvent({ event: 'videos', data: JSON.stringify({ items: [{ id: 48, title: 'Funny cat', viewCount: 1 }] }) })
     })
     renderShell()
     const buttons = await screen.findAllByRole('button', { name: OPEN })
     fireEvent.click(buttons[0])
-    expect(screen.getByRole('dialog', { name: 'Trợ lý video' })).toBeInTheDocument()
+    expect(screen.getByRole('complementary', { name: 'Trợ lý video' })).toBeInTheDocument()
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'cats' } })
     fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' })
     fireEvent.click(await screen.findByRole('button', { name: /Funny cat/ }))
     expect(aiChatApi.opened).toHaveBeenCalledWith(48)
-    expect(screen.queryByRole('dialog', { name: 'Trợ lý video' })).toBeNull()
+    expect(screen.getByRole('complementary', { name: 'Trợ lý video' })).toBeInTheDocument()
     expect(window.location.pathname).toContain('48')
+  })
+
+  it('on mobile a card click closes the sheet so the video is visible', async () => {
+    const mm = window.matchMedia
+    window.matchMedia = q => ({ matches: q.includes('max-width: 768px'), media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} })
+    try {
+      aiChatApi.send.mockImplementationOnce(async (_r, opts) => {
+        opts.onEvent({ event: 'videos', data: JSON.stringify({ items: [{ id: 49, title: 'Mobile cat', viewCount: 1 }] }) })
+      })
+      renderShell()
+      const buttons = await screen.findAllByRole('button', { name: OPEN })
+      fireEvent.click(buttons[0])
+      fireEvent.change(screen.getByRole('textbox'), { target: { value: 'cats' } })
+      fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' })
+      fireEvent.click(await screen.findByRole('button', { name: /Mobile cat/ }))
+      expect(screen.queryByRole('complementary', { name: 'Trợ lý video' })).toBeNull()
+      expect(window.location.pathname).toContain('49')
+    } finally {
+      window.matchMedia = mm
+    }
   })
 })

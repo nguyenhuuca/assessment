@@ -7,7 +7,10 @@ import { MAX_TEXT, useAiChat, useAiChatQuota } from '../../hooks/useAiChat.js'
 
 const STARTERS = ['funny', 'cats', 'new']
 
-/** Video assistant: centred dialog on desktop, full-screen sheet on mobile. Unmounting aborts the stream. */
+/**
+ * Video assistant docked on the right like the search panel, without a backdrop: the page stays visible and
+ * usable (desktop). On mobile it is a bottom sheet. Escape closes it; unmounting aborts the stream.
+ */
 export default function AiChatPanel({ onClose, onOpenVideo }) {
   const { t } = useTranslation('aiChat')
   const { turns, send, streaming, error, reset } = useAiChat()
@@ -19,6 +22,12 @@ export default function AiChatPanel({ onClose, onOpenVideo }) {
     const el = listRef.current
     if (el) el.scrollTop = el.scrollHeight
   }, [turns])
+
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
 
   function submit(value) {
     const message = value.trim()
@@ -44,8 +53,8 @@ export default function AiChatPanel({ onClose, onOpenVideo }) {
     : (typeof quota?.remaining === 'number' ? t('remaining', { count: quota.remaining }) : '')
 
   return (
-    <div className="app-modal-backdrop aichat-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
-      <div className="app-modal aichat-panel" role="dialog" aria-modal="true" aria-label={t('title')}>
+    <aside className="aichat-dock" aria-label={t('title')}>
+      <div className="aichat-panel">
         <ModalHeader icon="smart_toy" title={t('title')} subtitle={quotaLine} onClose={onClose} />
         <div className="aichat-list" ref={listRef}>
           {turns.length === 0 ? (
@@ -102,6 +111,6 @@ export default function AiChatPanel({ onClose, onOpenVideo }) {
           </button>
         </div>
       </div>
-    </div>
+    </aside>
   )
 }
