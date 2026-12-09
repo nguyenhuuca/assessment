@@ -1,8 +1,7 @@
-task: AI Video Chat (plan-ai-video-chat, /swarm-execute)
-status: in_progress
-progress: 40
-done: AC-0 pgvector image on prod be98c764; AC-6 webapp client f7a16307; AC-1 schema 1c3699cb; AC-2 OpenAiClient f46e53c5
-doing: AC-3 embedding sync; AC-4 quota; AC-7 chat panel (wave 2 workers)
-next: push wave 1 after owner approval; AC-5 chat endpoint after AC-3/AC-4; AC-8 rollout
+task: AI Video Chat (plan-ai-video-chat)
+status: done
+progress: 100
+done: AC-0 pgvector be98c764; AC-1..AC-7 code; AC-8 rollout admin-only (flag ai_video_chat_enabled) 9d0f2eb7
+next: follow-ups AC-F1..F5 in TASKS.md (cost gauge, first-token latency, suggestion quality)
 plan: docs/plans/plan-ai-video-chat.md
-updated: 2026-12-09 19:42
+updated: 2026-12-09 21:55
