@@ -85,6 +85,41 @@ describe('openStream', () => {
   })
 })
 
+describe('openStream POST and error bodies', () => {
+  it('defaults to GET without a body', async () => {
+    mockFetch.mockResolvedValueOnce({ ok: true, status: 200, body: null })
+    await openStream({ url: 'http://x/s' })
+    const opts = mockFetch.mock.calls[0][1]
+    expect(opts.method).toBe('GET')
+    expect(opts.body).toBeUndefined()
+    expect(opts.headers['Content-Type']).toBeUndefined()
+  })
+
+  it('sends a JSON body with method POST', async () => {
+    mockFetch.mockResolvedValueOnce({ ok: true, status: 200, body: null })
+    await openStream({ url: 'http://x/s', method: 'POST', body: { message: 'hi' } })
+    const opts = mockFetch.mock.calls[0][1]
+    expect(opts.method).toBe('POST')
+    expect(opts.body).toBe('{"message":"hi"}')
+    expect(opts.headers['Content-Type']).toBe('application/json')
+  })
+
+  it('throws code, message and resetsAt from a JSON error envelope', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: false, status: 429,
+      json: async () => ({ status: 'ERROR', error: { code: 'error.aiChat.dailyLimit', message: 'Daily limit', resetsAt: '2026-12-10T00:00:00+07:00' } }),
+    })
+    await expect(openStream({ url: 'http://x/s' })).rejects.toEqual({
+      message: 'Daily limit', status: 429, code: 'error.aiChat.dailyLimit', resetsAt: '2026-12-10T00:00:00+07:00',
+    })
+  })
+
+  it('keeps HTTP <status> when the body is not JSON', async () => {
+    mockFetch.mockResolvedValueOnce({ ok: false, status: 502, json: async () => { throw new Error('bad json') } })
+    await expect(openStream({ url: 'http://x/s' })).rejects.toEqual({ message: 'HTTP 502', status: 502 })
+  })
+})
+
 describe('openStream without TextDecoderStream', () => {
   it('falls back to TextDecoder', async () => {
     vi.stubGlobal('TextDecoderStream', undefined)

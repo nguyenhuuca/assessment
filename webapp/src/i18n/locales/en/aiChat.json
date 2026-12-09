@@ -1,0 +1,29 @@
+{
+  "title": "Video assistant",
+  "open": "Open video assistant",
+  "close": "Close",
+  "placeholder": "What do you feel like watching?",
+  "send": "Send",
+  "newChat": "New chat",
+  "thinking": "Thinking…",
+  "remaining_one": "{{count}} message left today",
+  "remaining_other": "{{count}} messages left today",
+  "unlimited": "No message limit",
+  "starters": {
+    "funny": "Suggest a short funny video",
+    "cats": "Videos about cats",
+    "new": "Anything new?"
+  },
+  "errors": {
+    "messageInvalid": "The message is empty or too long (2000 characters max).",
+    "authRequired": "Sign in to chat.",
+    "notEnabled": "Chat is not available for your account.",
+    "busy": "The previous reply is still in progress.",
+    "dailyLimit": "You have used all of today's messages. New ones arrive tomorrow.",
+    "disabled": "The assistant is temporarily unavailable.",
+    "upstream": "The assistant is unavailable, please try again.",
+    "timeout": "The assistant took too long, please try again.",
+    "rateLimited": "Too many requests, please try again shortly.",
+    "generic": "Something went wrong, please try again."
+  }
+}

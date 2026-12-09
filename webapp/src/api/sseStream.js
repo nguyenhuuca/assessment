@@ -46,13 +46,33 @@ function textStream(body) {
   }
 }
 
-export async function openStream({ url, headers = {}, signal, onEvent }) {
+/** Non-2xx: read the ResultErrorInfo envelope {status, error:{code,message,...}} when the body is JSON. */
+async function httpError(res) {
+  const err = { message: `HTTP ${res.status}`, status: res.status }
+  try {
+    const data = await res.json()
+    const e = data?.error
+    if (e?.code) err.code = e.code
+    if (e?.message) err.message = e.message
+    const resetsAt = e?.resetsAt ?? data?.resetsAt
+    if (resetsAt) err.resetsAt = resetsAt
+  } catch { /* empty or non-JSON body: keep HTTP <status> */ }
+  return err
+}
+
+export async function openStream({ url, method = 'GET', body, headers = {}, signal, onEvent }) {
+  const hasBody = body !== undefined
   const res = await fetch(url, {
-    method: 'GET',
-    headers: { Accept: 'text/event-stream', ...headers },
+    method,
+    headers: {
+      Accept: 'text/event-stream',
+      ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+      ...headers,
+    },
+    ...(hasBody ? { body: JSON.stringify(body) } : {}),
     signal,
   })
-  if (!res.ok) throw { message: `HTTP ${res.status}`, status: res.status }
+  if (!res.ok) throw await httpError(res)
   if (!res.body) return
 
   const reader = textStream(res.body)

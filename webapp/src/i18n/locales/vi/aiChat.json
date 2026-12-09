@@ -1,0 +1,28 @@
+{
+  "title": "Trợ lý video",
+  "open": "Mở trợ lý video",
+  "close": "Đóng",
+  "placeholder": "Bạn muốn xem gì hôm nay?",
+  "send": "Gửi",
+  "newChat": "Cuộc trò chuyện mới",
+  "thinking": "Đang suy nghĩ…",
+  "remaining_other": "Còn {{count}} lượt hôm nay",
+  "unlimited": "Không giới hạn lượt",
+  "starters": {
+    "funny": "Gợi ý video hài ngắn",
+    "cats": "Video về mèo",
+    "new": "Có video nào mới không?"
+  },
+  "errors": {
+    "messageInvalid": "Tin nhắn trống hoặc quá dài (tối đa 2000 ký tự).",
+    "authRequired": "Hãy đăng nhập để trò chuyện.",
+    "notEnabled": "Tính năng này chưa khả dụng cho tài khoản của bạn.",
+    "busy": "Câu trả lời trước vẫn đang được xử lý.",
+    "dailyLimit": "Bạn đã dùng hết lượt hôm nay. Lượt mới sẽ có vào ngày mai.",
+    "disabled": "Trợ lý tạm thời không khả dụng.",
+    "upstream": "Trợ lý đang gặp sự cố, vui lòng thử lại.",
+    "timeout": "Trợ lý phản hồi quá lâu, vui lòng thử lại.",
+    "rateLimited": "Bạn thao tác quá nhanh, vui lòng thử lại sau.",
+    "generic": "Có lỗi xảy ra, vui lòng thử lại."
+  }
+}

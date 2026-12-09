@@ -20,7 +20,7 @@ export function queryRetryDelay(attempt, err) {
   return Math.min(base * 2 ** attempt, 4000)
 }
 
-function createHeaders(extra = {}) {
+export function createHeaders(extra = {}) {
   const headers = {
     'Content-Type': 'application/json',
     'Accept-Language': i18n.language || 'en',
