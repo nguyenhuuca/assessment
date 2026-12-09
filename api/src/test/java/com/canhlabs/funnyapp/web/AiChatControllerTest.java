@@ -8,6 +8,7 @@ import com.canhlabs.funnyapp.exception.UnauthorizedException;
 import com.canhlabs.funnyapp.filter.JWTAuthenticationFilter;
 import com.canhlabs.funnyapp.filter.JwtProvider;
 import com.canhlabs.funnyapp.service.aichat.AiChatQuotaService;
+import com.canhlabs.funnyapp.service.aichat.AiChatService;
 import com.canhlabs.funnyapp.service.aichat.QuotaStatus;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,7 +35,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Real JWTAuthenticationFilter (JwtProvider mocked): proves /ai-chat is not public. */
@@ -72,6 +75,9 @@ class AiChatControllerTest {
 
     @MockitoBean
     AiChatQuotaService quotaService;
+
+    @MockitoBean
+    AiChatService aiChatService;
 
     @MockitoBean
     JwtProvider jwtProvider;
@@ -133,5 +139,34 @@ class AiChatControllerTest {
                     .contentType(MediaType.APPLICATION_JSON).content(body))
                     .andExpect(status().isBadRequest());
         }
+    }
+
+    @Test
+    void messages_guest_get401() throws Exception {
+        mockMvc.perform(post(BASE + "/messages").servletPath(BASE + "/messages")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"hi\"}"))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(aiChatService);
+    }
+
+    @Test
+    void messages_streamsWithNoBufferingHeaders() throws Exception {
+        when(aiChatService.stream(any(), any())).thenReturn(new org.springframework.web.servlet.mvc.method.annotation.SseEmitter());
+
+        mockMvc.perform(post(BASE + "/messages").servletPath(BASE + "/messages").header("Authorization", TOKEN)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"hi\"}"))
+                .andExpect(request().asyncStarted())
+                .andExpect(header().string("X-Accel-Buffering", "no"))
+                .andExpect(header().string("Cache-Control", "no-cache"));
+    }
+
+    @Test
+    void messages_serviceRefusal_isJsonErrorNotStream() throws Exception {
+        when(aiChatService.stream(any(), any())).thenThrow(
+                com.canhlabs.funnyapp.exception.CustomException.of(org.springframework.http.HttpStatus.CONFLICT, 409, "error.aiChat.busy"));
+
+        mockMvc.perform(post(BASE + "/messages").servletPath(BASE + "/messages").header("Authorization", TOKEN)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"hi\"}"))
+                .andExpect(status().isConflict());
     }
 }

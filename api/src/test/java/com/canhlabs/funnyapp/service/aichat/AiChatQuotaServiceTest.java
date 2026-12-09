@@ -205,6 +205,22 @@ class AiChatQuotaServiceTest {
     }
 
     @Test
+    void recordEmbedding_usesEmbeddingPriceAndNoMessageCount() {
+        service.recordEmbedding(7L, 1000);
+        verify(repo).increment(7L, TODAY, 0, 1000L, 0L, 20L);
+    }
+
+    @Test
+    void snapshot_ignoresFeatureFlag() {
+        when(flags.isEnabled(AppConstant.Flags.AI_VIDEO_CHAT, false)).thenReturn(false);
+        usage(4);
+        QuotaStatus s = service.snapshot(user);
+        assertThat(s.enabled()).isTrue();
+        assertThat(s.remaining()).isEqualTo(16);
+        assertThat(service.status(user).enabled()).isFalse();
+    }
+
+    @Test
     void monthCost_cachedFor60s_thenReloaded() {
         service.status(user);
         service.status(user);

@@ -61,11 +61,18 @@ public class AiChatQuotaService {
     /** Quota view for the caller; call on the request thread (the feature flag uses the request identity). */
     @Transactional(readOnly = true)
     public QuotaStatus status(UserDetailDto user) {
+        QuotaStatus s = snapshot(user);
+        boolean enabled = s.enabled() && featureFlagService.isEnabled(AppConstant.Flags.AI_VIDEO_CHAT, false);
+        return new QuotaStatus(enabled, s.exempt(), s.limit(), s.used(), s.remaining(), s.resetsAt());
+    }
+
+    /** Quota numbers without the feature flag, so a streaming thread (no request identity) can call it. */
+    @Transactional(readOnly = true)
+    public QuotaStatus snapshot(UserDetailDto user) {
         AppProperties.AiChat cfg = props.getAiChat();
         int limit = cfg.getDailyLimit();
         int used = usedToday(user.getId());
-        boolean enabled = cfg.isEnabled() && !capReached()
-                && featureFlagService.isEnabled(AppConstant.Flags.AI_VIDEO_CHAT, false);
+        boolean enabled = cfg.isEnabled() && !capReached();
         return new QuotaStatus(enabled, isExempt(user), limit, used, Math.max(0, limit - used), resetsAt());
     }
 
@@ -110,6 +117,14 @@ public class AiChatQuotaService {
     public void record(Long userId, boolean countMessage, long inTokens, long outTokens) {
         long cost = costMicroUsd(inTokens, outTokens);
         usageRepo.increment(userId, today(), countMessage ? 1 : 0, inTokens, outTokens, cost);
+        refreshMonthCost();
+    }
+
+    /** Adds the embedding tokens of one chat message to the user's day row, priced at the embedding rate. */
+    @Transactional
+    public void recordEmbedding(Long userId, long tokens) {
+        long cost = Math.round(tokens * props.getAiChat().getPrice().getEmbedding());
+        usageRepo.increment(userId, today(), 0, tokens, 0, cost);
         refreshMonthCost();
     }
 
