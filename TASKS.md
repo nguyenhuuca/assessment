@@ -854,7 +854,7 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **AC-2** `OpenAiClient` on JDK HttpClient: embeddings + streamed chat, timeouts, cancellation, usage (f46e53c5)
 - [x] **AC-3** Embedding sync: debounced sweep on `FeedCache.onInvalidate`, job `ai-chat-embedding-sync`, admin re-index — blocked by AC-1, AC-2 (599910b4; follow-up: rows that fail every time can block the batch)
 - [x] **AC-4** Quota + cost: `AiChatQuotaService`, `GET /ai-chat/quota`, `POST /ai-chat/opened` — blocked by AC-1 (ce565c46)
-- [ ] **AC-5** `POST /ai-chat/messages` SSE: retrieval, prompt, marker parse, whitelist + re-check, events, abort, metrics — blocked by AC-2, AC-3, AC-4
+- [x] **AC-5** `POST /ai-chat/messages` SSE: retrieval, prompt, marker parse, whitelist + re-check, events, abort, metrics — blocked by AC-2, AC-3, AC-4 (714aa507; upstream errors before the first delta arrive as an SSE error event, headers already sent)
 - [x] **AC-6** Webapp: `sseStream` POST + error body, `api/aiChat.js`, `useAiChat`, `aiChat` i18n (f7a16307)
 - [x] **AC-7** Webapp: `AiChatPanel` + entry buttons, cards, quota line, errors; button only when `quota.enabled` (flag) — blocked by AC-6 (8c127aa1; AppShell.routing test flaky under full-suite load, passes alone)
 - [ ] **AC-8** Rollout: nginx chat path out of `limit_conn`, backfill, Harness flag `ai_video_chat_enabled` for the admin target group only, smoke test, Grafana row, tech-strategy + ADR Accepted — blocked by AC-5, AC-7
