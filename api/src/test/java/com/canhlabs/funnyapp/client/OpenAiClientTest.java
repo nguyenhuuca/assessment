@@ -1,0 +1,329 @@
+package com.canhlabs.funnyapp.client;
+
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+import com.canhlabs.funnyapp.exception.OpenAiTimeoutException;
+import com.canhlabs.funnyapp.exception.OpenAiUpstreamException;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class OpenAiClientTest {
+
+    private static final String KEY = "sk-test-secret-key";
+    private static final List<OpenAiClient.ChatMessage> MSGS =
+            List.of(new OpenAiClient.ChatMessage("user", "super secret question"));
+
+    private HttpServer server;
+    private String base;
+    private final AtomicReference<String> auth = new AtomicReference<>();
+    private final AtomicReference<String> requestBody = new AtomicReference<>();
+    private final CountDownLatch release = new CountDownLatch(1);
+    private final JsonMapper mapper = JsonMapper.builder().build();
+
+    @BeforeEach
+    void start() throws IOException {
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.start();
+        base = "http://127.0.0.1:" + server.getAddress().getPort() + "/v1";
+    }
+
+    @AfterEach
+    void stop() {
+        release.countDown();
+        server.stop(0);
+    }
+
+    private OpenAiClient client(Duration firstToken, Duration total) {
+        return new OpenAiClient(HttpClient.newHttpClient(), mapper, KEY, base + "/", firstToken, total);
+    }
+
+    private OpenAiClient client() {
+        return client(Duration.ofSeconds(5), Duration.ofSeconds(10));
+    }
+
+    private void json(String path, int status, String body) {
+        server.createContext(path, ex -> {
+            record(ex);
+            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+            ex.getResponseHeaders().add("Content-Type", "application/json");
+            ex.sendResponseHeaders(status, bytes.length);
+            try (OutputStream os = ex.getResponseBody()) {
+                os.write(bytes);
+            }
+        });
+    }
+
+    private void record(HttpExchange ex) throws IOException {
+        auth.set(ex.getRequestHeaders().getFirst("Authorization"));
+        requestBody.set(new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+    }
+
+    private static void sse(OutputStream os, String data) throws IOException {
+        os.write(("data: " + data + "\n\n").getBytes(StandardCharsets.UTF_8));
+        os.flush();
+    }
+
+    private static String delta(String text) {
+        return "{\"choices\":[{\"delta\":{\"content\":\"" + text + "\"},\"finish_reason\":null}]}";
+    }
+
+    @Test
+    void embed_parsesVectorAndUsage_andSendsBearerKey() {
+        json("/v1/embeddings", 200,
+                "{\"data\":[{\"embedding\":[0.5,-1.0,2.25]}],\"usage\":{\"prompt_tokens\":7}}");
+
+        OpenAiClient.EmbeddingResult r = client().embed("text-embedding-3-small", "hello");
+
+        assertThat(r.vector()).containsExactly(0.5f, -1.0f, 2.25f);
+        assertThat(r.promptTokens()).isEqualTo(7);
+        assertThat(auth.get()).isEqualTo("Bearer " + KEY);
+        assertThat(requestBody.get()).contains("\"model\":\"text-embedding-3-small\"").contains("\"input\":\"hello\"");
+    }
+
+    @Test
+    void embed_upstreamStatus_isUpstreamException() {
+        json("/v1/embeddings", 429, "{}");
+
+        assertThatThrownBy(() -> client().embed("m", "x"))
+                .isInstanceOfSatisfying(OpenAiUpstreamException.class, e -> assertThat(e.getStatus()).isEqualTo(429));
+    }
+
+    @Test
+    void embed_emptyData_isUpstreamException() {
+        json("/v1/embeddings", 200, "{\"data\":[]}");
+
+        assertThatThrownBy(() -> client().embed("m", "x")).isInstanceOf(OpenAiUpstreamException.class);
+    }
+
+    @Test
+    void embed_connectionError_isUpstreamWithStatusZero() {
+        server.stop(0);
+
+        assertThatThrownBy(() -> client().embed("m", "x"))
+                .isInstanceOfSatisfying(OpenAiUpstreamException.class, e -> assertThat(e.getStatus()).isZero());
+    }
+
+    @Test
+    void embed_slowServer_timesOut() {
+        server.createContext("/v1/embeddings", ex -> {
+            try {
+                release.await(5, TimeUnit.SECONDS);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+            ex.close();
+        });
+
+        assertThatThrownBy(() -> client(Duration.ofSeconds(1), Duration.ofMillis(300)).embed("m", "x"))
+                .isInstanceOf(OpenAiTimeoutException.class);
+    }
+
+    @Test
+    void streamChat_deltasInOrder_usageAndDone() {
+        server.createContext("/v1/chat/completions", ex -> {
+            record(ex);
+            ex.getResponseHeaders().add("Content-Type", "text/event-stream");
+            ex.sendResponseHeaders(200, 0);
+            try (OutputStream os = ex.getResponseBody()) {
+                sse(os, "{\"choices\":[{\"delta\":{\"role\":\"assistant\"}}]}");
+                sse(os, delta("Hel"));
+                sse(os, delta("lo"));
+                sse(os, "{\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}");
+                sse(os, "{\"choices\":[],\"usage\":{\"prompt_tokens\":11,\"completion_tokens\":3}}");
+                sse(os, "[DONE]");
+            }
+        });
+        List<String> got = new ArrayList<>();
+
+        OpenAiClient.ChatResult r = client().streamChat("gpt-x", MSGS, 100, got::add, new OpenAiClient.StreamControl());
+
+        assertThat(got).containsExactly("Hel", "lo");
+        assertThat(r.promptTokens()).isEqualTo(11);
+        assertThat(r.completionTokens()).isEqualTo(3);
+        assertThat(r.finishReason()).isEqualTo("stop");
+        assertThat(r.cancelled()).isFalse();
+        assertThat(auth.get()).isEqualTo("Bearer " + KEY);
+        assertThat(requestBody.get()).contains("\"stream\":true").contains("\"include_usage\":true")
+                .contains("\"max_tokens\":100").contains("\"model\":\"gpt-x\"");
+    }
+
+    @Test
+    void streamChat_status500_isUpstream() {
+        json("/v1/chat/completions", 500, "{}");
+
+        assertThatThrownBy(() -> client().streamChat("m", MSGS, 10, d -> { }, new OpenAiClient.StreamControl()))
+                .isInstanceOfSatisfying(OpenAiUpstreamException.class, e -> assertThat(e.getStatus()).isEqualTo(500));
+    }
+
+    @Test
+    void streamChat_status429_isUpstream() {
+        json("/v1/chat/completions", 429, "{}");
+
+        assertThatThrownBy(() -> client().streamChat("m", MSGS, 10, d -> { }, new OpenAiClient.StreamControl()))
+                .isInstanceOfSatisfying(OpenAiUpstreamException.class, e -> assertThat(e.getStatus()).isEqualTo(429));
+    }
+
+    @Test
+    void streamChat_status400_isUpstream() {
+        json("/v1/chat/completions", 400, "{}");
+
+        assertThatThrownBy(() -> client().streamChat("m", MSGS, 10, d -> { }, new OpenAiClient.StreamControl()))
+                .isInstanceOfSatisfying(OpenAiUpstreamException.class, e -> assertThat(e.getStatus()).isEqualTo(400));
+    }
+
+    @Test
+    void streamChat_connectionError_isUpstream() {
+        server.stop(0);
+
+        assertThatThrownBy(() -> client().streamChat("m", MSGS, 10, d -> { }, new OpenAiClient.StreamControl()))
+                .isInstanceOfSatisfying(OpenAiUpstreamException.class, e -> assertThat(e.getStatus()).isZero());
+    }
+
+    @Test
+    void streamChat_slowFirstToken_timesOut() {
+        server.createContext("/v1/chat/completions", ex -> {
+            record(ex);
+            ex.sendResponseHeaders(200, 0);
+            OutputStream os = ex.getResponseBody();
+            os.flush();
+            try {
+                release.await(10, TimeUnit.SECONDS);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+            ex.close();
+        });
+        List<String> got = new ArrayList<>();
+        long t0 = System.nanoTime();
+
+        assertThatThrownBy(() -> client(Duration.ofMillis(400), Duration.ofSeconds(30))
+                .streamChat("m", MSGS, 10, got::add, new OpenAiClient.StreamControl()))
+                .isInstanceOf(OpenAiTimeoutException.class);
+
+        assertThat(got).isEmpty();
+        assertThat(Duration.ofNanos(System.nanoTime() - t0)).isLessThan(Duration.ofSeconds(5));
+    }
+
+    @Test
+    void streamChat_totalTimeoutAfterFirstToken_timesOut() {
+        server.createContext("/v1/chat/completions", ex -> {
+            record(ex);
+            ex.sendResponseHeaders(200, 0);
+            OutputStream os = ex.getResponseBody();
+            sse(os, delta("a"));
+            try {
+                release.await(10, TimeUnit.SECONDS);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+            ex.close();
+        });
+        List<String> got = new ArrayList<>();
+
+        assertThatThrownBy(() -> client(Duration.ofSeconds(5), Duration.ofMillis(700))
+                .streamChat("m", MSGS, 10, got::add, new OpenAiClient.StreamControl()))
+                .isInstanceOf(OpenAiTimeoutException.class);
+
+        assertThat(got).containsExactly("a");
+    }
+
+    @Test
+    void streamChat_cancel_stopsReadingAndReturns() throws Exception {
+        server.createContext("/v1/chat/completions", ex -> {
+            record(ex);
+            ex.sendResponseHeaders(200, 0);
+            OutputStream os = ex.getResponseBody();
+            try {
+                sse(os, delta("a"));
+                release.await(10, TimeUnit.SECONDS);
+                sse(os, delta("never"));
+            } catch (IOException | InterruptedException ignored) {
+                // client went away
+            }
+            ex.close();
+        });
+        OpenAiClient.StreamControl control = new OpenAiClient.StreamControl();
+        List<String> got = new ArrayList<>();
+        CountDownLatch first = new CountDownLatch(1);
+
+        Thread canceller = Thread.ofPlatform().start(() -> {
+            try {
+                first.await(5, TimeUnit.SECONDS);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+            control.cancel();
+        });
+        OpenAiClient.ChatResult r = client().streamChat("m", MSGS, 10, d -> {
+            got.add(d);
+            first.countDown();
+        }, control);
+        canceller.join();
+
+        assertThat(r.cancelled()).isTrue();
+        assertThat(got).containsExactly("a");
+    }
+
+    @Test
+    void streamChat_cancelledBeforeStart_returnsCancelled() {
+        server.createContext("/v1/chat/completions", ex -> {
+            record(ex);
+            ex.sendResponseHeaders(200, 0);
+            try {
+                release.await(10, TimeUnit.SECONDS);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+            ex.close();
+        });
+        OpenAiClient.StreamControl control = new OpenAiClient.StreamControl();
+        control.cancel();
+
+        OpenAiClient.ChatResult r = client().streamChat("m", MSGS, 10, d -> { }, control);
+
+        assertThat(r.cancelled()).isTrue();
+    }
+
+    @Test
+    void neitherKeyNorMessageContentIsLogged() {
+        Logger logger = (Logger) LoggerFactory.getLogger(OpenAiClient.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            json("/v1/chat/completions", 500, "{}");
+            json("/v1/embeddings", 429, "{}");
+            assertThatThrownBy(() -> client().streamChat("m", MSGS, 10, d -> { }, new OpenAiClient.StreamControl()))
+                    .isInstanceOf(OpenAiUpstreamException.class);
+            assertThatThrownBy(() -> client().embed("m", "super secret question"))
+                    .isInstanceOf(OpenAiUpstreamException.class);
+
+            assertThat(appender.list).isNotEmpty();
+            assertThat(appender.list).allSatisfy(e -> assertThat(e.getFormattedMessage())
+                    .doesNotContain(KEY).doesNotContain("super secret"));
+        } finally {
+            logger.detachAppender(appender);
+        }
+    }
+}
