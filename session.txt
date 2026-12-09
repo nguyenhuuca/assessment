@@ -1,7 +1,8 @@
-task: Load test 2h, 180 req/s mix + SePay webhooks confirming orders (Run 10)
-status: done
-progress: 100
-done: Run 10 soak 1.3M req 0.03% errors; 65913 orders paid via webhooks; report md + html
-next: owner: decide fix for unread-count seq scan (notifications) and nginx limit_conn 200; test data kept in prod DB
-plan: -
-updated: 2026-12-07 02:32
+task: AI Video Chat (plan-ai-video-chat, /swarm-execute)
+status: in_progress
+progress: 40
+done: AC-0 pgvector image on prod be98c764; AC-6 webapp client f7a16307; AC-1 schema 1c3699cb; AC-2 OpenAiClient f46e53c5
+doing: AC-3 embedding sync; AC-4 quota; AC-7 chat panel (wave 2 workers)
+next: push wave 1 after owner approval; AC-5 chat endpoint after AC-3/AC-4; AC-8 rollout
+plan: docs/plans/plan-ai-video-chat.md
+updated: 2026-12-09 19:42
