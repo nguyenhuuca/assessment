@@ -215,7 +215,7 @@ CREATE INDEX idx_ai_chat_usage_date ON ai_chat_usage (usage_date);
 
 ### Infrastructure
 
-The PostgreSQL container image changes from `postgres:17` to a pgvector-enabled image of the same major version (`pgvector/pgvector:pg17`) before the migration runs (backup + test restore first; ADR-0044 Validation).
+The PostgreSQL container image changes from `postgres:17` to a pgvector-enabled image of the same major version (`pgvector/pgvector:pg17-bookworm`) before the migration runs (backup + test restore first; ADR-0044 Validation).
 
 ---
 

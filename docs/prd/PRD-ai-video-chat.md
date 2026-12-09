@@ -128,7 +128,7 @@ Viewers can only find videos by scrolling the feed, browsing categories/collecti
 | Dependency | Owner | Status | Risk |
 |------------|-------|--------|------|
 | OpenAI API (chat completions + `text-embedding-3-small`), existing `GPT_KEY` | Owner | Key exists (`ChatGptServiceImpl`) | Med (cost, rate limits, outage) |
-| **pgvector** extension in the production PostgreSQL (container `my-postgres`, PostgreSQL 17) | Owner | Not installed; image must change to one that ships pgvector (e.g. `pgvector/pgvector:pg17`) or the extension added to the current image | Med (DB container change on prod: backup + restart) |
+| **pgvector** extension in the production PostgreSQL (container `my-postgres`, PostgreSQL 17) | Owner | Not installed; image must change to one that ships pgvector (e.g. `pgvector/pgvector:pg17-bookworm`) or the extension added to the current image | Med (DB container change on prod: backup + restart) |
 | Liquibase migration: `CREATE EXTENSION vector`, embedding column + index (HNSW, cosine) | Engineering | To do | Low |
 | Existing SSE infrastructure (notifications stream), JWT filter, `@RateLimited`, nginx `limit_conn` (SSE excluded only for the notifications path) | Engineering | Exists | Med: the chat stream path must be excluded from `limit_conn` like other streams |
 | Design spec for the chat panel | `/ui-ux-designer` | To do | Low |

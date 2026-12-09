@@ -34,7 +34,7 @@ New VM, same setup as today (Docker). Pin the image tag and bind only to localho
 docker run -d --name my-postgres --restart unless-stopped \
   -e POSTGRES_PASSWORD='<DB_PASS>' \
   -v pgdata:/var/lib/postgresql/data \
-  -p 127.0.0.1:5432:5432 postgres:17
+  -p 127.0.0.1:5432:5432 pgvector/pgvector:pg17-bookworm
 ```
 
 Then create the empty database:
@@ -96,4 +96,4 @@ The alert email names the code and gives a hint. The common cases:
 
 Check that the client is new enough: `pg_dump --version` must be ≥ `docker exec my-postgres postgres -V`.
 
-**Restore drill:** once per quarter (PRD Goal 3), run steps 1–5 into a scratch container (`docker run --rm -p 127.0.0.1:5433:5432 -e POSTGRES_PASSWORD=x postgres:17`) and note the date and the counts in `docs/tracking.md`.
+**Restore drill:** once per quarter (PRD Goal 3), run steps 1–5 into a scratch container (`docker run --rm -p 127.0.0.1:5433:5432 -e POSTGRES_PASSWORD=x pgvector/pgvector:pg17-bookworm`). Since 2026-12-09 the database uses the `vector` extension (ADR-0044): a restore target without pgvector fails at `CREATE EXTENSION vector`, so always use this image (bookworm, same glibc 2.36 as the data directory). and note the date and the counts in `docs/tracking.md`.
