@@ -850,11 +850,11 @@ Report: docs/reports/system-health-2026-11-08.md
 ## Feature: AI Video Chat (2026-12-08, [plan](docs/plans/plan-ai-video-chat.md), [spec](docs/specs/spec-ai-video-chat.md), [ADR-0044](docs/adr/0044-ai-video-chat-pgvector.md))
 
 - [x] **AC-0** Ops: prod Postgres → `pgvector/pgvector:pg17-bookworm` (PG 17.5 → 17.12, same glibc 2.36, same volume) on 2026-12-09: fresh backup + scratch restore (counts equal, vector + HNSW ok), cutover 107 s downtime, port 5432 published as before, host pg_dump 17.12 ok; old container `my-postgres-old-17.5` kept stopped for rollback
-- [ ] **AC-1** Schema + config: `video_embeddings` (HNSW), `ai_chat_usage`, job seed, `AppProperties.AiChat`, native repositories — push only after AC-0
-- [ ] **AC-2** `OpenAiClient` on JDK HttpClient: embeddings + streamed chat, timeouts, cancellation, usage
+- [x] **AC-1** Schema + config: `video_embeddings` (HNSW), `ai_chat_usage`, job seed, `AppProperties.AiChat`, native repositories — push only after AC-0 (1c3699cb, aliases 4730f909; SQL run on a scratch pgvector copy)
+- [x] **AC-2** `OpenAiClient` on JDK HttpClient: embeddings + streamed chat, timeouts, cancellation, usage (f46e53c5)
 - [ ] **AC-3** Embedding sync: debounced sweep on `FeedCache.onInvalidate`, job `ai-chat-embedding-sync`, admin re-index — blocked by AC-1, AC-2
 - [ ] **AC-4** Quota + cost: `AiChatQuotaService`, `GET /ai-chat/quota`, `POST /ai-chat/opened` — blocked by AC-1
 - [ ] **AC-5** `POST /ai-chat/messages` SSE: retrieval, prompt, marker parse, whitelist + re-check, events, abort, metrics — blocked by AC-2, AC-3, AC-4
-- [ ] **AC-6** Webapp: `sseStream` POST + error body, `api/aiChat.js`, `useAiChat`, `aiChat` i18n
+- [x] **AC-6** Webapp: `sseStream` POST + error body, `api/aiChat.js`, `useAiChat`, `aiChat` i18n (f7a16307)
 - [ ] **AC-7** Webapp: `AiChatPanel` + entry buttons, cards, quota line, errors; button only when `quota.enabled` (flag) — blocked by AC-6
 - [ ] **AC-8** Rollout: nginx chat path out of `limit_conn`, backfill, Harness flag `ai_video_chat_enabled` for the admin target group only, smoke test, Grafana row, tech-strategy + ADR Accepted — blocked by AC-5, AC-7
