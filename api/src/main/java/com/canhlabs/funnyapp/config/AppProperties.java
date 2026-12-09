@@ -53,6 +53,7 @@ public class AppProperties {
     private WatchHistory watchHistory = new WatchHistory();
     private Hls hls = new Hls();
     private Backup backup = new Backup();
+    private AiChat aiChat = new AiChat();
     private Warmup warmup = new Warmup();
 
     @PostConstruct
@@ -102,6 +103,33 @@ public class AppProperties {
             private int daily = 7;
             private int weekly = 4;
             private int monthly = 12;
+        }
+    }
+
+    /** AI Video Chat (ADR-0044): {@code app.ai-chat.*}. */
+    @Getter
+    @Setter
+    public static class AiChat {
+        private boolean enabled = false;
+        private String chatModel = "gpt-4o-mini";
+        private String embeddingModel = "text-embedding-3-small";
+        private int dimensions = 1536;
+        private int topK = 10;
+        private int maxSuggestions = 5;
+        private int dailyLimit = 20;
+        private int monthlyBudgetUsd = 10;
+        private int maxStreams = 8;
+        private Duration firstTokenTimeout = Duration.ofSeconds(20);
+        private Duration totalTimeout = Duration.ofSeconds(60);
+        private Price price = new Price();
+
+        /** USD per 1M tokens, used for the cost estimate. */
+        @Getter
+        @Setter
+        public static class Price {
+            private double chatInput = 0.15;
+            private double chatOutput = 0.60;
+            private double embedding = 0.02;
         }
     }
 

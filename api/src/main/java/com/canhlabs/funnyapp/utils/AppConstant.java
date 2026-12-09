@@ -36,6 +36,8 @@ public class AppConstant {
 
         public static final String PERMISSION_ENFORCEMENT = "permission_enforcement_enabled";
         public static final String HLS_STREAMING = "hls_streaming_enabled";
+        /** AI Video Chat (ADR-0044); admin-only rollout. */
+        public static final String AI_VIDEO_CHAT = "ai_video_chat_enabled";
         /** New payment orders (key predates ADR-0038 and is kept so the Harness flag does not move). */
         public static final String PAYMENTS = "sepay_payments_enabled";
         /** Missed-webhook recovery job (PAY-5); off by default, needs the provider API token as well. */

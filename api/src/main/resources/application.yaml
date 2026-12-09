@@ -194,6 +194,22 @@ app:
   hls:
     min-free-disk-bytes: ${HLS_MIN_FREE_DISK_BYTES:1073741824}
     timeout: ${HLS_TIMEOUT:10m}
+  ai-chat:
+    enabled: ${AI_CHAT_ENABLED:false}
+    chat-model: ${AI_CHAT_MODEL:gpt-4o-mini}
+    embedding-model: ${AI_CHAT_EMBEDDING_MODEL:text-embedding-3-small}
+    dimensions: ${AI_CHAT_DIMENSIONS:1536}
+    top-k: ${AI_CHAT_TOP_K:10}
+    max-suggestions: ${AI_CHAT_MAX_SUGGESTIONS:5}
+    daily-limit: ${AI_CHAT_DAILY_LIMIT:20}
+    monthly-budget-usd: ${AI_CHAT_MONTHLY_BUDGET_USD:10}
+    max-streams: ${AI_CHAT_MAX_STREAMS:8}
+    first-token-timeout: ${AI_CHAT_FIRST_TOKEN_TIMEOUT:20s}
+    total-timeout: ${AI_CHAT_TOTAL_TIMEOUT:60s}
+    price:
+      chat-input: ${AI_CHAT_PRICE_CHAT_INPUT:0.15}
+      chat-output: ${AI_CHAT_PRICE_CHAT_OUTPUT:0.60}
+      embedding: ${AI_CHAT_PRICE_EMBEDDING:0.02}
   video-suggestion:
     daily-limit: ${VIDEO_SUGGESTION_DAILY_LIMIT:5}
   watch-history:
