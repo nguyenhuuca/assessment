@@ -102,6 +102,64 @@ class OpenAiClientTest {
     }
 
     @Test
+    void describeImage_sendsImagePartWithLowDetail_andParsesTextAndUsage() {
+        json("/v1/chat/completions", 200,
+                "{\"choices\":[{\"message\":{\"content\":\"  Núi sương  \"}}],"
+                        + "\"usage\":{\"prompt_tokens\":120,\"completion_tokens\":30}}");
+
+        OpenAiClient.VisionResult r = client().describeImage("gpt-4o-mini", "sys", "Title: X",
+                "data:image/jpeg;base64,AAAA", 220);
+
+        assertThat(r).isEqualTo(new OpenAiClient.VisionResult("Núi sương", 120, 30));
+        assertThat(auth.get()).isEqualTo("Bearer " + KEY);
+        assertThat(requestBody.get())
+                .contains("\"type\":\"image_url\"")
+                .contains("\"url\":\"data:image/jpeg;base64,AAAA\"")
+                .contains("\"detail\":\"low\"")
+                .contains("\"max_tokens\":220")
+                .doesNotContain("\"stream\"");
+    }
+
+    @Test
+    void describeImage_upstreamStatus_isUpstreamException() {
+        json("/v1/chat/completions", 400, "{}");
+
+        assertThatThrownBy(() -> client().describeImage("m", "s", "u", "data:x", 10))
+                .isInstanceOfSatisfying(OpenAiUpstreamException.class, e -> assertThat(e.getStatus()).isEqualTo(400));
+    }
+
+    @Test
+    void describeImage_emptyText_isUpstreamException() {
+        json("/v1/chat/completions", 200, "{\"choices\":[{\"message\":{\"content\":\" \"}}]}");
+
+        assertThatThrownBy(() -> client().describeImage("m", "s", "u", "data:x", 10))
+                .isInstanceOf(OpenAiUpstreamException.class);
+    }
+
+    @Test
+    void describeImage_connectionError_isUpstreamWithStatusZero() {
+        server.stop(0);
+
+        assertThatThrownBy(() -> client().describeImage("m", "s", "u", "data:x", 10))
+                .isInstanceOfSatisfying(OpenAiUpstreamException.class, e -> assertThat(e.getStatus()).isZero());
+    }
+
+    @Test
+    void describeImage_slowServer_timesOut() {
+        server.createContext("/v1/chat/completions", ex -> {
+            try {
+                release.await(5, TimeUnit.SECONDS);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+            ex.close();
+        });
+
+        assertThatThrownBy(() -> client(Duration.ofSeconds(5), Duration.ofMillis(300))
+                .describeImage("m", "s", "u", "data:x", 10)).isInstanceOf(OpenAiTimeoutException.class);
+    }
+
+    @Test
     void embed_upstreamStatus_isUpstreamException() {
         json("/v1/embeddings", 429, "{}");
 

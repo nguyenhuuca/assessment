@@ -149,9 +149,12 @@ public class AppScheduler implements ApplicationRunner {
         dbBackupService.run(BackupTier.MONTHLY);
     }
 
-    /** Embeds new and changed videos for AI Video Chat (ADR-0044); a failing row is skipped inside the service. */
+    /**
+     * Writes missing thumbnail summaries, then embeds new and changed videos for AI Video Chat (ADR-0044); a failing
+     * row is skipped inside the services.
+     */
     public void aiChatEmbeddingSync() {
-        VideoEmbeddingService.SyncResult r = videoEmbeddingService.syncStale(50);
+        VideoEmbeddingService.SyncResult r = videoEmbeddingService.syncBatch(50);
         log.info("AI chat embedding sync embedded {} video(s), {} failed", r.embedded(), r.failed());
     }
 

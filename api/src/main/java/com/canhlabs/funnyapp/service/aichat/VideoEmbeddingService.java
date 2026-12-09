@@ -20,7 +20,8 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Keeps {@code video_embeddings} in step with the catalog (ADR-0044, FR-5/FR-6): embeds videos whose row is missing,
- * built by another model or from older text. Titles and descriptions are never logged. The cost lands on the system
+ * built by another model or from older text. Each sweep first writes missing thumbnail summaries
+ * ({@link VideoSummaryService}), which join the embedded text. Titles, descriptions and summaries are never logged. The cost lands on the system
  * row (user 0) of {@code ai_chat_usage}.
  */
 @Slf4j
@@ -40,6 +41,7 @@ public class VideoEmbeddingService {
     private final AiChatUsageRepository usage;
     private final OpenAiClient openAi;
     private final AppProperties props;
+    private final VideoSummaryService summaries;
 
     /** Quiet period after the last feed invalidation before a sweep starts. */
     long debounceMillis = 5_000;
@@ -51,18 +53,20 @@ public class VideoEmbeddingService {
 
     public VideoEmbeddingService(VideoEmbeddingRepository embeddings, VideoSourceRepository videos,
                                  AiChatUsageRepository usage, OpenAiClient openAi, AppProperties props,
-                                 FeedCache feedCache) {
+                                 FeedCache feedCache, VideoSummaryService summaries) {
         this.embeddings = embeddings;
         this.videos = videos;
         this.usage = usage;
         this.openAi = openAi;
         this.props = props;
+        this.summaries = summaries;
         feedCache.onInvalidate(this::scheduleSweep);
     }
 
     /** Text that is embedded and hashed; must match the SQL formula in {@code VideoEmbeddingRepository.findStale}. */
-    static String textOf(String title, String description) {
-        return (title == null ? "" : title) + "\n" + (description == null ? "" : description);
+    static String textOf(String title, String description, String summary) {
+        return (title == null ? "" : title) + "\n" + (description == null ? "" : description)
+                + "\n" + (summary == null ? "" : summary);
     }
 
     static String sha256Hex(String text) {
@@ -103,7 +107,7 @@ public class VideoEmbeddingService {
                 pause();
             }
             first = false;
-            if (embedOne(row.getVideoId(), textOf(row.getTitle(), row.getDescription()))) {
+            if (embedOne(row.getVideoId(), textOf(row.getTitle(), row.getDescription(), row.getSummary()))) {
                 embedded++;
             } else {
                 failed++;
@@ -115,8 +119,15 @@ public class VideoEmbeddingService {
         return new SyncResult(embedded, failed);
     }
 
+    /** One batch for the scheduled job: thumbnail summaries first, so the embeddings that follow include them. */
+    public SyncResult syncBatch(int limit) {
+        summaries.syncMissing(limit, this::pause);
+        return syncStale(limit);
+    }
+
     /**
-     * Admin re-index: one video is force re-embedded, all videos have their embeddings dropped so the sweep rebuilds them.
+     * Admin re-index: one video loses its summary and embedding, all videos lose their embeddings (summaries are kept);
+     * the sweep then rebuilds what is missing.
      *
      * @return the number of videos queued
      */
@@ -129,8 +140,9 @@ public class VideoEmbeddingService {
             if (video.isEmpty()) {
                 return 0;
             }
-            String text = textOf(video.get().getTitle(), video.get().getDesc());
-            Thread.startVirtualThread(() -> embedOne(videoId, text));
+            summaries.forget(videoId);
+            embeddings.deleteById(videoId);
+            Thread.startVirtualThread(this::sweepAll);
             return 1;
         }
         long total = videos.count();
@@ -163,6 +175,10 @@ public class VideoEmbeddingService {
 
     private void sweepAll() {
         try {
+            VideoSummaryService.SyncResult s;
+            do {
+                s = summaries.syncMissing(SWEEP_BATCH, this::pause);
+            } while (s.written() > 0 && s.written() + s.failed() >= SWEEP_BATCH);
             SyncResult r;
             do {
                 r = syncStale(SWEEP_BATCH);

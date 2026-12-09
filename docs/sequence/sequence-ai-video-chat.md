@@ -134,17 +134,27 @@ sequenceDiagram
     participant DB as PostgreSQL
     participant FC as FeedCache (AfterCommit invalidate + onInvalidate listeners)
     participant E as VideoEmbeddingService (debounced sweep)
-    participant OA as OpenAI embeddings
+    participant SS as VideoSummaryService
+    participant IMG as Image host (app.image-url)
+    participant OA as OpenAI (vision + embeddings)
 
     A->>AV: change title / hide / delete video 48
     AV->>DB: UPDATE or DELETE video_sources (transaction)
     DB-->>AV: commit
     AV->>FC: invalidate() after commit
     FC->>E: onInvalidate, scheduleSweep() 5 s debounce
-    Note over DB: hard delete removes the video_embeddings row (ON DELETE CASCADE)
+    Note over DB: hard delete removes the video_embeddings and video_ai_summaries rows (ON DELETE CASCADE)
+    E->>SS: syncMissing(50)
+    SS->>DB: SELECT videos with no summary, other vision model, or another thumbnail_path (LIMIT 50)
+    DB-->>SS: [48]
+    SS->>IMG: GET thumbnail (https, same host only, no redirect, image ≤ 2 MB)
+    IMG-->>SS: image/jpeg
+    SS->>OA: POST /v1/chat/completions (gpt-4o-mini, title + image data URL, detail low)
+    OA-->>SS: short Vietnamese description + keywords + usage
+    SS->>DB: UPSERT video_ai_summaries (summary ≤ 600 chars, model, thumbnail_ref) + cost (user_id = 0)
     E->>DB: SELECT videos with no embedding, changed text hash, or other model (LIMIT 50)
     DB-->>E: [48]
-    E->>OA: POST /v1/embeddings (title + newline + desc)
+    E->>OA: POST /v1/embeddings (title + newline + desc + newline + summary)
     OA-->>E: vector[1536] + usage
     E->>DB: UPSERT video_embeddings (model, dimensions, text_hash, embedding)
     E->>DB: add cost to ai_chat_usage (user_id = 0, today)
@@ -166,10 +176,10 @@ sequenceDiagram
     participant OA as OpenAI embeddings
 
     alt scheduled run
-        J->>E: syncBatch(limit 50)
+        J->>E: syncBatch(limit 50): thumbnail summaries first (diagram 4), then embeddings
     else admin re-index
         A->>AC: POST /admin/ai-chat/reindex {videoId?}
-        AC->>E: enqueue(all or one) — 202 {queued}
+        AC->>E: enqueue(all or one) — 202 {queued}; one video also drops its summary and embedding
     end
     E->>DB: SELECT videos with no embedding, or text_hash/model differing (LIMIT 50)
     DB-->>E: rows

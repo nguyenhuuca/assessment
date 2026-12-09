@@ -63,12 +63,12 @@ class AppSchedulerTest {
 
     @Test
     void aiChatEmbeddingSync_syncsFiftyStaleVideos() {
-        when(videoEmbeddingService.syncStale(50))
+        when(videoEmbeddingService.syncBatch(50))
                 .thenReturn(new com.canhlabs.funnyapp.service.aichat.VideoEmbeddingService.SyncResult(2, 1));
 
         scheduler.aiChatEmbeddingSync();
 
-        verify(videoEmbeddingService).syncStale(50);
+        verify(videoEmbeddingService).syncBatch(50);
     }
 
     @Test

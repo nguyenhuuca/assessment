@@ -121,6 +121,7 @@ class AiChatServiceImplTest {
         when(r.getVideoId()).thenReturn(id);
         when(r.getTitle()).thenReturn(title);
         when(r.getDescription()).thenReturn("x".repeat(500));
+        when(r.getSummary()).thenReturn("y".repeat(500));
         return r;
     }
 
@@ -295,7 +296,8 @@ class AiChatServiceImplTest {
         List<OpenAiClient.ChatMessage> msgs = cap.getValue();
         assertThat(msgs.get(0).content()).isEqualTo(AiChatPrompt.SYSTEM).doesNotContain("third");
         assertThat(msgs.get(1).role()).isEqualTo("system");
-        assertThat(msgs.get(1).content()).contains("id: 1").contains("title: Cats").doesNotContain("x".repeat(301));
+        assertThat(msgs.get(1).content()).contains("id: 1").contains("title: Cats").doesNotContain("x".repeat(301))
+                .contains("thumbnail: " + "y".repeat(300)).doesNotContain("y".repeat(301));
         assertThat(msgs.stream().skip(2).map(OpenAiClient.ChatMessage::role))
                 .containsExactly("user", "assistant", "user", "user");
         assertThat(msgs.stream().filter(m -> "system".equals(m.role())).map(OpenAiClient.ChatMessage::content))

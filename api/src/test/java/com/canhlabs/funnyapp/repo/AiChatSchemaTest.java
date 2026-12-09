@@ -79,7 +79,22 @@ class AiChatSchemaTest {
         String q = query(VideoEmbeddingRepository.class, "findStale");
         assertThat(q).contains("e.video_id IS NULL").contains("e.model <> :model");
         assertThat(q).contains("e.text_hash <> encode(sha256(convert_to(coalesce(v.title,'') || E'\\n' "
-                + "|| coalesce(v.description,''),'UTF8')),'hex')");
+                + "|| coalesce(v.description,'') || E'\\n' || coalesce(s.summary,''),'UTF8')),'hex')");
+        assertThat(q).contains("LEFT JOIN video_ai_summaries s ON s.video_id = v.id");
+    }
+
+    @Test
+    void nearest_returnsTheThumbnailSummary() {
+        String q = query(VideoEmbeddingRepository.class, "nearest");
+        assertThat(q).contains("s.summary AS \"summary\"").contains("LEFT JOIN video_ai_summaries s ON s.video_id = v.id");
+    }
+
+    @Test
+    void summaries_findMissingCoversModelAndThumbnailChange_andUpsertIsAtomic() {
+        String q = query(VideoAiSummaryRepository.class, "findMissing");
+        assertThat(q).contains("s.video_id IS NULL OR s.model <> :model OR s.thumbnail_ref <> v.thumbnail_path")
+                .contains("v.thumbnail_path IS NOT NULL").contains("LIMIT :limit");
+        assertThat(query(VideoAiSummaryRepository.class, "upsert")).contains("ON CONFLICT (video_id) DO UPDATE");
     }
 
     @Test

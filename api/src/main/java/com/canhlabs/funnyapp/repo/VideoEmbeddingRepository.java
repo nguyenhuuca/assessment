@@ -20,6 +20,9 @@ public interface VideoEmbeddingRepository extends JpaRepository<VideoEmbedding, 
 
         String getDescription();
 
+        /** AI summary of the thumbnail, or null when none was written yet. */
+        String getSummary();
+
         Double getDistance();
     }
 
@@ -31,14 +34,17 @@ public interface VideoEmbeddingRepository extends JpaRepository<VideoEmbedding, 
 
         String getDescription();
 
+        String getSummary();
+
         String getTextHash();
     }
 
     @Query(value = """
-            SELECT v.id AS "videoId", v.title AS "title", v.description AS "description",
+            SELECT v.id AS "videoId", v.title AS "title", v.description AS "description", s.summary AS "summary",
                    e.embedding <=> CAST(:vec AS vector) AS "distance"
               FROM video_embeddings e
               JOIN video_sources v ON v.id = e.video_id
+              LEFT JOIN video_ai_summaries s ON s.video_id = v.id
              WHERE e.model = :model AND v.status = 'PUBLISHED' AND v.visibility <> 'HIDDEN'
              ORDER BY e.embedding <=> CAST(:vec AS vector)
              LIMIT :limit
@@ -58,14 +64,15 @@ public interface VideoEmbeddingRepository extends JpaRepository<VideoEmbedding, 
                @Param("hash") String hash, @Param("vec") String vec);
 
     @Query(value = """
-            SELECT v.id AS "videoId", v.title AS "title", v.description AS "description",
-                   encode(sha256(convert_to(coalesce(v.title,'') || E'\\n' || coalesce(v.description,''),'UTF8')),'hex')
+            SELECT v.id AS "videoId", v.title AS "title", v.description AS "description", s.summary AS "summary",
+                   encode(sha256(convert_to(coalesce(v.title,'') || E'\\n' || coalesce(v.description,'') || E'\\n' || coalesce(s.summary,''),'UTF8')),'hex')
                        AS "textHash"
               FROM video_sources v
               LEFT JOIN video_embeddings e ON e.video_id = v.id
+              LEFT JOIN video_ai_summaries s ON s.video_id = v.id
              WHERE e.video_id IS NULL
                 OR e.model <> :model
-                OR e.text_hash <> encode(sha256(convert_to(coalesce(v.title,'') || E'\\n' || coalesce(v.description,''),'UTF8')),'hex')
+                OR e.text_hash <> encode(sha256(convert_to(coalesce(v.title,'') || E'\\n' || coalesce(v.description,'') || E'\\n' || coalesce(s.summary,''),'UTF8')),'hex')
              ORDER BY v.id
              LIMIT :limit
             """, nativeQuery = true)

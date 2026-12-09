@@ -108,6 +108,23 @@ Send all PUBLISHED titles/descriptions to the chat model and let it pick.
 - *Embeddings drift from source text* (missed hook) → `text_hash` on each row plus a nightly job that re-embeds rows whose hash differs or whose model changed.
 - *Vector search CPU on the single vCPU* → chat is rate-limited per user and globally; HNSW keeps queries in milliseconds.
 
+### Amendment 2026-12-10: thumbnail summaries join the embedded text
+
+Half of the catalog has no description, so many vectors carried only a short title (AC-F3). Each video now also gets a
+short AI-written description of its thumbnail, stored in a second side table `video_ai_summaries` (video_id, summary,
+model, thumbnail_ref). The embedded and hashed text becomes `title + "\n" + description + "\n" + summary`, and the
+summary is shown to the chat model as a `thumbnail:` line of each candidate.
+
+- **Data routing:** thumbnails (public images of public videos) are sent to OpenAI (`gpt-4o-mini`, `detail: low`) as
+  base64 data URLs, with the title. No user data is sent. The server downloads a thumbnail only over https from the host
+  of `app.image-url`, without redirects, image types only, at most 2 MB (SSRF guard).
+- **Freshness:** a summary is rewritten when it is missing, the vision model changed, or `thumbnail_path` changed;
+  a changed summary changes the text hash, so the embedding is rebuilt by the same sweep.
+- **Cost:** about 3,000 input tokens per image at `detail: low`, written once per thumbnail; counted on the system row of
+  `ai_chat_usage`. Kill switch: `AI_CHAT_SUMMARY_ENABLED=false`.
+- **Prompt injection:** the vision prompt treats text in the image and the title as data; summaries are capped at 600
+  characters and only ever reach the model inside the delimited candidate block.
+
 ---
 
 ## Validation
@@ -137,3 +154,4 @@ Send all PUBLISHED titles/descriptions to the chat model and let it pick.
 |------|--------|--------|
 | 2026-12-08 | nguyenhuuca + Claude Code | Initial draft: pgvector side table chosen over ChromaDB, a column on `video_sources`, and catalog-in-prompt |
 | 2026-12-09 | nguyenhuuca + Claude Code | Accepted: prod on `pgvector/pgvector:pg17-bookworm` (bookworm keeps glibc 2.36), migrations applied, 70/70 videos embedded; HNSW p95 check at 10k rows still open |
+| 2026-12-10 | nguyenhuuca + Claude Code | Amendment: AI thumbnail summaries (`video_ai_summaries`) join the embedded text; thumbnails go to OpenAI vision (AC-F3) |

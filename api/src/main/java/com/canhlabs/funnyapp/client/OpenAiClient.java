@@ -35,7 +35,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 /**
- * OpenAI REST client on the JDK HttpClient: embeddings and streamed (SSE) chat completions.
+ * OpenAI REST client on the JDK HttpClient: embeddings, streamed (SSE) chat completions and one-shot image description.
  * Neither the API key nor any message content is ever logged (status and lengths only).
  */
 @Slf4j
@@ -52,6 +52,10 @@ public class OpenAiClient {
 
     /** Final outcome of a streamed chat; {@code cancelled} is true when the caller aborted it. */
     public record ChatResult(int promptTokens, int completionTokens, String finishReason, boolean cancelled) {
+    }
+
+    /** Text written about an image plus the tokens billed for it. */
+    public record VisionResult(String text, int promptTokens, int completionTokens) {
     }
 
     /** Lets the caller abort a running {@link #streamChat} from another thread. */
@@ -147,6 +151,47 @@ public class OpenAiClient {
             throw new OpenAiUpstreamException(0, "openai.interrupted", e);
         } catch (IOException | RuntimeException e) {
             log.warn("OpenAI embeddings failed: {}", e.getClass().getSimpleName());
+            throw new OpenAiUpstreamException(0, "openai.io", e);
+        }
+    }
+
+    /**
+     * Describes one image (chat completions, not streamed). {@code imageUrl} is an https URL or a base64 data URL;
+     * {@code detail: low} keeps the image at a fixed small token cost.
+     */
+    public VisionResult describeImage(String model, String system, String userText, String imageUrl, int maxTokens) {
+        try {
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("model", model);
+            body.put("messages", List.of(
+                    Map.of("role", "system", "content", system),
+                    Map.of("role", "user", "content", List.of(
+                            Map.of("type", "text", "text", userText),
+                            Map.of("type", "image_url", "image_url", Map.of("url", imageUrl, "detail", "low"))))));
+            body.put("max_tokens", maxTokens);
+            HttpRequest request = request("/chat/completions", mapper.writeValueAsString(body)).timeout(totalTimeout).build();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) {
+                log.warn("OpenAI vision failed: HTTP {}", response.statusCode());
+                throw new OpenAiUpstreamException(response.statusCode(), "openai.http." + response.statusCode());
+            }
+            JsonNode root = mapper.readTree(response.body());
+            String text = root.path("choices").path(0).path("message").path("content").asString("").trim();
+            if (text.isEmpty()) {
+                throw new OpenAiUpstreamException(0, "openai.badResponse");
+            }
+            JsonNode usage = root.path("usage");
+            return new VisionResult(text, usage.path("prompt_tokens").asInt(0), usage.path("completion_tokens").asInt(0));
+        } catch (OpenAiUpstreamException e) {
+            throw e;
+        } catch (HttpTimeoutException e) {
+            log.warn("OpenAI vision timed out");
+            throw new OpenAiTimeoutException("openai.timeout");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new OpenAiUpstreamException(0, "openai.interrupted", e);
+        } catch (IOException | RuntimeException e) {
+            log.warn("OpenAI vision failed: {}", e.getClass().getSimpleName());
             throw new OpenAiUpstreamException(0, "openai.io", e);
         }
     }

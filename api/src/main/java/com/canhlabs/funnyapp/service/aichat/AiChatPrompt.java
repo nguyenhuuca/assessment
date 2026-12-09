@@ -49,7 +49,8 @@ final class AiChatPrompt {
         for (NearestRow c : candidates) {
             sb.append("id: ").append(c.getVideoId()).append('\n')
                     .append("title: ").append(oneLine(c.getTitle(), 200)).append('\n')
-                    .append("description: ").append(oneLine(c.getDescription(), MAX_DESCRIPTION_CHARS)).append("\n---\n");
+                    .append("description: ").append(oneLine(c.getDescription(), MAX_DESCRIPTION_CHARS)).append('\n')
+                    .append("thumbnail: ").append(oneLine(c.getSummary(), MAX_DESCRIPTION_CHARS)).append("\n---\n");
         }
         return sb.append("CANDIDATES>>>").toString();
     }

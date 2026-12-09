@@ -198,6 +198,8 @@ app:
     enabled: ${AI_CHAT_ENABLED:false}
     chat-model: ${AI_CHAT_MODEL:gpt-4o-mini}
     embedding-model: ${AI_CHAT_EMBEDDING_MODEL:text-embedding-3-small}
+    vision-model: ${AI_CHAT_VISION_MODEL:gpt-4o-mini}
+    summary-enabled: ${AI_CHAT_SUMMARY_ENABLED:true}
     dimensions: ${AI_CHAT_DIMENSIONS:1536}
     top-k: ${AI_CHAT_TOP_K:10}
     max-suggestions: ${AI_CHAT_MAX_SUGGESTIONS:5}

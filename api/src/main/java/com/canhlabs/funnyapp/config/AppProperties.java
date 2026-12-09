@@ -113,6 +113,10 @@ public class AppProperties {
         private boolean enabled = false;
         private String chatModel = "gpt-4o-mini";
         private String embeddingModel = "text-embedding-3-small";
+        /** Model that describes thumbnails; its summary joins the embedded text. */
+        private String visionModel = "gpt-4o-mini";
+        /** Writes AI thumbnail summaries in the embedding sweep. */
+        private boolean summaryEnabled = true;
         private int dimensions = 1536;
         private int topK = 10;
         private int maxSuggestions = 5;
