@@ -34,8 +34,8 @@ public interface VideoEmbeddingRepository extends JpaRepository<VideoEmbedding, 
     }
 
     @Query(value = """
-            SELECT v.id AS videoId, v.title AS title, v.description AS description,
-                   e.embedding <=> CAST(:vec AS vector) AS distance
+            SELECT v.id AS "videoId", v.title AS "title", v.description AS "description",
+                   e.embedding <=> CAST(:vec AS vector) AS "distance"
               FROM video_embeddings e
               JOIN video_sources v ON v.id = e.video_id
              WHERE e.model = :model AND v.status = 'PUBLISHED' AND v.visibility <> 'HIDDEN'
@@ -56,9 +56,9 @@ public interface VideoEmbeddingRepository extends JpaRepository<VideoEmbedding, 
                @Param("hash") String hash, @Param("vec") String vec);
 
     @Query(value = """
-            SELECT v.id AS videoId, v.title AS title, v.description AS description,
+            SELECT v.id AS "videoId", v.title AS "title", v.description AS "description",
                    encode(sha256(convert_to(coalesce(v.title,'') || E'\\n' || coalesce(v.description,''),'UTF8')),'hex')
-                       AS textHash
+                       AS "textHash"
               FROM video_sources v
               LEFT JOIN video_embeddings e ON e.video_id = v.id
              WHERE e.video_id IS NULL
