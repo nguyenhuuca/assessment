@@ -100,6 +100,7 @@ nav:
       - 0040 - Gradle Build: adr/0040-gradle-build.md
       - 0043 - JDK 25 LTS: adr/0043-jdk-25-lts.md
       - 0044 - AI Video Chat (pgvector): adr/0044-ai-video-chat-pgvector.md
+      - 0045 - AI Analytics via Read-Only Tools: adr/0045-ai-analytics-read-only-tools.md
 
   - PRD:
       - Hot Video Priority: prd/PRD-hot-video-priority.md
@@ -121,6 +122,7 @@ nav:
       - Frontend Dependency Upgrade: prd/PRD-frontend-deps-upgrade.md
       - DB Backup to Google Drive: prd/PRD-db-backup-google-drive.md
       - AI Video Chat: prd/PRD-ai-video-chat.md
+      - AI Admin Analytics: prd/PRD-ai-admin-analytics.md
 
   - Specs:
       - Overview: specs/index.md
