@@ -9550,7 +9550,7 @@
 
 <h1 id="adr-0044-video-embeddings-for-ai-chat-in-postgresql-with-pgvector">ADR-0044: Video Embeddings for AI Chat in PostgreSQL with pgvector<a class="headerlink" href="#adr-0044-video-embeddings-for-ai-chat-in-postgresql-with-pgvector" title="Permanent link">&para;</a></h1>
 <h2 id="metadata">Metadata<a class="headerlink" href="#metadata" title="Permanent link">&para;</a></h2>
-<p><strong>Status:</strong> Proposed · <strong>Date:</strong> 2026-12-08 · <strong>Deciders:</strong> nguyenhuuca · <strong>Tags:</strong> ai, search, database, infrastructure
+<p><strong>Status:</strong> Accepted (2026-12-09, deployed; owner) · <strong>Date:</strong> 2026-12-08 · <strong>Deciders:</strong> nguyenhuuca · <strong>Tags:</strong> ai, search, database, infrastructure
 <strong>Related PRD:</strong> <a href="../../prd/PRD-ai-video-chat/">PRD-ai-video-chat</a> · <strong>Supersedes:</strong> N/A · <strong>Superseded By:</strong> N/A</p>
 <p><strong>Tech Strategy:</strong> ⚠️ Adds a capability to the Data golden path: "Vector search: pgvector extension in the existing PostgreSQL". No new service; AI provider stays OpenAI (golden path "AI Services: OpenAI ChatGPT API").</p>
 <hr />
@@ -9747,12 +9747,12 @@
 <hr />
 <h2 id="validation">Validation<a class="headerlink" href="#validation" title="Permanent link">&para;</a></h2>
 <ul>
-<li>[ ] Test restore of the latest backup into a pgvector-enabled <code>postgres:17</code> image succeeds, app boots against it</li>
-<li>[ ] <code>CREATE EXTENSION vector</code> + table + HNSW index applied by Liquibase on a copy, then on prod</li>
+<li>[x] Test restore of the latest backup into a pgvector-enabled <code>postgres:17</code> image succeeds, app boots against it</li>
+<li>[x] <code>CREATE EXTENSION vector</code> + table + HNSW index applied by Liquibase on a copy, then on prod</li>
 <li>[ ] Query plan uses the HNSW index; p95 ≤ 50 ms with 10,000 synthetic vectors</li>
-<li>[ ] Hidden/deleted video never returned by the retrieval query (test)</li>
-<li>[ ] Tech Strategy alignment confirmed and <code>tech-strategy.md</code> updated (Data → "Vector search: pgvector, ADR-0044")</li>
-<li>[ ] Related plan document created: <code>docs/plans/plan-ai-video-chat.md</code></li>
+<li>[x] Hidden/deleted video never returned by the retrieval query (test)</li>
+<li>[x] Tech Strategy alignment confirmed and <code>tech-strategy.md</code> updated (Data → "Vector search: pgvector, ADR-0044")</li>
+<li>[x] Related plan document created: <code>docs/plans/plan-ai-video-chat.md</code></li>
 </ul>
 <hr />
 <h2 id="links">Links<a class="headerlink" href="#links" title="Permanent link">&para;</a></h2>
@@ -9778,6 +9778,11 @@
 <td>2026-12-08</td>
 <td>nguyenhuuca + Claude Code</td>
 <td>Initial draft: pgvector side table chosen over ChromaDB, a column on <code>video_sources</code>, and catalog-in-prompt</td>
+</tr>
+<tr>
+<td>2026-12-09</td>
+<td>nguyenhuuca + Claude Code</td>
+<td>Accepted: prod on <code>pgvector/pgvector:pg17-bookworm</code> (bookworm keeps glibc 2.36), migrations applied, 70/70 videos embedded; HNSW p95 check at 10k rows still open</td>
 </tr>
 </tbody>
 </table>

@@ -9846,14 +9846,14 @@
 </tr>
 <tr>
 <td><strong>AI Video Chat</strong></td>
-<td><a href="../prd/PRD-ai-video-chat/">PRD 📝</a></td>
-<td><a href="../adr/0044-ai-video-chat-pgvector/">0044 📝</a></td>
-<td><a href="../specs/spec-ai-video-chat/">Spec 📝</a></td>
-<td><a href="../sequence/sequence-ai-video-chat/">Seq 📝</a></td>
-<td><a href="../plans/plan-ai-video-chat/">Plan 📋</a></td>
+<td><a href="../prd/PRD-ai-video-chat/">PRD ✅</a></td>
+<td><a href="../adr/0044-ai-video-chat-pgvector/">0044 ✅</a></td>
+<td><a href="../specs/spec-ai-video-chat/">Spec ✅</a></td>
+<td><a href="../sequence/sequence-ai-video-chat/">Seq ✅</a></td>
+<td><a href="../plans/plan-ai-video-chat/">Plan ✅</a></td>
 <td>—</td>
-<td>🔍</td>
-<td>Scoped 2026-12-08: signed-in users find catalog videos by chat; OpenAI chat + embeddings, pgvector side table <code>video_embeddings</code> (not ChromaDB), SSE stream with ≤ 5 playable cards, 20 msgs/day (admins exempt), monthly spend cap; v1 admin-only via Harness flag <code>ai_video_chat_enabled</code> (target group of admin emails)</td>
+<td>✅</td>
+<td>2026-12-09: AC-0..AC-8 deployed; pgvector on prod, 70/70 videos embedded, chat live for the Harness target group <code>TestChatAIUsers</code> only (flag <code>ai_video_chat_enabled</code>, emails); first token 2.8–3.5 s (target ≤ 2 s)</td>
 </tr>
 <tr>
 <td><strong>HLS on Cloudflare R2</strong></td>
