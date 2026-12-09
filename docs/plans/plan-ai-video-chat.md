@@ -2,7 +2,7 @@
 
 | Field | Value |
 |-------|-------|
-| Status | 📋 Ready (planned 2026-12-08) |
+| Status | ✅ Done (2026-12-09): deployed admin-only behind Harness flag `ai_video_chat_enabled` (target group `TestChatAIUsers`); follow-ups in TASKS.md |
 | Date | 2026-12-08 |
 | Size | Medium feature (≈ 1–2 weeks): PRD + ADR + spec + sequence diagrams |
 | Related | [PRD](../prd/PRD-ai-video-chat.md) · [ADR-0044 pgvector](../adr/0044-ai-video-chat-pgvector.md) · [Spec](../specs/spec-ai-video-chat.md) · [Sequence diagrams](../sequence/sequence-ai-video-chat.md) |

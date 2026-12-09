@@ -2,7 +2,7 @@
 
 ## Metadata
 
-**Status:** Proposed · **Date:** 2026-12-08 · **Deciders:** nguyenhuuca · **Tags:** ai, search, database, infrastructure
+**Status:** Accepted (2026-12-09, deployed; owner) · **Date:** 2026-12-08 · **Deciders:** nguyenhuuca · **Tags:** ai, search, database, infrastructure
 **Related PRD:** [PRD-ai-video-chat](../prd/PRD-ai-video-chat.md) · **Supersedes:** N/A · **Superseded By:** N/A
 
 **Tech Strategy:** ⚠️ Adds a capability to the Data golden path: "Vector search: pgvector extension in the existing PostgreSQL". No new service; AI provider stays OpenAI (golden path "AI Services: OpenAI ChatGPT API").
@@ -112,12 +112,12 @@ Send all PUBLISHED titles/descriptions to the chat model and let it pick.
 
 ## Validation
 
-- [ ] Test restore of the latest backup into a pgvector-enabled `postgres:17` image succeeds, app boots against it
-- [ ] `CREATE EXTENSION vector` + table + HNSW index applied by Liquibase on a copy, then on prod
+- [x] Test restore of the latest backup into a pgvector-enabled `postgres:17` image succeeds, app boots against it
+- [x] `CREATE EXTENSION vector` + table + HNSW index applied by Liquibase on a copy, then on prod
 - [ ] Query plan uses the HNSW index; p95 ≤ 50 ms with 10,000 synthetic vectors
-- [ ] Hidden/deleted video never returned by the retrieval query (test)
-- [ ] Tech Strategy alignment confirmed and `tech-strategy.md` updated (Data → "Vector search: pgvector, ADR-0044")
-- [ ] Related plan document created: `docs/plans/plan-ai-video-chat.md`
+- [x] Hidden/deleted video never returned by the retrieval query (test)
+- [x] Tech Strategy alignment confirmed and `tech-strategy.md` updated (Data → "Vector search: pgvector, ADR-0044")
+- [x] Related plan document created: `docs/plans/plan-ai-video-chat.md`
 
 ---
 
@@ -136,3 +136,4 @@ Send all PUBLISHED titles/descriptions to the chat model and let it pick.
 | Date | Author | Change |
 |------|--------|--------|
 | 2026-12-08 | nguyenhuuca + Claude Code | Initial draft: pgvector side table chosen over ChromaDB, a column on `video_sources`, and catalog-in-prompt |
+| 2026-12-09 | nguyenhuuca + Claude Code | Accepted: prod on `pgvector/pgvector:pg17-bookworm` (bookworm keeps glibc 2.36), migrations applied, 70/70 videos embedded; HNSW p95 check at 10k rows still open |

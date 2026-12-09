@@ -857,4 +857,9 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **AC-5** `POST /ai-chat/messages` SSE: retrieval, prompt, marker parse, whitelist + re-check, events, abort, metrics — blocked by AC-2, AC-3, AC-4 (714aa507; upstream errors before the first delta arrive as an SSE error event, headers already sent)
 - [x] **AC-6** Webapp: `sseStream` POST + error body, `api/aiChat.js`, `useAiChat`, `aiChat` i18n (f7a16307)
 - [x] **AC-7** Webapp: `AiChatPanel` + entry buttons, cards, quota line, errors; button only when `quota.enabled` (flag) — blocked by AC-6 (8c127aa1; AppShell.routing test flaky under full-suite load, passes alone)
-- [ ] **AC-8** Rollout: nginx chat path out of `limit_conn`, backfill, Harness flag `ai_video_chat_enabled` for the admin target group only, smoke test, Grafana row, tech-strategy + ADR Accepted — blocked by AC-5, AC-7
+- [x] **AC-8** Rollout 2026-12-09: nginx chat path out of `limit_conn` (server-only), job enabled + backfill 70/70 (cost ≈ 0.0001 USD), `AI_CHAT_ENABLED=true`, Harness flag `ai_video_chat_enabled` → target group `TestChatAIUsers` (default false), browser smoke test (stream, card → /v/23, opened logged), Grafana Observability v18 "AI Chat" row, tech-strategy + ADR-0044 Accepted
+- [ ] **AC-F1** Month-to-date cost gauge `ai.chat.cost.usd` (spec FR-8) + Grafana panel with an 80 % alert — missing in AC-4/AC-5
+- [ ] **AC-F2** First token 2.8–3.5 s vs target ≤ 2 s: measure embedding vs model time, consider a faster chat model or reuse the query embedding
+- [ ] **AC-F3** Suggestion quality: only 1 of 4 landscape videos suggested (short titles, many empty descriptions) — tune prompt / top-k, enrich descriptions
+- [ ] **AC-F4** Embedding sweep: rows that fail every time block the batch (AC-3 note) — skip known-failing hashes
+- [ ] **AC-F5** Chat dialog focus trap / Escape handling (a11y); `AppShell.routing.test.jsx` flaky under full-suite load

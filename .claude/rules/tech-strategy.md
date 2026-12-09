@@ -68,6 +68,7 @@ This is the **SINGLE SOURCE OF TRUTH** for technology choices.
 | Connection Pool | HikariCP (via Spring Boot) |
 | Caching | Guava LRU Cache (in-memory) |
 | Future Cache | Redis (for horizontal scaling) |
+| Vector Search | pgvector extension in the same PostgreSQL (image `pgvector/pgvector:pg17-bookworm`), side table + HNSW cosine (ADR-0044); no separate vector database |
 
 **Cache Types:**
 - `VideoCacheImpl`: Video chunk caching
@@ -80,7 +81,7 @@ This is the **SINGLE SOURCE OF TRUTH** for technology choices.
 | Component | Choice |
 |-----------|--------|
 | Video Platform | YouTube Data API v3 |
-| AI Services | OpenAI ChatGPT API |
+| AI Services | OpenAI ChatGPT API (chat completions, streamed; embeddings `text-embedding-3-small`) via the JDK `HttpClient` (`client/OpenAiClient`) |
 | Email | Spring Mail (Gmail SMTP) |
 | Video Processing | FFmpeg (thumbnails) |
 | Authentication | JWT + Magic Links |
