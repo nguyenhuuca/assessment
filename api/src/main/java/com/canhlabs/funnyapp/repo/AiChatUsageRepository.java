@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.Optional;
@@ -14,6 +15,7 @@ public interface AiChatUsageRepository extends JpaRepository<AiChatUsage, AiChat
 
     /** Adds one chat call to the user's day row, creating it on first use (atomic, no read-modify-write). */
     @Modifying
+    @Transactional
     @Query(value = """
             INSERT INTO ai_chat_usage (user_id, usage_date, messages, input_tokens, output_tokens, cost_micro_usd, updated_at)
             VALUES (:userId, :day, :messages, :inTokens, :outTokens, :cost, now())

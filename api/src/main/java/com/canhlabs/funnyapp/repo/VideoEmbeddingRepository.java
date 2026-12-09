@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -45,6 +46,7 @@ public interface VideoEmbeddingRepository extends JpaRepository<VideoEmbedding, 
     List<NearestRow> nearest(@Param("vec") String vec, @Param("model") String model, @Param("limit") int limit);
 
     @Modifying
+    @Transactional
     @Query(value = """
             INSERT INTO video_embeddings (video_id, model, dimensions, text_hash, embedding, updated_at)
             VALUES (:videoId, :model, :dims, :hash, CAST(:vec AS vector), now())

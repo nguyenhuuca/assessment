@@ -65,6 +65,7 @@ class ScheduledJobMigrationTest {
         expected.add(JobRegistry.RECONCILE_PAYMENTS); // 202611140001, renamed by 202611150001
         expected.add(JobRegistry.DB_BACKUP_DAILY); // 202611170001
         expected.add(JobRegistry.DB_BACKUP_WEEKLY);
+        expected.add(JobRegistry.AI_CHAT_EMBEDDING_SYNC);
         expected.add(JobRegistry.DB_BACKUP_MONTHLY);
         assertThat(registry.names()).containsExactlyInAnyOrderElementsOf(expected);
         seed().keySet().forEach(name -> assertThat(registry.get(name)).as(name).isNotNull());

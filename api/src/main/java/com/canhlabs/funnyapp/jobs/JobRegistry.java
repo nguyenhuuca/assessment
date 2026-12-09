@@ -19,6 +19,7 @@ public class JobRegistry {
     public static final String DB_BACKUP_DAILY = "db-backup-daily";
     public static final String DB_BACKUP_WEEKLY = "db-backup-weekly";
     public static final String DB_BACKUP_MONTHLY = "db-backup-monthly";
+    public static final String AI_CHAT_EMBEDDING_SYNC = "ai-chat-embedding-sync";
 
     private final Map<String, Runnable> jobs;
 
@@ -34,7 +35,8 @@ public class JobRegistry {
                 Map.entry(RECONCILE_PAYMENTS, scheduler::reconcilePayments),
                 Map.entry(DB_BACKUP_DAILY, scheduler::dbBackupDaily),
                 Map.entry(DB_BACKUP_WEEKLY, scheduler::dbBackupWeekly),
-                Map.entry(DB_BACKUP_MONTHLY, scheduler::dbBackupMonthly));
+                Map.entry(DB_BACKUP_MONTHLY, scheduler::dbBackupMonthly),
+                Map.entry(AI_CHAT_EMBEDDING_SYNC, scheduler::aiChatEmbeddingSync));
     }
 
     /** Null when no code is registered under this name. */

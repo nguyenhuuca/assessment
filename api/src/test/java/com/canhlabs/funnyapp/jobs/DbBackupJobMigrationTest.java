@@ -55,13 +55,14 @@ class DbBackupJobMigrationTest {
     @Test
     void registry_runsEachTierThroughTheBackupService() throws Exception {
         DbBackupService backup = mock(DbBackupService.class);
-        AppScheduler scheduler = new AppScheduler(null, null, null, null, null, null, null, null, null, null, null, backup);
+        AppScheduler scheduler = new AppScheduler(null, null, null, null, null, null, null, null, null, null, null, backup, null);
         JobRegistry registry = new JobRegistry(scheduler);
 
         registry.get(JobRegistry.DB_BACKUP_DAILY).run();
         registry.get(JobRegistry.DB_BACKUP_WEEKLY).run();
         registry.get(JobRegistry.DB_BACKUP_MONTHLY).run();
 
+        assertThat(registry.names()).contains(JobRegistry.AI_CHAT_EMBEDDING_SYNC);
         verify(backup).run(BackupTier.DAILY);
         verify(backup).run(BackupTier.WEEKLY);
         verify(backup).run(BackupTier.MONTHLY);

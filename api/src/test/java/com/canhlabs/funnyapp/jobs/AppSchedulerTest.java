@@ -56,8 +56,20 @@ class AppSchedulerTest {
     @Mock com.canhlabs.funnyapp.service.PaymentOrderService paymentOrderService;
     @Mock com.canhlabs.funnyapp.service.PaymentReconcileService paymentReconcileService;
 
+    @Mock com.canhlabs.funnyapp.service.aichat.VideoEmbeddingService videoEmbeddingService;
+
     @InjectMocks
     AppScheduler scheduler;
+
+    @Test
+    void aiChatEmbeddingSync_syncsFiftyStaleVideos() {
+        when(videoEmbeddingService.syncStale(50))
+                .thenReturn(new com.canhlabs.funnyapp.service.aichat.VideoEmbeddingService.SyncResult(2, 1));
+
+        scheduler.aiChatEmbeddingSync();
+
+        verify(videoEmbeddingService).syncStale(50);
+    }
 
     @Test
     void expirePaymentOrders_delegatesToService() {

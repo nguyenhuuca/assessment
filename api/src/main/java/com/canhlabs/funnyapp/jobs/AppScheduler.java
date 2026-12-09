@@ -14,6 +14,7 @@ import com.canhlabs.funnyapp.service.VideoAccessService;
 import com.canhlabs.funnyapp.service.VideoStorageService;
 import com.canhlabs.funnyapp.service.notification.NotificationDigestService;
 import com.canhlabs.funnyapp.service.YouTubeVideoService;
+import com.canhlabs.funnyapp.service.aichat.VideoEmbeddingService;
 import com.canhlabs.funnyapp.service.backup.BackupTier;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import lombok.extern.slf4j.Slf4j;
@@ -48,6 +49,7 @@ public class AppScheduler implements ApplicationRunner {
     private final PaymentOrderService paymentOrderService;
     private final PaymentReconcileService paymentReconcileService;
     private final DbBackupService dbBackupService;
+    private final VideoEmbeddingService videoEmbeddingService;
 
     @Value("${app.jobs.regenerate-thumbnails:false}")
     private boolean regenerateThumbnailsEnabled;
@@ -59,8 +61,10 @@ public class AppScheduler implements ApplicationRunner {
                         NotificationDigestService notificationDigestService,
                         PaymentOrderService paymentOrderService,
                         PaymentReconcileService paymentReconcileService,
-                        DbBackupService dbBackupService
+                        DbBackupService dbBackupService,
+                        VideoEmbeddingService videoEmbeddingService
     ) {
+        this.videoEmbeddingService = videoEmbeddingService;
         this.dbBackupService = dbBackupService;
         this.paymentOrderService = paymentOrderService;
         this.paymentReconcileService = paymentReconcileService;
@@ -143,6 +147,12 @@ public class AppScheduler implements ApplicationRunner {
 
     public void dbBackupMonthly() {
         dbBackupService.run(BackupTier.MONTHLY);
+    }
+
+    /** Embeds new and changed videos for AI Video Chat (ADR-0044); a failing row is skipped inside the service. */
+    public void aiChatEmbeddingSync() {
+        VideoEmbeddingService.SyncResult r = videoEmbeddingService.syncStale(50);
+        log.info("AI chat embedding sync embedded {} video(s), {} failed", r.embedded(), r.failed());
     }
 
     public void cleanUpOldVideos() {
