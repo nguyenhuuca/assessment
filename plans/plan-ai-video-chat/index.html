@@ -9559,7 +9559,7 @@ New webapp units: <code>api/aiChat.js</code>, <code>hooks/useAiChat.js</code>, <
 <tbody>
 <tr>
 <td>AC-0</td>
-<td><strong>Postgres → pgvector image (ops, owner go-ahead)</strong>: fresh backup; restore it into a scratch <code>pgvector/pgvector:pg17</code> container and check row counts + <code>CREATE EXTENSION vector</code>; recreate <code>my-postgres</code> on the same data volume with the pgvector image (same major 17) in a quiet window; update <code>scripts/migration/01-prepare-host.sh</code> and <code>docs/guides/runbook-db-restore.md</code> (incl. the drill) to the new image</td>
+<td><strong>Postgres → pgvector image (ops, owner go-ahead)</strong>: fresh backup; restore it into a scratch <code>pgvector/pgvector:pg17-bookworm</code> container and check row counts + <code>CREATE EXTENSION vector</code>; recreate <code>my-postgres</code> on the same data volume with the pgvector image (same major 17) in a quiet window; update <code>scripts/migration/01-prepare-host.sh</code> and <code>docs/guides/runbook-db-restore.md</code> (incl. the drill) to the new image</td>
 <td><code>SELECT extversion FROM pg_available_extensions WHERE name='vector'</code> returns a version on prod; app healthy after the DB restart; backup job succeeds once on the new image; old image tag noted for rollback; memory note updated</td>
 <td>~30 (scripts/docs)</td>
 <td>—</td>

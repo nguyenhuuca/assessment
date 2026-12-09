@@ -9395,7 +9395,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>my-postgres<span class="w"> </span>--restart<span class="w"> </span>unless-stopped<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">POSTGRES_PASSWORD</span><span class="o">=</span><span class="s1">'&lt;DB_PASS&gt;'</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>-v<span class="w"> </span>pgdata:/var/lib/postgresql/data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>-p<span class="w"> </span><span class="m">127</span>.0.0.1:5432:5432<span class="w"> </span>postgres:17
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>-p<span class="w"> </span><span class="m">127</span>.0.0.1:5432:5432<span class="w"> </span>pgvector/pgvector:pg17-bookworm
 </code></pre></div>
 <p>Then create the empty database:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">PGPASSWORD</span><span class="o">=</span><span class="s1">'&lt;DB_PASS&gt;'</span><span class="w">          </span><span class="c1"># or: read -s PGPASSWORD &amp;&amp; export PGPASSWORD</span>
@@ -9478,7 +9478,7 @@
 </tbody>
 </table>
 <p>Check that the client is new enough: <code>pg_dump --version</code> must be ≥ <code>docker exec my-postgres postgres -V</code>.</p>
-<p><strong>Restore drill:</strong> once per quarter (PRD Goal 3), run steps 1–5 into a scratch container (<code>docker run --rm -p 127.0.0.1:5433:5432 -e POSTGRES_PASSWORD=x postgres:17</code>) and note the date and the counts in <code>docs/tracking.md</code>.</p>
+<p><strong>Restore drill:</strong> once per quarter (PRD Goal 3), run steps 1–5 into a scratch container (<code>docker run --rm -p 127.0.0.1:5433:5432 -e POSTGRES_PASSWORD=x pgvector/pgvector:pg17-bookworm</code>). Since 2026-12-09 the database uses the <code>vector</code> extension (ADR-0044): a restore target without pgvector fails at <code>CREATE EXTENSION vector</code>, so always use this image (bookworm, same glibc 2.36 as the data directory). and note the date and the counts in <code>docs/tracking.md</code>.</p>
 
 
 
