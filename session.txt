@@ -1,7 +1,7 @@
-task: AI Video Chat (plan-ai-video-chat)
-status: done
-progress: 100
-done: AC-0 pgvector be98c764; AC-1..AC-7 code; AC-8 rollout admin-only (flag ai_video_chat_enabled) 9d0f2eb7
-next: follow-ups AC-F1..F5 in TASKS.md (cost gauge, first-token latency, suggestion quality)
-plan: docs/plans/plan-ai-video-chat.md
-updated: 2026-12-09 21:55
+task: AI Admin Analytics (stats in the AI chat for admins)
+status: in_progress
+progress: 15
+done: PRD + ADR-0045 (read-only tools, no text-to-SQL) 62393da6
+next: spec + sequence (docs/specs/spec-ai-admin-analytics.md); then /swarm-plan; push 62393da6 needs owner OK
+plan: docs/prd/PRD-ai-admin-analytics.md
+updated: 2026-12-09 22:17
