@@ -9901,7 +9901,7 @@ Related Skills: scope, planning-artifacts
 </tr>
 <tr>
 <td>FR-2</td>
-<td><code>POST</code> chat endpoint for signed-in users the Harness flag <code>ai_video_chat_enabled</code> targets; v1 target = admins and super admins (a Harness target group of their emails); others get 403 and see no chat button</td>
+<td><code>POST</code> chat endpoint for signed-in users the Harness flag <code>ai_video_chat_enabled</code> targets; targets are emails listed on Harness (the JWT email is the target identifier; no role check in the app); v1 = the admin accounts; others get 403 and see no chat button</td>
 <td>Must Have</td>
 <td>Rollout widened later on Harness without a deploy</td>
 </tr>
