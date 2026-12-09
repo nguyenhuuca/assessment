@@ -3,12 +3,14 @@ import { Navigate, useLocation, useNavigate, useNavigationType } from 'react-rou
 import { useTranslation } from 'react-i18next'
 import { legacyRedirect, parsePath, pathFor } from '../../utils/routes.js'
 import { useAuth } from '../../hooks/useAuth.js'
+import { useAiChatQuota } from '../../hooks/useAiChat.js'
 import { useTheme } from '../../hooks/useTheme.js'
 import LoginForm from '../auth/LoginForm.jsx'
 import MagicLinkHandler from '../auth/MagicLinkHandler.jsx'
 import MFALoginModal from '../auth/MFALoginModal.jsx'
 import ProfileModal from '../auth/ProfileModal.jsx'
 import PremiumBadge from '../common/PremiumBadge.jsx'
+import AiChatPanel from '../aichat/AiChatPanel.jsx'
 import SuggestVideoModal from '../suggestions/SuggestVideoModal.jsx'
 import HistoryView from '../history/HistoryView.jsx'
 import DeleteConfirmModal from '../modals/DeleteConfirmModal.jsx'
@@ -59,7 +61,7 @@ const SCROLL_NAVS = ['explore', 'admin', 'settings', 'report', 'library', 'histo
 const REPORT_NAV = { key: 'report', icon: 'bug_report', labelKey: 'navReport', requiresAdmin: true }
 
 export default function AppShell() {
-  const { t } = useTranslation(['shell', 'common'])
+  const { t } = useTranslation(['shell', 'common', 'aiChat'])
   const { isLoggedIn, user, logout, sessionNotice, clearSessionNotice } = useAuth()
   const reporter = userCanReport(user)
   const { theme, toggle: toggleTheme } = useTheme()
@@ -68,6 +70,9 @@ export default function AppShell() {
   const [mfaModal,      setMfaModal]      = useState({ show: false, pendingData: null })
   const [profileOpen,   setProfileOpen]   = useState(false)
   const [suggestOpen,   setSuggestOpen]   = useState(false)
+  const [chatOpen,      setChatOpen]      = useState(false)
+  const { data: chatQuota } = useAiChatQuota()
+  const chatEnabled = !!isLoggedIn && chatQuota?.enabled === true
   const [donateNonce,     setDonateNonce]     = useState(0)
   const [deleteModal,   setDeleteModal]   = useState({ show: false, video: null })
 
@@ -151,6 +156,11 @@ export default function AppShell() {
     setDeepLinkId(String(id))
     setFeedKey(k => k + 1)
     navigate(pathFor('home', { videoId: id }))
+  }
+
+  function openChatVideo(video) {
+    setChatOpen(false)
+    openFeedAt(video.id)
   }
 
   // Notification click: jump to the video, open its comments and highlight the comment
@@ -300,6 +310,11 @@ export default function AppShell() {
             <LoginForm onMfaRequired={data => setMfaModal({ show: true, pendingData: data })} />
           ) : (
             <>
+              {chatEnabled && (
+                <button className="icon-btn" onClick={() => setChatOpen(true)} title={t('aiChat:open')} aria-label={t('aiChat:open')}>
+                  <span className="material-symbols-outlined" style={{ fontSize: 20 }}>smart_toy</span>
+                </button>
+              )}
               <NotificationBell onOpenNotification={openNotification} />
               <PremiumBadge premiumUntil={user?.premiumUntil} />
               <button className="icon-btn" onClick={() => setProfileOpen(true)} title={t('profile')}>
@@ -346,6 +361,11 @@ export default function AppShell() {
           </>
         ) : (
             <>
+                  {chatEnabled && (
+                    <button className="icon-btn mobile-overlay-icon" onClick={() => setChatOpen(true)} title={t('aiChat:open')} aria-label={t('aiChat:open')}>
+                      <span className="material-symbols-outlined" style={{ fontSize: 20 }}>smart_toy</span>
+                    </button>
+                  )}
                   <NotificationBell overlay onOpenNotification={openNotification} />
                   <button
                     className="icon-btn mobile-overlay-icon"
@@ -525,6 +545,9 @@ export default function AppShell() {
         onHide={() => setMfaModal({ show: false, pendingData: null })}
       />
       <ProfileModal    show={profileOpen}  onHide={() => setProfileOpen(false)} />
+      {chatEnabled && chatOpen && (
+        <AiChatPanel onClose={() => setChatOpen(false)} onOpenVideo={openChatVideo} />
+      )}
       {suggestOpen && (
         <SuggestVideoModal
           onClose={() => setSuggestOpen(false)}

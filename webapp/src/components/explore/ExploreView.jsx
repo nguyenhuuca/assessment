@@ -1,9 +1,8 @@
 import React, { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { compactNumber } from '../../i18n/format.js'
+import ReelTile from './ReelTile.jsx'
+import { getThumbnail } from './thumbnail.js'
 import { useVideos } from '../../hooks/useVideos.js'
-import { thumbnailUrl } from '../../utils/videoModel.js'
-import WatchedBadge from '../video/WatchedBadge.jsx'
 
 const CATEGORIES = [
   { key: 'all',     labelKey: 'catAll',    icon: 'whatshot',                 gradient: 'linear-gradient(135deg,#ff8d89 0%,#c10023 100%)' },
@@ -16,42 +15,6 @@ const SORT_OPTIONS = [
   { key: 'views',   labelKey: 'sortViews' },
   { key: 'recent',  labelKey: 'sortRecent' },
 ]
-
-function getThumbnail(video) {
-  if (!video) return ''
-  return thumbnailUrl(video.fileId) || video.poster || ''
-}
-
-const formatViews = n => compactNumber(n || 0)
-
-function ReelTile({ video, onClick }) {
-  const { t } = useTranslation('feed')
-  const thumb = getThumbnail(video)
-  const title = video.title || t('untitled')
-  return (
-    <div
-      className="explore-reel"
-      onClick={onClick}
-      role="button"
-      tabIndex={0}
-      title={title}
-      aria-label={t('tileAria', { title, views: formatViews(video.viewCount) })}
-      onKeyDown={e => e.key === 'Enter' && onClick?.()}
-    >
-      {thumb
-        ? <img src={thumb} alt="" className="explore-reel-img" loading="lazy" />
-        : <div className="explore-reel-fallback"><span className="material-symbols-outlined" style={{ fontSize: 36 }}>movie</span></div>
-      }
-      <div className="explore-reel-scrim" />
-      <WatchedBadge videoId={video.id} />
-      <span className="explore-reel-title above-views">{title}</span>
-      <span className="explore-reel-views">
-        <span className="material-symbols-outlined" style={{ fontSize: 18, fontVariationSettings: "'FILL' 1" }}>visibility</span>
-        {formatViews(video.viewCount)}
-      </span>
-    </div>
-  )
-}
 
 export default function ExploreView({ onNavigateToVideo }) {
   const { t } = useTranslation('feed')
