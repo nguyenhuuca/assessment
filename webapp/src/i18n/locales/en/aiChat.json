@@ -5,6 +5,7 @@
   "placeholder": "What do you feel like watching?",
   "send": "Send",
   "newChat": "New chat",
+  "fetchingData": "Fetching data…",
   "thinking": "Thinking…",
   "remaining_one": "{{count}} message left today",
   "remaining_other": "{{count}} messages left today",
@@ -12,7 +13,10 @@
   "starters": {
     "funny": "Suggest a short funny video",
     "cats": "Videos about cats",
-    "new": "Anything new?"
+    "new": "Anything new?",
+    "adminUsers": "New users last 7 days",
+    "adminRevenue": "Revenue this month",
+    "adminJobs": "Failed jobs last 24h"
   },
   "errors": {
     "messageInvalid": "The message is empty or too long (2000 characters max).",

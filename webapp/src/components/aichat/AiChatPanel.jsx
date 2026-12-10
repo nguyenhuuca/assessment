@@ -6,6 +6,7 @@ import { aiChatApi } from '../../api/aiChat.js'
 import { MAX_TEXT, useAiChat, useAiChatQuota } from '../../hooks/useAiChat.js'
 
 const STARTERS = ['funny', 'cats', 'new']
+const ADMIN_STARTERS = ['adminUsers', 'adminRevenue', 'adminJobs']
 
 /**
  * Video assistant docked on the right like the search panel, without a backdrop: the page stays visible and
@@ -59,7 +60,7 @@ export default function AiChatPanel({ onClose, onOpenVideo }) {
         <div className="aichat-list" ref={listRef}>
           {turns.length === 0 ? (
             <div className="aichat-starters">
-              {STARTERS.map(k => (
+              {(quota?.exempt === true ? [...STARTERS, ...ADMIN_STARTERS] : STARTERS).map(k => (
                 <button key={k} type="button" className="aichat-starter" onClick={() => submit(t(`starters.${k}`))}>
                   {t(`starters.${k}`)}
                 </button>

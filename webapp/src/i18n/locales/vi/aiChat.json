@@ -5,13 +5,17 @@
   "placeholder": "Bạn muốn xem gì hôm nay?",
   "send": "Gửi",
   "newChat": "Cuộc trò chuyện mới",
+  "fetchingData": "Đang lấy số liệu…",
   "thinking": "Đang suy nghĩ…",
   "remaining_other": "Còn {{count}} lượt hôm nay",
   "unlimited": "Không giới hạn lượt",
   "starters": {
     "funny": "Gợi ý video hài ngắn",
     "cats": "Video về mèo",
-    "new": "Có video nào mới không?"
+    "new": "Có video nào mới không?",
+    "adminUsers": "User mới 7 ngày qua",
+    "adminRevenue": "Doanh thu tháng này",
+    "adminJobs": "Job lỗi 24h qua"
   },
   "errors": {
     "messageInvalid": "Tin nhắn trống hoặc quá dài (tối đa 2000 ký tự).",

@@ -101,12 +101,17 @@ export function useAiChat() {
         signal: controller.signal,
         onEvent: ({ event, data }) => {
           const payload = parse(data)
-          if (event === 'delta') {
-            patch((t) => ({ ...t, text: t.text + (payload?.text ?? '') }))
+          if (event === 'status') {
+            patch((t) => ({ ...t, pendingTool: payload?.tool ?? true }))
+          } else if (event === 'delta') {
+            patch((t) => ({ ...t, pendingTool: undefined, text: t.text + (payload?.text ?? '') }))
           } else if (event === 'videos') {
-            patch((t) => ({ ...t, videos: payload?.items ?? [] }))
+            patch((t) => ({ ...t, pendingTool: undefined, videos: payload?.items ?? [] }))
           } else if (event === 'error') {
+            patch((t) => ({ ...t, pendingTool: undefined }))
             fail(payload?.code, undefined)
+          } else if (event === 'done') {
+            patch((t) => ({ ...t, pendingTool: undefined }))
           }
         },
       })

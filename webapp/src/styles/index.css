@@ -3395,6 +3395,11 @@ input[aria-busy="true"] { cursor: progress; opacity: .5; }
 .aichat-bubble.failed { opacity: 0.7; }
 .aichat-thinking { color: var(--text-muted); animation: aichatPulse 1.2s ease-in-out infinite; }
 @keyframes aichatPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.aichat-status { font-size: 12px; color: var(--text-muted); animation: aichatPulse 1.2s ease-in-out infinite; }
+.aichat-table-wrap { overflow-x: auto; max-width: 100%; margin: 6px 0; white-space: normal; }
+.aichat-table { border-collapse: collapse; font-size: 12px; line-height: 1.35; width: max-content; min-width: 100%; }
+.aichat-table th, .aichat-table td { border: 1px solid var(--border); padding: 4px 8px; text-align: left; vertical-align: top; }
+.aichat-table th { background: var(--bg-high); font-weight: 600; }
 .aichat-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
