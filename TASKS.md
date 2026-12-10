@@ -863,3 +863,13 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **AC-F3** Suggestion quality: AI thumbnail summaries join the embedded text and the candidate block (ADR-0044 amendment 2026-12-10) 71bd57df — prod 2026-12-10: 70/70 summaries, 0 failed; landscape query 1 → 4 cards, "núi và ánh trăng" finds Sơn Thuỷ + Phong Canh from the image alone
 - [ ] **AC-F4** Embedding sweep: rows that fail every time block the batch (AC-3 note) — skip known-failing hashes
 - [ ] **AC-F5** Chat dialog focus trap / Escape handling (a11y); `AppShell.routing.test.jsx` flaky under full-suite load
+
+## Feature: AI Admin Analytics
+
+Plan: `docs/plans/plan-ai-admin-analytics.md` · Spec: `docs/specs/spec-ai-admin-analytics.md` · ADR-0045
+
+- [ ] **AA-1** OpenAI streamed tool calls in `OpenAiClient` (tools, tool_choice, `ChatResult.toolCalls`)
+- [ ] **AA-2** `AdminAnalyticsRepository` + `AdminAnalyticsTools`: 10 read-only aggregate tools, validation, role re-check, audit + counter, forbidden-field scan test
+- [ ] **AA-3** Admin tool loop in `AiChatServiceImpl` (≤ 4 calls / 3 rounds, `status` SSE event); non-admin path unchanged
+- [ ] **AA-4** Webapp: Markdown tables, "Đang lấy số liệu…", admin starters
+- [ ] **AA-5** Rollout: enable, owner checks answers against SQL, Grafana panel, ADR-0045 accepted

@@ -138,6 +138,7 @@ nav:
       - Collection-Only Videos: specs/spec-collection-only-videos.md
       - DB Backup to Google Drive: specs/spec-db-backup-google-drive.md
       - AI Video Chat: specs/spec-ai-video-chat.md
+      - AI Admin Analytics: specs/spec-ai-admin-analytics.md
 
   - Sequence Diagrams:
       - Overview: sequence/index.md
@@ -161,9 +162,11 @@ nav:
       - Watch History (v2): sequence/sequence-watch-history-v2.md
       - DB Backup to Google Drive: sequence/sequence-db-backup-google-drive.md
       - AI Video Chat: sequence/sequence-ai-video-chat.md
+      - AI Admin Analytics: sequence/sequence-ai-admin-analytics.md
 
   - Plans:
       - AI Video Chat: plans/plan-ai-video-chat.md
+      - AI Admin Analytics: plans/plan-ai-admin-analytics.md
       - Gradle Migration: plans/plan-gradle-migration.md
       - DB Backup to Google Drive: plans/plan-db-backup-google-drive.md
       - Job Run History: plans/plan-job-run-history.md

@@ -1,7 +1,7 @@
 task: AI Admin Analytics (stats in the AI chat for admins)
 status: in_progress
-progress: 15
-done: PRD + ADR-0045 (read-only tools, no text-to-SQL) 62393da6
-next: spec + sequence (docs/specs/spec-ai-admin-analytics.md); then /swarm-plan; push 62393da6 needs owner OK
-plan: docs/prd/PRD-ai-admin-analytics.md
-updated: 2026-12-09 22:17
+progress: 30
+done: PRD + ADR-0045 62393da6; spec + sequence + plan (AA-1..AA-5)
+next: /swarm-execute docs/plans/plan-ai-admin-analytics.md (AA-1, AA-2, AA-4 in parallel)
+plan: docs/plans/plan-ai-admin-analytics.md
+updated: 2026-12-10 19:18
