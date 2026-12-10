@@ -1,7 +1,7 @@
-task: AI Admin Analytics (stats in the AI chat for admins)
-status: done
-progress: 100
-done: AA-1 8d347aa9; AA-2 4544e047; AA-3 tool loop; AA-4 937fd9cf; AA-5 live, answers match SQL
-next: follow-ups AA-F1 Grafana panel; AA-F2 relative periods
-plan: docs/plans/plan-ai-admin-analytics.md
-updated: 2026-12-10 20:00
+task: AI Help Docs (help docs in pgvector, search_help tool)
+status: in_progress
+progress: 10
+done: PRD + sequence + plan + ADR-0045 amendment
+next: /swarm-execute docs/plans/plan-ai-help-docs.md (HD-1..HD-4 in parallel)
+plan: docs/plans/plan-ai-help-docs.md
+updated: 2026-12-10 20:25

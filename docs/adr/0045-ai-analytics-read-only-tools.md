@@ -79,6 +79,10 @@ The server exposes a catalogue of typed functions (`user_stats`, `revenue`, `top
 | Queries per analytics answer | n/a | ≤ 4 | FR-7 loop limit |
 | Query time per tool | n/a | ≤ 200 ms | date-bounded, indexed |
 
+### Amendment 2026-12-10: a docs-search tool for every chat user
+
+PRD-ai-help-docs adds `search_help(query)`. It reads only the published help docs (`help_chunks`, built from `docs/help/`), never business data, so it may be offered to every chat user. The audience filter (`all` for users, `all` + `admin` for ADMIN/SUPER_ADMIN) is taken from the JWT role in SQL, never from model arguments. Non-admins get exactly this one tool; the analytics tools stay admin-only.
+
 ## Consequences
 
 **Positive:** predictable data exposure; testable numbers; reuses repository patterns; admin-only is enforced in two places.

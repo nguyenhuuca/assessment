@@ -124,6 +124,7 @@ nav:
       - DB Backup to Google Drive: prd/PRD-db-backup-google-drive.md
       - AI Video Chat: prd/PRD-ai-video-chat.md
       - AI Admin Analytics: prd/PRD-ai-admin-analytics.md
+      - AI Help Docs: prd/PRD-ai-help-docs.md
 
   - Specs:
       - Overview: specs/index.md
@@ -163,10 +164,12 @@ nav:
       - DB Backup to Google Drive: sequence/sequence-db-backup-google-drive.md
       - AI Video Chat: sequence/sequence-ai-video-chat.md
       - AI Admin Analytics: sequence/sequence-ai-admin-analytics.md
+      - AI Help Docs: sequence/sequence-ai-help-docs.md
 
   - Plans:
       - AI Video Chat: plans/plan-ai-video-chat.md
       - AI Admin Analytics: plans/plan-ai-admin-analytics.md
+      - AI Help Docs: plans/plan-ai-help-docs.md
       - Gradle Migration: plans/plan-gradle-migration.md
       - DB Backup to Google Drive: plans/plan-db-backup-google-drive.md
       - Job Run History: plans/plan-job-run-history.md

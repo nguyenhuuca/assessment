@@ -875,3 +875,14 @@ Plan: `docs/plans/plan-ai-admin-analytics.md` · Spec: `docs/specs/spec-ai-admin
 - [x] **AA-5** Rollout: live 2026-12-10; 4 PRD questions matched SQL on prod (audit lines present, tool queries 14–71 ms, answers 3.3–7.3 s); table renders in the panel; ADR-0045 accepted
 - [x] **AA-F1** Grafana: Observability v19, row AI Chat panels 36–39 (tool calls by tool, calls in range, failed calls, `ai.analytics` audit log)
 - [ ] **AA-F2** Relative periods: "7 ngày qua" became 8 days and "24h qua" two calendar days (tools take dates only) — tighten the prompt or add an hours parameter
+
+## Feature: AI Help Docs
+
+Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` · ADR-0045 amendment
+
+- [ ] **HD-1** User help docs (13 files, `audience: all`) written from code
+- [ ] **HD-2** Admin help docs (10 files, `audience: admin`)
+- [ ] **HD-3** Workflow help docs (4 files)
+- [ ] **HD-4** `help_chunks` table, chunker, hash-diff sync (startup, job, re-index), docs packaged into the jar
+- [ ] **HD-5** `search_help` tool for all chat users (audience from role, distance floor), prompt rules
+- [ ] **HD-6** Rollout + 20-question eval, floor tuning, Grafana counter
