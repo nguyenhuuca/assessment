@@ -884,5 +884,5 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 - [x] **HD-2** Admin help docs (10 files, `audience: admin`)
 - [x] **HD-3** Workflow help docs (4 files)
 - [x] **HD-4** `help_chunks` table, chunker, hash-diff sync (startup, job, re-index), docs packaged into the jar 17f5b3e1 — SQL checked on a throwaway pgvector DB (upsert, audience filter); 27 docs in the build
-- [~] **HD-5** `search_help` tool for all chat users (audience from role, distance floor), prompt rules
-- [ ] **HD-6** Rollout + 20-question eval, floor tuning, Grafana counter
+- [x] **HD-5** `search_help` tool for all chat users (audience from role, distance floor), prompt rules 2daec16a — kill switch `AI_HELP_ENABLED`
+- [~] **HD-6** Rollout + 20-question eval, floor tuning, Grafana counter
