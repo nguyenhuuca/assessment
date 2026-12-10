@@ -1,8 +1,8 @@
 task: AI Help Docs (help docs in pgvector, search_help tool)
 status: in_progress
-progress: 85
+progress: 90
 done: HD-1 user docs 94c324d4; HD-2 admin docs a4534119; HD-3 workflows 6133bb40; HD-4 chunk pipeline 17f5b3e1; HD-5 search_help 2daec16a
 doing: HD-6 eval on prod
-next: HD-6 ask 20 sample questions (10 user, 10 admin), tune floor
+next: re-ask the 2 failed admin questions after deploy; owner review of docs
 plan: docs/plans/plan-ai-help-docs.md
-updated: 2026-12-10 20:54
+updated: 2026-12-10 21:19

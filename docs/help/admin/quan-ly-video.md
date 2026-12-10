@@ -26,6 +26,17 @@ Trang Quản trị, tab KHO VIDEO hoặc VIDEO BỊ BÁO CÁO. Ô tìm kiếm nh
 
 Đổi trạng thái ở cột TRẠNG THÁI. Đổi status sẽ làm mới feed và các cache liên quan ngay.
 
+## Duyệt video đang chờ (PENDING)
+
+Đây là cách duyệt một video đã có trong kho (khác với duyệt đề xuất video do người dùng gửi, xem tài liệu Duyệt đề xuất video).
+
+1. Mở trang Quản trị, tab KHO VIDEO.
+2. Tìm video bằng ô tìm kiếm (tiêu đề, Drive/YouTube id hoặc `#id`).
+3. Ở cột TRẠNG THÁI, đổi PENDING sang PUBLISHED để đăng, hoặc giữ PENDING nếu chưa muốn đăng.
+4. Kiểm tra cột hiển thị (visibility): chọn FEED nếu muốn video hiện trên feed công khai.
+
+Video bị báo cáo (FLAGGED) nằm ở tab VIDEO BỊ BÁO CÁO; xem xong thì đổi lại PUBLISHED hoặc ẩn (HIDDEN). Video import từ Google Drive được tạo sẵn ở trạng thái PUBLISHED nên không cần bước duyệt này.
+
 ## Chế độ hiển thị (visibility)
 
 - FEED: hiện trên feed công khai.
@@ -43,6 +54,15 @@ Video chỉ được thêm vào collection khi không bị ẩn và đã đăng.
 ## HLS
 
 Cột HLS cho video lấy từ Drive: TẮT (NONE), ĐANG CHỜ (PENDING), ĐANG CONVERT (PROCESSING), SẴN SÀNG (READY), LỖI (ERROR). Chi tiết ở tài liệu Import video. Tắt HLS sẽ xoá các file đã convert.
+
+### Bật hoặc tắt HLS cho một video
+
+Chỉ tài khoản SUPER_ADMIN làm được; ADMIN thường chỉ xem được cột HLS.
+
+1. Mở tab KHO VIDEO và tìm video (chỉ video lấy từ Google Drive mới có HLS).
+2. Ở cột HLS, bật công tắc "Bật HLS streaming cho video này".
+3. Trạng thái chuyển ĐANG CHỜ → ĐANG CONVERT → SẴN SÀNG. Khi SẴN SÀNG, người xem được phát bằng HLS; nếu LỖI, di chuột lên nhãn để xem lý do.
+4. Muốn tắt, gạt công tắc "Tắt HLS và xoá các file đã convert".
 
 ## Thao tác hàng loạt
 
