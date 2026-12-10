@@ -1,0 +1,55 @@
+---
+title: Quản lý video (duyệt, hiển thị, ưu tiên, sửa, xoá)
+audience: admin
+keywords: [video, duyệt, PENDING, FLAGGED, PUBLISHED, visibility, FEED, COLLECTION_ONLY, HIDDEN, priority, ưu tiên, xoá, HLS]
+---
+
+# Quản lý video
+
+## Là gì
+
+Tab KHO VIDEO liệt kê mọi video trong hệ thống, mới nhất trước (20 video mỗi trang). Tab VIDEO BỊ BÁO CÁO là cùng bảng nhưng chỉ hiện video có trạng thái FLAGGED. Ở đây admin duyệt video, đổi chế độ hiển thị, đặt ưu tiên, sửa tiêu đề/mô tả và xoá.
+
+## Ai dùng được
+
+Role ADMIN trở lên có permission ADMIN. Bật/tắt HLS chỉ dành cho SUPER_ADMIN. Thao tác hàng loạt (bulk) bị giới hạn tần suất (rate limit), không bấm liên tục.
+
+## Ở đâu
+
+Trang Quản trị, tab KHO VIDEO hoặc VIDEO BỊ BÁO CÁO. Ô tìm kiếm nhận tiêu đề, YouTube/Drive id hoặc `#id` (số id video). Menu thao tác của mỗi dòng có Sửa, Thêm vào collection, Xoá.
+
+## Trạng thái (status)
+
+- PENDING: chờ xử lý.
+- PUBLISHED: đã đăng.
+- FLAGGED: bị báo cáo, cần xem xét.
+
+Đổi trạng thái ở cột TRẠNG THÁI. Đổi status sẽ làm mới feed và các cache liên quan ngay.
+
+## Chế độ hiển thị (visibility)
+
+- FEED: hiện trên feed công khai.
+- COLLECTION_ONLY: không có trên feed, nhưng ai có link hoặc collection chứa video vẫn xem được (không phải riêng tư).
+- HIDDEN: không phát ở đâu cả.
+
+Video chỉ được thêm vào collection khi không bị ẩn và đã đăng.
+
+## Ưu tiên, sửa, xoá
+
+- Ưu tiên (priority): số nguyên 0 đến 9999, số càng cao càng hiện trước trên feed công khai.
+- Sửa: tiêu đề bắt buộc, tối đa 200 ký tự; mô tả tối đa 2000 ký tự. Để trống mô tả thì tác vụ định kỳ make-poem sẽ tự tạo mô tả mới.
+- Xoá: không hoàn tác được. Có thể chọn xoá luôn file trên máy chủ và (với video Drive) xoá luôn file trên Google Drive vĩnh viễn. Nếu không xoá file Drive, lần đồng bộ Drive sau có thể thêm lại video.
+
+## HLS
+
+Cột HLS cho video lấy từ Drive: TẮT (NONE), ĐANG CHỜ (PENDING), ĐANG CONVERT (PROCESSING), SẴN SÀNG (READY), LỖI (ERROR). Chi tiết ở tài liệu Import video. Tắt HLS sẽ xoá các file đã convert.
+
+## Thao tác hàng loạt
+
+Chọn nhiều dòng rồi đổi trạng thái, đổi hiển thị, thêm vào collection hoặc xoá. Tối đa 100 video mỗi lần; id trùng chỉ tính một lần. Hệ thống xử lý từng video riêng, một video lỗi không ảnh hưởng video khác; kết quả báo số cập nhật, không thay đổi, bị bỏ qua, không tìm thấy. Xoá hàng loạt không bao giờ xoá file trên Drive.
+
+## Lỗi thường gặp
+
+- "Priority must be between 0 and 9999": nhập số ngoài khoảng.
+- Tiêu đề trống hoặc quá 200 ký tự: không lưu được.
+- Video đã xoá vẫn hiện lại sau ít phút: file Drive chưa bị xoá nên bị đồng bộ lại.
