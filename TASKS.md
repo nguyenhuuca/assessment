@@ -870,6 +870,6 @@ Plan: `docs/plans/plan-ai-admin-analytics.md` · Spec: `docs/specs/spec-ai-admin
 
 - [x] **AA-1** OpenAI streamed tool calls in `OpenAiClient` (tools, tool_choice, `ChatResult.toolCalls`) 8d347aa9
 - [x] **AA-2** `AdminAnalyticsRepository` + `AdminAnalyticsTools`: 10 read-only aggregate tools, validation, role re-check, audit + counter, forbidden-field scan test 4544e047 — 15 queries run on a prod copy, each < 15 ms, revenue matches hand SQL
-- [~] **AA-3** Admin tool loop in `AiChatServiceImpl` (≤ 4 calls / 3 rounds, `status` SSE event); non-admin path unchanged
+- [x] **AA-3** Admin tool loop in `AiChatServiceImpl` (≤ 4 calls / 3 rounds, `status` SSE event); non-admin path unchanged 5e57501c — shared `utils/AdminRoles`, kill switch `AI_ANALYTICS_ENABLED`
 - [x] **AA-4** Webapp: Markdown tables, "Đang lấy số liệu…", admin starters 937fd9cf
-- [ ] **AA-5** Rollout: enable, owner checks answers against SQL, Grafana panel, ADR-0045 accepted
+- [~] **AA-5** Rollout: enable, owner checks answers against SQL, Grafana panel, ADR-0045 accepted

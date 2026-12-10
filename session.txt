@@ -1,8 +1,8 @@
 task: AI Admin Analytics (stats in the AI chat for admins)
 status: in_progress
-progress: 65
-done: AA-1 streamed tool calls 8d347aa9; AA-2 analytics tools 4544e047; AA-4 webapp tables 937fd9cf
-doing: AA-3 admin tool loop in AiChatServiceImpl
-next: merge AA-3, full gates; owner push approval; AA-5 rollout check vs SQL
+progress: 85
+done: AA-1 8d347aa9; AA-2 4544e047; AA-4 937fd9cf; AA-3 tool loop 5e57501c
+doing: AA-5 rollout check on prod
+next: AA-5 ask PRD questions as admin on prod, compare with SQL; ADR-0045 accepted
 plan: docs/plans/plan-ai-admin-analytics.md
-updated: 2026-12-10 19:43
+updated: 2026-12-10 19:51
