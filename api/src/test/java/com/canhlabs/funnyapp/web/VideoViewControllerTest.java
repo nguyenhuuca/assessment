@@ -6,6 +6,7 @@ import com.canhlabs.funnyapp.service.WatchHistoryService;
 import com.canhlabs.funnyapp.utils.AppUtils;
 import org.mockito.MockedStatic;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -25,6 +26,9 @@ import static org.mockito.Mockito.when;
 
 class VideoViewControllerTest {
 
+    // viewerKey() reads the SecurityContext: start clean so a test class that ran before on this thread cannot leak a
+    // user into it (2026-12-10 CI failure: "USER:p@example.com" from JWTAuthenticationFilterTest)
+    @BeforeEach
     @AfterEach
     void clear() {
         SecurityContextHolder.clearContext();

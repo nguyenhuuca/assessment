@@ -7,6 +7,7 @@ import com.canhlabs.funnyapp.exception.UnauthorizedException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
@@ -40,6 +41,12 @@ class JWTAuthenticationFilterTest {
         filter = new JWTAuthenticationFilter();
         filter.injectJwt(jwtProvider);
         filter.injectCredentialsVersionCache(credentialsVersionCache);
+        SecurityContextHolder.clearContext();
+    }
+
+    // The filter puts a user in the thread's SecurityContext; leaving it there leaks into later test classes
+    @AfterEach
+    void tearDown() {
         SecurityContextHolder.clearContext();
     }
 
