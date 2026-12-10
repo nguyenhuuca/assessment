@@ -119,6 +119,10 @@ public class AppProperties {
         private boolean summaryEnabled = true;
         /** Kill switch for the admin analytics tools in the chat (ADR-0045). */
         private boolean analyticsEnabled = true;
+        /** Kill switch for the search_help tool in the chat (ADR-0045 amendment). */
+        private boolean helpEnabled = true;
+        /** Cosine distance above which a help chunk is not returned. */
+        private double helpMaxDistance = 0.6;
         private int dimensions = 1536;
         private int topK = 10;
         private int maxSuggestions = 5;

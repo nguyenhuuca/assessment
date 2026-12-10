@@ -64,6 +64,7 @@ public class AiChatServiceImpl implements AiChatService {
     static final int MAX_ROUNDS = 3;
     private static final long EMITTER_SLACK_MS = 15_000L;
     private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final String FORBIDDEN = "{\"error\":\"forbidden\"}";
     private static final String LIMIT_REACHED = "{\"error\":\"limit_reached\"}";
 
     private final AiChatQuotaService quota;
@@ -76,20 +77,23 @@ public class AiChatServiceImpl implements AiChatService {
     private final MeterRegistry meters;
     private final Executor executor;
     private final AdminAnalyticsTools analyticsTools;
+    private final HelpSearchTool helpTool;
 
     @Autowired
     public AiChatServiceImpl(AiChatQuotaService quota, OpenAiClient openAi, VideoEmbeddingRepository embeddings,
                              VideoSourceRepository videos, HlsPlaybackService hls, AppProperties props,
-                             JsonMapper mapper, MeterRegistry meters, AdminAnalyticsTools analyticsTools) {
-        this(quota, openAi, embeddings, videos, hls, props, mapper, meters, analyticsTools,
+                             JsonMapper mapper, MeterRegistry meters, AdminAnalyticsTools analyticsTools,
+                             HelpSearchTool helpTool) {
+        this(quota, openAi, embeddings, videos, hls, props, mapper, meters, analyticsTools, helpTool,
                 Thread::startVirtualThread);
     }
 
     AiChatServiceImpl(AiChatQuotaService quota, OpenAiClient openAi, VideoEmbeddingRepository embeddings,
                       VideoSourceRepository videos, HlsPlaybackService hls, AppProperties props,
                       JsonMapper mapper, MeterRegistry meters, AdminAnalyticsTools analyticsTools,
-                      Executor executor) {
+                      HelpSearchTool helpTool, Executor executor) {
         this.analyticsTools = analyticsTools;
+        this.helpTool = helpTool;
         this.quota = quota;
         this.openAi = openAi;
         this.embeddings = embeddings;
@@ -208,11 +212,12 @@ public class AiChatServiceImpl implements AiChatService {
             candidateCount = candidates.size();
             Set<Long> candidateIds = candidates.stream().map(NearestRow::getVideoId).collect(Collectors.toSet());
             boolean analytics = AdminRoles.isAdmin(user) && cfg.isAnalyticsEnabled();
+            boolean help = cfg.isHelpEnabled();
             List<ChatMessage> messages = AiChatPrompt.build(request, candidates,
-                    analytics ? LocalDate.now(VN) : null);
+                    analytics ? LocalDate.now(VN) : null, help);
 
             MarkerStream marker = new MarkerStream();
-            if (!converse(cfg, messages, analytics, marker)) {
+            if (!converse(cfg, messages, offeredTools(analytics, help), marker)) {
                 outcome = "aborted";
                 return;
             }
@@ -234,13 +239,24 @@ public class AiChatServiceImpl implements AiChatService {
         }
 
         /** Streams up to MAX_ROUNDS rounds, running tool calls between them; false when aborted. */
-        private boolean converse(AppProperties.AiChat cfg, List<ChatMessage> messages, boolean analytics,
-                                 MarkerStream marker) {
-            List<Map<String, Object>> tools = analytics ? AnalyticsToolCatalog.tools() : null;
+        private List<Map<String, Object>> offeredTools(boolean analytics, boolean help) {
+            List<Map<String, Object>> tools = new ArrayList<>();
+            if (help) {
+                tools.add(HelpSearchTool.schema());
+            }
+            if (analytics) {
+                tools.addAll(AnalyticsToolCatalog.tools());
+            }
+            return tools.isEmpty() ? null : tools;
+        }
+
+        private boolean converse(AppProperties.AiChat cfg, List<ChatMessage> messages,
+                                 List<Map<String, Object>> tools, MarkerStream marker) {
+            boolean withTools = tools != null;
             int calls = 0;
             for (int round = 1; ; round++) {
                 boolean lastRound = round >= MAX_ROUNDS || calls >= MAX_TOOL_CALLS;
-                ChatResult result = analytics
+                ChatResult result = withTools
                         ? openAi.streamChat(cfg.getChatModel(), messages, 600, tools, lastRound ? "none" : "auto",
                                 chunk -> sendDelta(marker.accept(chunk)), control)
                         : openAi.streamChat(cfg.getChatModel(), messages, 600,
@@ -254,7 +270,7 @@ public class AiChatServiceImpl implements AiChatService {
                 if (requested.isEmpty()) {
                     return true;
                 }
-                if (!analytics || lastRound) {
+                if (!withTools || lastRound) {
                     log.warn("ai.analytics tool call dropped user={}", user.getId());
                     return true;
                 }
@@ -274,6 +290,13 @@ public class AiChatServiceImpl implements AiChatService {
                 return LIMIT_REACHED;
             }
             send("status", Map.of("tool", String.valueOf(call.name())));
+            if (HelpSearchTool.NAME.equals(call.name())) {
+                return helpTool.run(user, call.arguments(), tokens -> embeddingTokens += tokens);
+            }
+            if (!AdminRoles.isAdmin(user)) {
+                log.warn("ai.analytics tool call dropped user={}", user.getId());
+                return FORBIDDEN;
+            }
             return analyticsTools.run(user, call.name(), call.arguments());
         }
 

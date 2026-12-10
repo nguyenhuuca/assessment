@@ -74,6 +74,7 @@ class AiChatServiceImplTest {
     private SimpleMeterRegistry meters;
     private AiChatServiceImpl service;
     private AdminAnalyticsTools tools;
+    private HelpSearchTool helpTool;
     private AppProperties props;
     private ListAppender<ILoggingEvent> logs;
     private Logger logger;
@@ -83,6 +84,8 @@ class AiChatServiceImplTest {
         props = new AppProperties();
         props.getAiChat().setEnabled(true);
         tools = mock(AdminAnalyticsTools.class);
+        helpTool = mock(HelpSearchTool.class);
+        props.getAiChat().setHelpEnabled(false);
         quota = mock(AiChatQuotaService.class);
         when(quota.tryLock(USER_ID)).thenReturn(true);
         when(quota.snapshot(any())).thenReturn(new QuotaStatus(true, false, 20, 3, 17,
@@ -104,7 +107,7 @@ class AiChatServiceImplTest {
         emitter = mock(SseEmitter.class);
         meters = new SimpleMeterRegistry();
         service = new AiChatServiceImpl(quota, openAi, embeddings, videos, hls, props, JsonMapper.builder().build(),
-                meters, tools, Runnable::run) {
+                meters, tools, helpTool, Runnable::run) {
             @Override
             SseEmitter newEmitter(long timeoutMs) {
                 return emitter;
@@ -497,7 +500,7 @@ class AiChatServiceImplTest {
     void executorRejection_releasesLockAndStream() {
         AppProperties props = new AppProperties();
         AiChatServiceImpl rejecting = new AiChatServiceImpl(quota, openAi, embeddings, videos, hls, props,
-                JsonMapper.builder().build(), meters, tools, r -> {
+                JsonMapper.builder().build(), meters, tools, helpTool, r -> {
             throw new java.util.concurrent.RejectedExecutionException("full");
         }) {
             @Override
@@ -516,7 +519,7 @@ class AiChatServiceImplTest {
     @Test
     void defaultEmitter_hasTimeoutBeyondTotalTimeout() {
         AiChatServiceImpl plain = new AiChatServiceImpl(quota, openAi, embeddings, videos, hls, new AppProperties(),
-                JsonMapper.builder().build(), meters, tools, r -> { });
+                JsonMapper.builder().build(), meters, tools, helpTool, r -> { });
 
         SseEmitter e = plain.newEmitter(75_000L);
 
@@ -658,5 +661,85 @@ class AiChatServiceImplTest {
         verify(tools, never()).run(any(), anyString(), anyString());
         assertThat(eventNames()).containsExactly("delta", "videos", "done");
         assertThat(allText()).contains("\"id\":1").contains("\"id\":2");
+    }
+
+    // ---- search_help for all chat users (HD-5) ----
+
+    private static List<Object> toolNames(List<java.util.Map<String, Object>> tools) {
+        return tools.stream().map(t -> ((java.util.Map<?, ?>) t.get("function")).get("name")).collect(
+                java.util.stream.Collectors.toList());
+    }
+
+    @Test
+    void help_nonAdminGetsOnlySearchHelp_andResultGoesBackAsToolMessage() {
+        props.getAiChat().setHelpEnabled(true);
+        when(helpTool.run(any(), anyString(), any())).thenReturn("{\"results\":[]}");
+        rounds(new Object[]{null, List.of(new ToolCall("h1", "search_help", "{\"query\":\"q\"}"))},
+                new Object[]{"chưa có trong tài liệu\n<<VIDEOS>>[]", List.of()});
+
+        service.stream(user, request("how?"));
+
+        assertThat(toolNames(toolsSent.get(0))).containsExactly("search_help");
+        verify(helpTool).run(eq(user), eq("{\"query\":\"q\"}"), any());
+        List<ChatMessage> second = sent.get(1);
+        assertThat(second.get(second.size() - 1).role()).isEqualTo("tool");
+        assertThat(second.get(second.size() - 1).content()).isEqualTo("{\"results\":[]}");
+        assertThat(sent.get(0).stream().map(ChatMessage::content)).anyMatch(c -> c != null && c.contains("search_help"));
+        verify(tools, never()).run(any(), anyString(), anyString());
+    }
+
+    @Test
+    void help_adminGetsSearchHelpPlusTenAnalyticsTools() {
+        props.getAiChat().setHelpEnabled(true);
+        rounds(new Object[]{"hi\n<<VIDEOS>>[]", List.of()});
+
+        service.stream(admin, request("q"));
+
+        assertThat(toolsSent.get(0)).hasSize(11);
+        assertThat(toolNames(toolsSent.get(0))).contains("search_help", "revenue");
+    }
+
+    @Test
+    void help_adminWithAnalyticsOff_stillGetsSearchHelp() {
+        props.getAiChat().setHelpEnabled(true);
+        props.getAiChat().setAnalyticsEnabled(false);
+        rounds(new Object[]{"hi\n<<VIDEOS>>[]", List.of()});
+
+        service.stream(admin, request("q"));
+
+        assertThat(toolNames(toolsSent.get(0))).containsExactly("search_help");
+    }
+
+    @Test
+    void help_disabled_nonAdminUsesOldPathWithoutTools() {
+        model("hi\n<<VIDEOS>>[]");
+
+        service.stream(user, request("q"));
+
+        verify(openAi, never()).streamChat(anyString(), anyList(), anyInt(), any(), any(), any(), any());
+        verify(openAi).streamChat(anyString(), anyList(), anyInt(), any(), any());
+    }
+
+    @Test
+    void help_disabled_adminLacksSearchHelp() {
+        rounds(new Object[]{"hi\n<<VIDEOS>>[]", List.of()});
+
+        service.stream(admin, request("q"));
+
+        assertThat(toolsSent.get(0)).hasSize(10);
+        assertThat(toolNames(toolsSent.get(0))).doesNotContain("search_help");
+    }
+
+    @Test
+    void help_nonAdminCallingAnalyticsToolRunsNothing() {
+        props.getAiChat().setHelpEnabled(true);
+        rounds(new Object[]{null, calls(1)}, new Object[]{"x\n<<VIDEOS>>[]", List.of()});
+
+        service.stream(user, request("q"));
+
+        verify(tools, never()).run(any(), anyString(), anyString());
+        verify(helpTool, never()).run(any(), anyString(), any());
+        List<ChatMessage> second = sent.get(1);
+        assertThat(second.get(second.size() - 1).content()).isEqualTo("{\"error\":\"forbidden\"}");
     }
 }

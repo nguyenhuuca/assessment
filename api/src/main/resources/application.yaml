@@ -201,6 +201,8 @@ app:
     vision-model: ${AI_CHAT_VISION_MODEL:gpt-4o-mini}
     summary-enabled: ${AI_CHAT_SUMMARY_ENABLED:true}
     analytics-enabled: ${AI_ANALYTICS_ENABLED:true}
+    help-enabled: ${AI_HELP_ENABLED:true}
+    help-max-distance: ${AI_HELP_MAX_DISTANCE:0.6}
     dimensions: ${AI_CHAT_DIMENSIONS:1536}
     top-k: ${AI_CHAT_TOP_K:10}
     max-suggestions: ${AI_CHAT_MAX_SUGGESTIONS:5}
