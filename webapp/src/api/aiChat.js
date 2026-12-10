@@ -1,5 +1,5 @@
 import { api, createHeaders, getBaseUrl } from './client.js'
-import { openStream } from './sseStream.js'
+import { SSE_ACCEPT, openStream } from './sseStream.js'
 
 export const aiChatApi = {
   /** Streams the answer; `onEvent({ event, data })` gets raw SSE events. Rejects { message, status, code, resetsAt }. */
@@ -8,7 +8,7 @@ export const aiChatApi = {
       url: `${getBaseUrl()}/ai-chat/messages`,
       method: 'POST',
       body: { message, history },
-      headers: createHeaders({ Accept: 'text/event-stream' }),
+      headers: createHeaders({ Accept: SSE_ACCEPT }),
       signal,
       onEvent,
     }),

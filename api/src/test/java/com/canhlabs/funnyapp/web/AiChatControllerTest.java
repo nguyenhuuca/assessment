@@ -36,6 +36,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -168,5 +169,22 @@ class AiChatControllerTest {
         mockMvc.perform(post(BASE + "/messages").servletPath(BASE + "/messages").header("Authorization", TOKEN)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"hi\"}"))
                 .andExpect(status().isConflict());
+    }
+
+    /**
+     * Regression (2026-12-10): the webapp sends this exact Accept header (sseStream.js). With only text/event-stream
+     * Spring could not render the JSON refusal and answered 500 instead of 409; listing application/json keeps it 409.
+     */
+    @Test
+    void messages_serviceRefusal_withBrowserAcceptHeader_isJson409() throws Exception {
+        when(aiChatService.stream(any(), any())).thenThrow(
+                com.canhlabs.funnyapp.exception.CustomException.of(org.springframework.http.HttpStatus.CONFLICT, 409, "error.aiChat.busy"));
+
+        mockMvc.perform(post(BASE + "/messages").servletPath(BASE + "/messages").header("Authorization", TOKEN)
+                .header("Accept", "text/event-stream, application/json")
+                .contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"hi\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.error.code").value("error.aiChat.busy"));
     }
 }

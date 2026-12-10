@@ -80,7 +80,7 @@ describe('openStream', () => {
     const [url, opts] = mockFetch.mock.calls[0]
     expect(url).toBe('http://x/stream')
     expect(opts.headers.Authorization).toBe('jwt1')
-    expect(opts.headers.Accept).toBe('text/event-stream')
+    expect(opts.headers.Accept).toBe('text/event-stream, application/json')
     expect(opts.signal).toBe(ac.signal)
   })
 })

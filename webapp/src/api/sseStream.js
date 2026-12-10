@@ -60,12 +60,18 @@ async function httpError(res) {
   return err
 }
 
+/**
+ * Accept header for SSE requests. Refusals before the stream (busy, quota, cap, validation) come back as a JSON
+ * ResultErrorInfo: without application/json Spring cannot render that body and turns the 409/429/400 into a 500.
+ */
+export const SSE_ACCEPT = 'text/event-stream, application/json'
+
 export async function openStream({ url, method = 'GET', body, headers = {}, signal, onEvent }) {
   const hasBody = body !== undefined
   const res = await fetch(url, {
     method,
     headers: {
-      Accept: 'text/event-stream',
+      Accept: SSE_ACCEPT,
       ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
       ...headers,
     },

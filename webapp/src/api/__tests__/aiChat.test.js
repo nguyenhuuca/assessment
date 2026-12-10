@@ -22,7 +22,7 @@ describe('aiChatApi', () => {
     expect(JSON.parse(opts.body)).toEqual({ message: 'hi', history: [{ role: 'user', content: 'x' }] })
     expect(opts.headers.Authorization).toBe('Bearer abc')
     expect(opts.headers['Content-Type']).toBe('application/json')
-    expect(opts.headers.Accept).toBe('text/event-stream')
+    expect(opts.headers.Accept).toBe('text/event-stream, application/json')
     expect(opts.signal).toBe(signal)
   })
 
