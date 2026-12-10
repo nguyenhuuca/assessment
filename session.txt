@@ -1,8 +1,7 @@
 task: AI Admin Analytics (stats in the AI chat for admins)
-status: in_progress
-progress: 85
-done: AA-1 8d347aa9; AA-2 4544e047; AA-4 937fd9cf; AA-3 tool loop 5e57501c
-doing: AA-5 rollout check on prod
-next: AA-5 ask PRD questions as admin on prod, compare with SQL; ADR-0045 accepted
+status: done
+progress: 100
+done: AA-1 8d347aa9; AA-2 4544e047; AA-3 tool loop; AA-4 937fd9cf; AA-5 live, answers match SQL
+next: follow-ups AA-F1 Grafana panel; AA-F2 relative periods
 plan: docs/plans/plan-ai-admin-analytics.md
-updated: 2026-12-10 19:51
+updated: 2026-12-10 20:00

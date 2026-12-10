@@ -2,7 +2,7 @@
 
 ## Metadata
 
-**Status:** Proposed · **Date:** 2026-12-09 · **Deciders:** nguyenhuuca · **Tags:** ai, security, privacy, data-access
+**Status:** Accepted · **Date:** 2026-12-09 · **Deciders:** nguyenhuuca · **Tags:** ai, security, privacy, data-access
 **Related PRD:** [PRD-ai-admin-analytics](../prd/PRD-ai-admin-analytics.md) · **Related:** [ADR-0044](0044-ai-video-chat-pgvector.md) · **Supersedes:** N/A · **Superseded By:** N/A
 
 **Tech Strategy:** ✅ Follows the golden path (OpenAI via `OpenAiClient`, Spring repositories, no raw SQL in the service layer). Adds a rule: an LLM never receives free-form database access.
@@ -103,3 +103,4 @@ The server exposes a catalogue of typed functions (`user_stats`, `revenue`, `top
 | Date | Author | Change |
 |------|--------|--------|
 | 2026-12-09 | nguyenhuuca + Claude Code | Initial draft: fixed read-only tools chosen over text-to-SQL and SQL on curated views |
+| 2026-12-10 | nguyenhuuca + Claude Code | Accepted: AA-1…AA-4 live; 10 tools, each query < 75 ms on prod; admin answers matched SQL (sign-ups, November donations 7 / 2,650,000 VND, top 5 views, failed jobs) |

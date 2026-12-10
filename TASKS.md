@@ -872,4 +872,6 @@ Plan: `docs/plans/plan-ai-admin-analytics.md` · Spec: `docs/specs/spec-ai-admin
 - [x] **AA-2** `AdminAnalyticsRepository` + `AdminAnalyticsTools`: 10 read-only aggregate tools, validation, role re-check, audit + counter, forbidden-field scan test 4544e047 — 15 queries run on a prod copy, each < 15 ms, revenue matches hand SQL
 - [x] **AA-3** Admin tool loop in `AiChatServiceImpl` (≤ 4 calls / 3 rounds, `status` SSE event); non-admin path unchanged 5e57501c — shared `utils/AdminRoles`, kill switch `AI_ANALYTICS_ENABLED`
 - [x] **AA-4** Webapp: Markdown tables, "Đang lấy số liệu…", admin starters 937fd9cf
-- [~] **AA-5** Rollout: enable, owner checks answers against SQL, Grafana panel, ADR-0045 accepted
+- [x] **AA-5** Rollout: live 2026-12-10; 4 PRD questions matched SQL on prod (audit lines present, tool queries 14–71 ms, answers 3.3–7.3 s); table renders in the panel; ADR-0045 accepted
+- [ ] **AA-F1** Grafana panel for `ai.analytics.tool.calls` (not done in AA-5)
+- [ ] **AA-F2** Relative periods: "7 ngày qua" became 8 days and "24h qua" two calendar days (tools take dates only) — tighten the prompt or add an hours parameter
