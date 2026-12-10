@@ -880,9 +880,9 @@ Plan: `docs/plans/plan-ai-admin-analytics.md` · Spec: `docs/specs/spec-ai-admin
 
 Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` · ADR-0045 amendment
 
-- [ ] **HD-1** User help docs (13 files, `audience: all`) written from code
-- [ ] **HD-2** Admin help docs (10 files, `audience: admin`)
-- [ ] **HD-3** Workflow help docs (4 files)
-- [ ] **HD-4** `help_chunks` table, chunker, hash-diff sync (startup, job, re-index), docs packaged into the jar
+- [x] **HD-1** User help docs (13 files, `audience: all`) written from code
+- [x] **HD-2** Admin help docs (10 files, `audience: admin`)
+- [x] **HD-3** Workflow help docs (4 files)
+- [~] **HD-4** `help_chunks` table, chunker, hash-diff sync (startup, job, re-index), docs packaged into the jar
 - [ ] **HD-5** `search_help` tool for all chat users (audience from role, distance floor), prompt rules
 - [ ] **HD-6** Rollout + 20-question eval, floor tuning, Grafana counter

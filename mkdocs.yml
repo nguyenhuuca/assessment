@@ -220,6 +220,38 @@ nav:
       # - Plans:
       #     - <title>: plans/<name>.html
 
+  - Help:
+      - Người dùng:
+          - "Tổng quan Funny Movies": help/user/tong-quan.md
+          - "Đăng nhập và tài khoản": help/user/dang-nhap-tai-khoan.md
+          - "Xem video trên feed": help/user/xem-video.md
+          - "Khám phá và tìm kiếm": help/user/kham-pha-tim-kiem.md
+          - "Thư viện và bộ sưu tập (collection)": help/user/thu-vien-bo-suu-tap.md
+          - "Lịch sử xem và xem tiếp": help/user/lich-su-xem.md
+          - "Thích, bình luận và chia sẻ link": help/user/tuong-tac.md
+          - "Đề xuất video": help/user/de-xuat-video.md
+          - "Ủng hộ và Premium": help/user/ung-ho-premium.md
+          - "Thông báo": help/user/thong-bao.md
+          - "Cài đặt": help/user/cai-dat.md
+          - "Trợ lý video (AI)": help/user/tro-ly-ai.md
+          - "Báo lỗi": help/user/bao-loi.md
+      - Quản trị:
+          - "Tổng quan trang Quản trị": help/admin/tong-quan-quan-tri.md
+          - "Quản lý video (duyệt, hiển thị, ưu tiên, sửa, xoá)": help/admin/quan-ly-video.md
+          - "Import video (YouTube, Facebook, Drive sync, HLS)": help/admin/import-video.md
+          - "Duyệt đề xuất video": help/admin/duyet-de-xuat-video.md
+          - "Quản lý tài khoản": help/admin/quan-ly-tai-khoan.md
+          - "Thanh toán và đối soát (ủng hộ, Premium)": help/admin/thanh-toan-doi-soat.md
+          - "Kiểm duyệt bình luận": help/admin/kiem-duyet-binh-luan.md
+          - "Báo lỗi và GitHub issue": help/admin/bao-loi-github.md
+          - "Job định kỳ (scheduled jobs)": help/admin/job-dinh-ky.md
+          - "Trợ lý AI cho quản trị (thống kê, re-index)": help/admin/tro-ly-ai-quan-tri.md
+      - Workflow:
+          - "Quy trình đăng nhập bằng magic link": help/workflows/dang-nhap-magic-link.md
+          - "Quy trình thanh toán chuyển khoản và đối soát": help/workflows/thanh-toan-va-doi-soat.md
+          - "Quy trình import video từ Drive đến HLS": help/workflows/import-drive-den-hls.md
+          - "Quy trình báo lỗi đến GitHub issue": help/workflows/bao-loi-den-github-issue.md
+
   - Guides:
       - Claude Guide (EN): guides/claude-guide-en.md
       - Claude Guide (VI): guides/claude-guide-vi.md
