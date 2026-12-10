@@ -1879,6 +1879,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#amendment-2026-12-10-a-docs-search-tool-for-every-chat-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Amendment 2026-12-10: a docs-search tool for every chat user
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1952,6 +1963,8 @@
   
     
     
+      
+        
       
         
       
@@ -2600,6 +2613,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../prd/PRD-ai-help-docs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI Help Docs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3054,6 +3095,8 @@
       
         
           
+        
+      
         
       
         
@@ -3742,6 +3785,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sequence/sequence-ai-help-docs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI Help Docs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3757,6 +3828,8 @@
   
     
     
+      
+        
       
         
       
@@ -3922,6 +3995,34 @@
     
   
     AI Admin Analytics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../plans/plan-ai-help-docs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI Help Docs
   
 
     
@@ -9654,6 +9755,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#amendment-2026-12-10-a-docs-search-tool-for-every-chat-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Amendment 2026-12-10: a docs-search tool for every chat user
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -9875,6 +9987,8 @@
 </tr>
 </tbody>
 </table>
+<h3 id="amendment-2026-12-10-a-docs-search-tool-for-every-chat-user">Amendment 2026-12-10: a docs-search tool for every chat user<a class="headerlink" href="#amendment-2026-12-10-a-docs-search-tool-for-every-chat-user" title="Permanent link">&para;</a></h3>
+<p>PRD-ai-help-docs adds <code>search_help(query)</code>. It reads only the published help docs (<code>help_chunks</code>, built from <code>docs/help/</code>), never business data, so it may be offered to every chat user. The audience filter (<code>all</code> for users, <code>all</code> + <code>admin</code> for ADMIN/SUPER_ADMIN) is taken from the JWT role in SQL, never from model arguments. Non-admins get exactly this one tool; the analytics tools stay admin-only.</p>
 <h2 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h2>
 <p><strong>Positive:</strong> predictable data exposure; testable numbers; reuses repository patterns; admin-only is enforced in two places.
 <strong>Negative:</strong> a catalogue to maintain; some questions answered "not yet".
