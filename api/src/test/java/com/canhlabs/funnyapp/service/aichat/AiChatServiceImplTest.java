@@ -150,7 +150,7 @@ class AiChatServiceImplTest {
             for (String c : chunks) {
                 onDelta.accept(c);
             }
-            return new ChatResult(100, 20, "stop", false);
+            return new ChatResult(100, 20, "stop", false, List.of());
         });
     }
 
@@ -423,7 +423,7 @@ class AiChatServiceImplTest {
             seen[0] = inv.getArgument(4);
             Consumer<String> onDelta = inv.getArgument(3);
             onDelta.accept("hello");
-            return new ChatResult(0, 0, null, seen[0].isCancelled());
+            return new ChatResult(0, 0, null, seen[0].isCancelled(), List.of());
         });
 
         service.stream(user, request("q"));
@@ -439,7 +439,7 @@ class AiChatServiceImplTest {
         when(openAi.streamChat(anyString(), anyList(), anyInt(), any(), any())).thenAnswer(inv -> {
             Consumer<String> onDelta = inv.getArgument(3);
             onDelta.accept("hello");
-            return new ChatResult(50, 5, null, true);
+            return new ChatResult(50, 5, null, true, List.of());
         });
 
         service.stream(user, request("q"));
@@ -454,7 +454,7 @@ class AiChatServiceImplTest {
         List<StreamControl> controls = new ArrayList<>();
         when(openAi.streamChat(anyString(), anyList(), anyInt(), any(), any())).thenAnswer(inv -> {
             controls.add(inv.getArgument(4));
-            return new ChatResult(0, 0, "stop", false);
+            return new ChatResult(0, 0, "stop", false, List.of());
         });
 
         service.stream(user, request("q"));

@@ -21,9 +21,11 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
@@ -43,7 +45,50 @@ import java.util.function.Consumer;
 public class OpenAiClient {
 
     /** One chat message sent to the model. */
-    public record ChatMessage(String role, String content) {
+    public record ChatMessage(String role, String content, List<ToolCall> toolCalls, String toolCallId) {
+        public ChatMessage(String role, String content) {
+            this(role, content, null, null);
+        }
+
+        /** Assistant message that requests tool calls (no text content). */
+        public static ChatMessage assistantToolCalls(List<ToolCall> calls) {
+            return new ChatMessage("assistant", null, calls, null);
+        }
+
+        /** Tool result answering the call {@code toolCallId}. */
+        public static ChatMessage toolResult(String toolCallId, String content) {
+            return new ChatMessage("tool", content, null, toolCallId);
+        }
+
+        Map<String, Object> toWire() {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("role", role);
+            if (content != null) {
+                m.put("content", content);
+            }
+            if (toolCalls != null && !toolCalls.isEmpty()) {
+                List<Map<String, Object>> calls = new ArrayList<>();
+                for (ToolCall c : toolCalls) {
+                    Map<String, Object> fn = new LinkedHashMap<>();
+                    fn.put("name", c.name());
+                    fn.put("arguments", c.arguments());
+                    Map<String, Object> call = new LinkedHashMap<>();
+                    call.put("id", c.id());
+                    call.put("type", "function");
+                    call.put("function", fn);
+                    calls.add(call);
+                }
+                m.put("tool_calls", calls);
+            }
+            if (toolCallId != null) {
+                m.put("tool_call_id", toolCallId);
+            }
+            return m;
+        }
+    }
+
+    /** One function call requested by the model; {@code arguments} is the raw JSON string. */
+    public record ToolCall(String id, String name, String arguments) {
     }
 
     /** Embedding vector plus the prompt tokens billed for it. */
@@ -51,7 +96,8 @@ public class OpenAiClient {
     }
 
     /** Final outcome of a streamed chat; {@code cancelled} is true when the caller aborted it. */
-    public record ChatResult(int promptTokens, int completionTokens, String finishReason, boolean cancelled) {
+    public record ChatResult(int promptTokens, int completionTokens, String finishReason, boolean cancelled,
+                        List<ToolCall> toolCalls) {
     }
 
     /** Text written about an image plus the tokens billed for it. */
@@ -198,12 +244,24 @@ public class OpenAiClient {
 
     public ChatResult streamChat(String model, List<ChatMessage> messages, int maxTokens,
                                  Consumer<String> onDelta, StreamControl control) {
+        return streamChat(model, messages, maxTokens, null, null, onDelta, control);
+    }
+
+    public ChatResult streamChat(String model, List<ChatMessage> messages, int maxTokens,
+                                 List<Map<String, Object>> tools, String toolChoice,
+                                 Consumer<String> onDelta, StreamControl control) {
         String json;
         try {
             Map<String, Object> body = new LinkedHashMap<>();
             body.put("model", model);
-            body.put("messages", messages);
+            body.put("messages", messages.stream().map(ChatMessage::toWire).toList());
             body.put("max_tokens", maxTokens);
+            if (tools != null && !tools.isEmpty()) {
+                body.put("tools", tools);
+            }
+            if (toolChoice != null) {
+                body.put("tool_choice", toolChoice);
+            }
             body.put("stream", true);
             body.put("stream_options", Map.of("include_usage", true));
             json = mapper.writeValueAsString(body);
@@ -234,6 +292,7 @@ public class OpenAiClient {
         int promptTokens = 0;
         int completionTokens = 0;
         String finishReason = null;
+        Map<Integer, String[]> pending = new TreeMap<>();
         try {
             HttpResponse<InputStream> response = future.get();
             stream.set(response.body());
@@ -269,6 +328,27 @@ public class OpenAiClient {
                         }
                         onDelta.accept(delta);
                     }
+                    JsonNode calls = choice.path("delta").path("tool_calls");
+                    if (calls.isArray() && !calls.isEmpty()) {
+                        if (!gotToken) {
+                            gotToken = true;
+                            firstTokenTimer.cancel(false);
+                        }
+                        for (JsonNode c : calls) {
+                            String[] acc = pending.computeIfAbsent(c.path("index").asInt(0),
+                                    i -> new String[]{"", "", ""});
+                            if (c.hasNonNull("id")) {
+                                acc[0] = c.get("id").asString();
+                            }
+                            JsonNode fn = c.path("function");
+                            if (fn.hasNonNull("name")) {
+                                acc[1] = fn.get("name").asString();
+                            }
+                            if (fn.hasNonNull("arguments")) {
+                                acc[2] += fn.get("arguments").asString();
+                            }
+                        }
+                    }
                     if (choice.hasNonNull("finish_reason")) {
                         finishReason = choice.get("finish_reason").asString();
                     }
@@ -282,7 +362,7 @@ public class OpenAiClient {
             if (totalTimedOut.get() || firstTokenTimedOut.get()) {
                 throw timeout();
             }
-            return new ChatResult(promptTokens, completionTokens, finishReason, control.isCancelled());
+            return new ChatResult(promptTokens, completionTokens, finishReason, control.isCancelled(), toCalls(pending));
         } catch (OpenAiUpstreamException | OpenAiTimeoutException e) {
             throw e;
         } catch (InterruptedException e) {
@@ -294,7 +374,7 @@ public class OpenAiClient {
                 throw timeout();
             }
             if (control.isCancelled()) {
-                return new ChatResult(promptTokens, completionTokens, finishReason, true);
+                return new ChatResult(promptTokens, completionTokens, finishReason, true, toCalls(pending));
             }
             Throwable cause = e instanceof ExecutionException && e.getCause() != null ? e.getCause() : e;
             if (cause instanceof HttpTimeoutException) {
@@ -307,6 +387,10 @@ public class OpenAiClient {
             totalTimer.cancel(false);
             abort.run();
         }
+    }
+
+    private static List<ToolCall> toCalls(Map<Integer, String[]> pending) {
+        return pending.values().stream().map(a -> new ToolCall(a[0], a[1], a[2])).toList();
     }
 
     private OpenAiTimeoutException timeout() {

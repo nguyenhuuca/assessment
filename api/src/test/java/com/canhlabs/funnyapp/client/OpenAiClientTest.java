@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -383,5 +384,112 @@ class OpenAiClientTest {
         } finally {
             logger.detachAppender(appender);
         }
+    }
+
+    private void sseServer(String... events) {
+        server.createContext("/v1/chat/completions", ex -> {
+            record(ex);
+            ex.getResponseHeaders().add("Content-Type", "text/event-stream");
+            ex.sendResponseHeaders(200, 0);
+            try (OutputStream os = ex.getResponseBody()) {
+                for (String e : events) {
+                    sse(os, e);
+                }
+            }
+        });
+    }
+
+    private static String toolDelta(String inner) {
+        return "{\"choices\":[{\"delta\":{\"tool_calls\":[" + inner + "]},\"finish_reason\":null}]}";
+    }
+
+    private static final String STOP = "{\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}";
+    private static final String TOOL_CALLS_END = "{\"choices\":[{\"delta\":{},\"finish_reason\":\"tool_calls\"}]}";
+
+    @Test
+    void streamChat_parallelToolCalls_fragmentsJoinedInIndexOrder() {
+        sseServer(
+                toolDelta("{\"index\":1,\"id\":\"c2\",\"type\":\"function\",\"function\":{\"name\":\"b\",\"arguments\":\"\"}}"),
+                toolDelta("{\"index\":0,\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"a\",\"arguments\":\"{\\\"x\\\":\"}}"),
+                toolDelta("{\"index\":1,\"function\":{\"arguments\":\"{\\\"y\\\":2}\"}}"),
+                toolDelta("{\"index\":0,\"function\":{\"arguments\":\"1}\"}}"),
+                TOOL_CALLS_END,
+                "[DONE]");
+        List<String> got = new ArrayList<>();
+
+        OpenAiClient.ChatResult r = client().streamChat("m", MSGS, 10, got::add, new OpenAiClient.StreamControl());
+
+        assertThat(got).isEmpty();
+        assertThat(r.finishReason()).isEqualTo("tool_calls");
+        assertThat(r.toolCalls()).containsExactly(
+                new OpenAiClient.ToolCall("c1", "a", "{\"x\":1}"),
+                new OpenAiClient.ToolCall("c2", "b", "{\"y\":2}"));
+    }
+
+    @Test
+    void streamChat_toolsAndChoiceSentOnlyWhenGiven() {
+        sseServer(STOP, "[DONE]");
+        client().streamChat("m", MSGS, 10, d -> { }, new OpenAiClient.StreamControl());
+        assertThat(requestBody.get()).doesNotContain("\"tools\"").doesNotContain("tool_choice");
+
+        client().streamChat("m", MSGS, 10, List.of(Map.of("type", "function")), null,
+                d -> { }, new OpenAiClient.StreamControl());
+        assertThat(requestBody.get()).contains("\"tools\":[{\"type\":\"function\"}]").doesNotContain("tool_choice");
+
+        client().streamChat("m", MSGS, 10, List.of(Map.of("type", "function")), "auto",
+                d -> { }, new OpenAiClient.StreamControl());
+        assertThat(requestBody.get()).contains("\"tool_choice\":\"auto\"");
+
+        client().streamChat("m", MSGS, 10, List.of(), "auto", d -> { }, new OpenAiClient.StreamControl());
+        assertThat(requestBody.get()).doesNotContain("\"tools\"");
+    }
+
+    @Test
+    void streamChat_textOnly_hasEmptyToolCalls() {
+        sseServer(delta("Hi"), STOP, "[DONE]");
+        OpenAiClient.ChatResult r = client().streamChat("m", MSGS, 10, d -> { }, new OpenAiClient.StreamControl());
+        assertThat(r.toolCalls()).isEmpty();
+        assertThat(r.finishReason()).isEqualTo("stop");
+    }
+
+    @Test
+    void streamChat_serializesToolCallAndToolMessages() {
+        sseServer("[DONE]");
+        List<OpenAiClient.ChatMessage> msgs = List.of(
+                new OpenAiClient.ChatMessage("user", "hi"),
+                OpenAiClient.ChatMessage.assistantToolCalls(List.of(new OpenAiClient.ToolCall("c1", "a", "{\"x\":1}"))),
+                OpenAiClient.ChatMessage.toolResult("c1", "result"));
+
+        client().streamChat("m", msgs, 10, d -> { }, new OpenAiClient.StreamControl());
+
+        assertThat(requestBody.get())
+                .contains("{\"role\":\"user\",\"content\":\"hi\"}")
+                .contains("{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\","
+                        + "\"function\":{\"name\":\"a\",\"arguments\":\"{\\\"x\\\":1}\"}}]}")
+                .contains("{\"role\":\"tool\",\"content\":\"result\",\"tool_call_id\":\"c1\"}");
+    }
+
+    @Test
+    void streamChat_toolCallOnlyStream_doesNotHitFirstTokenTimeout() {
+        server.createContext("/v1/chat/completions", ex -> {
+            record(ex);
+            ex.sendResponseHeaders(200, 0);
+            try (OutputStream os = ex.getResponseBody()) {
+                sse(os, toolDelta("{\"index\":0,\"id\":\"c1\",\"function\":{\"name\":\"a\",\"arguments\":\"{}\"}}"));
+                try {
+                    Thread.sleep(800);
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                }
+                sse(os, TOOL_CALLS_END);
+                sse(os, "[DONE]");
+            }
+        });
+
+        OpenAiClient.ChatResult r = client(Duration.ofMillis(300), Duration.ofSeconds(10))
+                .streamChat("m", MSGS, 10, d -> { }, new OpenAiClient.StreamControl());
+
+        assertThat(r.toolCalls()).hasSize(1);
+        assertThat(r.finishReason()).isEqualTo("tool_calls");
     }
 }
