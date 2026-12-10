@@ -860,6 +860,6 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **AC-8** Rollout 2026-12-09: nginx chat path out of `limit_conn` (server-only), job enabled + backfill 70/70 (cost ≈ 0.0001 USD), `AI_CHAT_ENABLED=true`, Harness flag `ai_video_chat_enabled` → target group `TestChatAIUsers` (default false), browser smoke test (stream, card → /v/23, opened logged), Grafana Observability v18 "AI Chat" row, tech-strategy + ADR-0044 Accepted
 - [ ] **AC-F1** Month-to-date cost gauge `ai.chat.cost.usd` (spec FR-8) + Grafana panel with an 80 % alert — missing in AC-4/AC-5
 - [ ] **AC-F2** First token 2.8–3.5 s vs target ≤ 2 s: measure embedding vs model time, consider a faster chat model or reuse the query embedding
-- [~] **AC-F3** Suggestion quality: only 1 of 4 landscape videos suggested (short titles, many empty descriptions) — AI thumbnail summaries join the embedded text and the candidate block (ADR-0044 amendment 2026-12-10); re-check the landscape query on prod after deploy
+- [x] **AC-F3** Suggestion quality: AI thumbnail summaries join the embedded text and the candidate block (ADR-0044 amendment 2026-12-10) 71bd57df — prod 2026-12-10: 70/70 summaries, 0 failed; landscape query 1 → 4 cards, "núi và ánh trăng" finds Sơn Thuỷ + Phong Canh from the image alone
 - [ ] **AC-F4** Embedding sweep: rows that fail every time block the batch (AC-3 note) — skip known-failing hashes
 - [ ] **AC-F5** Chat dialog focus trap / Escape handling (a11y); `AppShell.routing.test.jsx` flaky under full-suite load
