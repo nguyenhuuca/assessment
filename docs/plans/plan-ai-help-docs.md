@@ -1,6 +1,6 @@
 # Plan: AI Help Docs
 
-**Status:** Planned · **Date:** 2026-12-10 · **Owner:** nguyenhuuca
+**Status:** Done (2026-12-10) · **Date:** 2026-12-10 · **Owner:** nguyenhuuca
 **PRD:** [PRD-ai-help-docs](../prd/PRD-ai-help-docs.md) · **Sequence:** [sequence-ai-help-docs](../sequence/sequence-ai-help-docs.md) · **ADR:** [0044](../adr/0044-ai-video-chat-pgvector.md), [0045 amendment](../adr/0045-ai-analytics-read-only-tools.md)
 
 ## Goal

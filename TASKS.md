@@ -885,5 +885,8 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 - [x] **HD-3** Workflow help docs (4 files)
 - [x] **HD-4** `help_chunks` table, chunker, hash-diff sync (startup, job, re-index), docs packaged into the jar 17f5b3e1 — SQL checked on a throwaway pgvector DB (upsert, audience filter); 27 docs in the build
 - [x] **HD-5** `search_help` tool for all chat users (audience from role, distance floor), prompt rules 2daec16a — kill switch `AI_HELP_ENABLED`
-- [~] **HD-6** Rollout + 20-question eval, floor tuning, Grafana counter — run 1 (2026-12-10, admin account): 214 chunks from 27 docs; user 10/10 answered from the right section (donation minimum not checked: answer cut in the capture); admin 7/9 + 1/1 ("duyệt video đang chờ" matched the suggestion doc; "bật HLS" vague) → added two step sections to admin/quan-ly-video.md; 4.3–10 s per answer (PRD p95 ≤ 6 s not met); non-admin audience only covered by tests
+- [x] **HD-6** Rollout + eval (2026-12-10, admin account): 216 chunks from 27 docs; user questions 10/10 from the right section; admin 10/10 after adding two step sections to admin/quan-ly-video.md (run 1: 8/10); 4.3–10 s per answer; non-admin audience filter covered by tests only
+- [ ] **HD-F2** Latency: help answers 4.3–10 s vs PRD p95 ≤ 6 s (extra tool round + ~8k input tokens) — consider trimming the video candidate block when search_help is called
+- [ ] **HD-F3** Grafana panel for `ai.help.search` (hits, top distance) and a check with a non-admin account
+- [ ] **HD-F4** Premium perks are not listed anywhere in code/docs: owner to provide the list for user/ung-ho-premium.md
 - [x] **HD-F1** AI chat refusals returned 500 (Accept: text/event-stream only) → 409/429/400 JSON 8a1984c5

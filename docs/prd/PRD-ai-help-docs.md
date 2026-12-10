@@ -9,7 +9,7 @@ Handoff to: Builder (/builder)
 
 ## Overview
 
-**Status:** Draft
+**Status:** Shipped (2026-12-10)
 **Author:** Funny Movies owner (scoped with Claude Code)
 **Date:** 2026-12-10
 **Version:** 1.0
