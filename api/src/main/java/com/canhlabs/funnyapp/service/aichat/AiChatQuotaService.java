@@ -3,10 +3,10 @@ package com.canhlabs.funnyapp.service.aichat;
 import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
 import com.canhlabs.funnyapp.entity.AiChatUsage;
-import com.canhlabs.funnyapp.enums.UserRole;
 import com.canhlabs.funnyapp.exception.CustomException;
 import com.canhlabs.funnyapp.repo.AiChatUsageRepository;
 import com.canhlabs.funnyapp.service.FeatureFlagService;
+import com.canhlabs.funnyapp.utils.AdminRoles;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -73,7 +73,7 @@ public class AiChatQuotaService {
         int limit = cfg.getDailyLimit();
         int used = usedToday(user.getId());
         boolean enabled = cfg.isEnabled() && !capReached();
-        return new QuotaStatus(enabled, isExempt(user), limit, used, Math.max(0, limit - used), resetsAt());
+        return new QuotaStatus(enabled, AdminRoles.isAdmin(user), limit, used, Math.max(0, limit - used), resetsAt());
     }
 
     /** Pre-stream checks in the spec order: flag, kill switch / cap / streams, busy, daily quota. */
@@ -89,7 +89,7 @@ public class AiChatQuotaService {
         if (activeUsers.contains(user.getId())) {
             throw CustomException.of(HttpStatus.CONFLICT, 409, "error.aiChat.busy");
         }
-        if (!isExempt(user) && usedToday(user.getId()) >= cfg.getDailyLimit()) {
+        if (!AdminRoles.isAdmin(user) && usedToday(user.getId()) >= cfg.getDailyLimit()) {
             String resetsAt = resetsAt().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
             throw CustomException.of(HttpStatus.TOO_MANY_REQUESTS, 429, "error.aiChat.dailyLimit", resetsAt);
         }
@@ -156,11 +156,6 @@ public class AiChatQuotaService {
 
     private int usedToday(Long userId) {
         return usageRepo.findByUserAndDate(userId, today()).map(AiChatUsage::getMessages).orElse(0);
-    }
-
-    private static boolean isExempt(UserDetailDto user) {
-        String role = user.getRole();
-        return UserRole.ADMIN.name().equals(role) || UserRole.SUPER_ADMIN.name().equals(role);
     }
 
     private LocalDate today() {

@@ -1,8 +1,8 @@
 package com.canhlabs.funnyapp.service.aichat.analytics;
 
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
-import com.canhlabs.funnyapp.enums.UserRole;
 import com.canhlabs.funnyapp.repo.AdminAnalyticsRepository;
+import com.canhlabs.funnyapp.utils.AdminRoles;
 import com.canhlabs.funnyapp.repo.AdminAnalyticsRepository.AggRow;
 import com.canhlabs.funnyapp.repo.AdminAnalyticsRepository.JobRunRow;
 import com.canhlabs.funnyapp.repo.AdminAnalyticsRepository.UsageRow;
@@ -101,7 +101,7 @@ public class AdminAnalyticsTools {
         Outcome outcome;
         boolean ok = true;
         try {
-            if (!isAdmin(user)) {
+            if (!AdminRoles.isAdmin(user)) {
                 throw new ToolError("forbidden");
             }
             if (!TOOL_NAMES.contains(toolName)) {
@@ -121,14 +121,6 @@ public class AdminAnalyticsTools {
                 outcome.args, outcome.rows, ms, ok);
         meters.counter("ai.analytics.tool.calls", "tool", tool, "ok", String.valueOf(ok)).increment();
         return mapper.writeValueAsString(outcome.payload);
-    }
-
-    private static boolean isAdmin(UserDetailDto user) {
-        if (user == null) {
-            return false;
-        }
-        String role = user.getRole();
-        return UserRole.ADMIN.name().equals(role) || UserRole.SUPER_ADMIN.name().equals(role);
     }
 
     private Outcome dispatch(String tool, Map<String, Object> args) {

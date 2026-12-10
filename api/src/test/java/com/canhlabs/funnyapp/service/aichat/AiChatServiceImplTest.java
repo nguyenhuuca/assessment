@@ -21,6 +21,9 @@ import com.canhlabs.funnyapp.repo.VideoEmbeddingRepository;
 import com.canhlabs.funnyapp.repo.VideoEmbeddingRepository.NearestRow;
 import com.canhlabs.funnyapp.repo.VideoSourceRepository;
 import com.canhlabs.funnyapp.service.HlsPlaybackService;
+import com.canhlabs.funnyapp.service.aichat.analytics.AdminAnalyticsTools;
+import com.canhlabs.funnyapp.client.OpenAiClient.ToolCall;
+import com.canhlabs.funnyapp.client.OpenAiClient.ChatMessage;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -70,13 +73,16 @@ class AiChatServiceImplTest {
     private SseEmitter emitter;
     private SimpleMeterRegistry meters;
     private AiChatServiceImpl service;
+    private AdminAnalyticsTools tools;
+    private AppProperties props;
     private ListAppender<ILoggingEvent> logs;
     private Logger logger;
 
     @BeforeEach
     void setUp() throws Exception {
-        AppProperties props = new AppProperties();
+        props = new AppProperties();
         props.getAiChat().setEnabled(true);
+        tools = mock(AdminAnalyticsTools.class);
         quota = mock(AiChatQuotaService.class);
         when(quota.tryLock(USER_ID)).thenReturn(true);
         when(quota.snapshot(any())).thenReturn(new QuotaStatus(true, false, 20, 3, 17,
@@ -98,7 +104,7 @@ class AiChatServiceImplTest {
         emitter = mock(SseEmitter.class);
         meters = new SimpleMeterRegistry();
         service = new AiChatServiceImpl(quota, openAi, embeddings, videos, hls, props, JsonMapper.builder().build(),
-                meters, Runnable::run) {
+                meters, tools, Runnable::run) {
             @Override
             SseEmitter newEmitter(long timeoutMs) {
                 return emitter;
@@ -491,7 +497,7 @@ class AiChatServiceImplTest {
     void executorRejection_releasesLockAndStream() {
         AppProperties props = new AppProperties();
         AiChatServiceImpl rejecting = new AiChatServiceImpl(quota, openAi, embeddings, videos, hls, props,
-                JsonMapper.builder().build(), meters, r -> {
+                JsonMapper.builder().build(), meters, tools, r -> {
             throw new java.util.concurrent.RejectedExecutionException("full");
         }) {
             @Override
@@ -510,11 +516,147 @@ class AiChatServiceImplTest {
     @Test
     void defaultEmitter_hasTimeoutBeyondTotalTimeout() {
         AiChatServiceImpl plain = new AiChatServiceImpl(quota, openAi, embeddings, videos, hls, new AppProperties(),
-                JsonMapper.builder().build(), meters, r -> { });
+                JsonMapper.builder().build(), meters, tools, r -> { });
 
         SseEmitter e = plain.newEmitter(75_000L);
 
         assertThat(e.getTimeout()).isEqualTo(75_000L);
         assertThat(Optional.of(e)).isPresent();
+    }
+
+    // ---- admin analytics tool loop (AA-3) ----
+
+    private final UserDetailDto admin = UserDetailDto.builder().id(USER_ID).email("a@x.com").role("ADMIN").build();
+
+    private static List<ToolCall> calls(int n) {
+        List<ToolCall> l = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            l.add(new ToolCall("c" + i, "revenue", "{}"));
+        }
+        return l;
+    }
+
+    /** Scripted rounds: each entry is (text, toolCalls); toolChoice and message lists are captured per round. */
+    private List<String> choices = new ArrayList<>();
+    private List<List<ChatMessage>> sent = new ArrayList<>();
+    private List<List<java.util.Map<String, Object>>> toolsSent = new ArrayList<>();
+
+    @SuppressWarnings("unchecked")
+    private void rounds(Object[]... script) {
+        int[] i = {0};
+        when(openAi.streamChat(anyString(), anyList(), anyInt(), any(), any(), any(), any())).thenAnswer(inv -> {
+            Object[] r = script[Math.min(i[0]++, script.length - 1)];
+            sent.add(new ArrayList<>((List<ChatMessage>) inv.getArgument(1)));
+            toolsSent.add(inv.getArgument(3));
+            choices.add(inv.getArgument(4));
+            Consumer<String> onDelta = inv.getArgument(5);
+            if (r[0] != null) {
+                onDelta.accept((String) r[0]);
+            }
+            return new ChatResult(100, 20, "stop", false, (List<ToolCall>) r[1]);
+        });
+    }
+
+    @Test
+    void admin_oneToolRound_runsToolAndAnswers() throws Exception {
+        when(tools.run(any(), anyString(), anyString())).thenReturn("{\"total\":5}");
+        rounds(new Object[]{null, calls(1)}, new Object[]{"Total 5\n<<VIDEOS>>[]", List.of()});
+
+        service.stream(admin, request("revenue?"));
+
+        verify(tools).run(admin, "revenue", "{}");
+        assertThat(eventNames()).containsExactly("status", "delta", "videos", "done");
+        assertThat(allText()).contains("\"tool\":\"revenue\"");
+        assertThat(choices).containsExactly("auto", "auto");
+        assertThat(toolsSent.get(0)).isNotEmpty();
+        List<ChatMessage> second = sent.get(1);
+        assertThat(second.get(second.size() - 2).toolCalls()).hasSize(1);
+        assertThat(second.get(second.size() - 1).role()).isEqualTo("tool");
+        assertThat(second.get(second.size() - 1).content()).isEqualTo("{\"total\":5}");
+        assertThat(sent.get(0).get(2).content()).contains("Today is ").contains("read-only aggregates");
+        verify(quota).record(USER_ID, true, 200, 40);
+        releasedAndEnded();
+    }
+
+    @Test
+    void admin_modelKeepsCalling_capsAtFourCallsAndThreeRounds() throws Exception {
+        when(tools.run(any(), anyString(), anyString())).thenReturn("{}");
+        rounds(new Object[]{null, calls(3)}, new Object[]{null, calls(3)}, new Object[]{"done\n<<VIDEOS>>[]", calls(3)});
+
+        service.stream(admin, request("q"));
+
+        verify(tools, org.mockito.Mockito.times(4)).run(any(), anyString(), anyString());
+        assertThat(choices).containsExactly("auto", "auto", "none");
+        assertThat(sent).hasSize(3);
+        List<ChatMessage> third = sent.get(2);
+        assertThat(third.stream().filter(m -> "tool".equals(m.role())).map(ChatMessage::content).toList())
+                .containsExactly("{}", "{}", "{}", "{}", "{\"error\":\"limit_reached\"}", "{\"error\":\"limit_reached\"}");
+        assertThat(eventNames()).contains("done");
+    }
+
+    @Test
+    void admin_callCapReachedEarly_nextRoundIsNone() {
+        when(tools.run(any(), anyString(), anyString())).thenReturn("{}");
+        rounds(new Object[]{null, calls(4)}, new Object[]{"x\n<<VIDEOS>>[]", List.of()});
+
+        service.stream(admin, request("q"));
+
+        assertThat(choices).containsExactly("auto", "none");
+    }
+
+    @Test
+    void nonAdmin_sendsNoTools_andForgedToolCallRunsNothing() {
+        when(openAi.streamChat(anyString(), anyList(), anyInt(), any(), any()))
+                .thenReturn(new ChatResult(10, 2, "tool_calls", false, calls(2)));
+
+        service.stream(user, request("q"));
+
+        verify(openAi, never()).streamChat(anyString(), anyList(), anyInt(), any(), any(), any(), any());
+        verify(tools, never()).run(any(), anyString(), anyString());
+        assertThat(logs.list).anyMatch(e -> e.getLevel() == Level.WARN
+                && e.getFormattedMessage().contains("ai.analytics tool call dropped"));
+        verify(quota).unlock(USER_ID);
+    }
+
+    @Test
+    void killSwitchOff_adminGetsNoTools() {
+        props.getAiChat().setAnalyticsEnabled(false);
+        model("hi\n<<VIDEOS>>[]");
+
+        service.stream(admin, request("q"));
+
+        verify(openAi, never()).streamChat(anyString(), anyList(), anyInt(), any(), any(), any(), any());
+        verify(tools, never()).run(any(), anyString(), anyString());
+    }
+
+    @Test
+    void admin_abortBetweenRounds_stopsLoopAndReleases() {
+        StreamControl[] holder = new StreamControl[1];
+        when(tools.run(any(), anyString(), anyString())).thenAnswer(inv -> {
+            holder[0].cancel();
+            return "{}";
+        });
+        when(openAi.streamChat(anyString(), anyList(), anyInt(), any(), any(), any(), any())).thenAnswer(inv -> {
+            holder[0] = inv.getArgument(6);
+            return new ChatResult(100, 20, "tool_calls", false, calls(1));
+        });
+
+        service.stream(admin, request("q"));
+
+        verify(openAi, org.mockito.Mockito.times(1)).streamChat(anyString(), anyList(), anyInt(), any(), any(), any(), any());
+        assertThat(meters.get("ai.chat.requests").tag("outcome", "aborted").counter().count()).isEqualTo(1.0);
+        verify(quota).unlock(USER_ID);
+        verify(quota).streamEnded();
+    }
+
+    @Test
+    void admin_videoOnlyAnswer_stillReturnsCards() throws Exception {
+        rounds(new Object[]{"Here\n<<VIDEOS>>[1,2]", List.of()});
+
+        service.stream(admin, request("cats"));
+
+        verify(tools, never()).run(any(), anyString(), anyString());
+        assertThat(eventNames()).containsExactly("delta", "videos", "done");
+        assertThat(allText()).contains("\"id\":1").contains("\"id\":2");
     }
 }

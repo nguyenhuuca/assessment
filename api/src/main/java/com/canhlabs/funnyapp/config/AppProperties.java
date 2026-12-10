@@ -117,6 +117,8 @@ public class AppProperties {
         private String visionModel = "gpt-4o-mini";
         /** Writes AI thumbnail summaries in the embedding sweep. */
         private boolean summaryEnabled = true;
+        /** Kill switch for the admin analytics tools in the chat (ADR-0045). */
+        private boolean analyticsEnabled = true;
         private int dimensions = 1536;
         private int topK = 10;
         private int maxSuggestions = 5;

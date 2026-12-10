@@ -5,6 +5,7 @@ import com.canhlabs.funnyapp.client.OpenAiClient.ChatMessage;
 import com.canhlabs.funnyapp.client.OpenAiClient.ChatResult;
 import com.canhlabs.funnyapp.client.OpenAiClient.EmbeddingResult;
 import com.canhlabs.funnyapp.client.OpenAiClient.StreamControl;
+import com.canhlabs.funnyapp.client.OpenAiClient.ToolCall;
 import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.aichat.AiChatRequest;
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
@@ -18,7 +19,10 @@ import com.canhlabs.funnyapp.repo.VideoEmbeddingRepository;
 import com.canhlabs.funnyapp.repo.VideoEmbeddingRepository.NearestRow;
 import com.canhlabs.funnyapp.repo.VideoSourceRepository;
 import com.canhlabs.funnyapp.service.HlsPlaybackService;
+import com.canhlabs.funnyapp.service.aichat.analytics.AdminAnalyticsTools;
+import com.canhlabs.funnyapp.service.aichat.analytics.AnalyticsToolCatalog;
 import com.canhlabs.funnyapp.service.impl.Converter;
+import com.canhlabs.funnyapp.utils.AdminRoles;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +34,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -54,7 +60,11 @@ public class AiChatServiceImpl implements AiChatService {
     static final int MAX_HISTORY = 6;
     static final String UPSTREAM = "error.aiChat.upstream";
     static final String TIMEOUT = "error.aiChat.timeout";
+    static final int MAX_TOOL_CALLS = 4;
+    static final int MAX_ROUNDS = 3;
     private static final long EMITTER_SLACK_MS = 15_000L;
+    private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
+    private static final String LIMIT_REACHED = "{\"error\":\"limit_reached\"}";
 
     private final AiChatQuotaService quota;
     private final OpenAiClient openAi;
@@ -65,17 +75,21 @@ public class AiChatServiceImpl implements AiChatService {
     private final JsonMapper mapper;
     private final MeterRegistry meters;
     private final Executor executor;
+    private final AdminAnalyticsTools analyticsTools;
 
     @Autowired
     public AiChatServiceImpl(AiChatQuotaService quota, OpenAiClient openAi, VideoEmbeddingRepository embeddings,
                              VideoSourceRepository videos, HlsPlaybackService hls, AppProperties props,
-                             JsonMapper mapper, MeterRegistry meters) {
-        this(quota, openAi, embeddings, videos, hls, props, mapper, meters, Thread::startVirtualThread);
+                             JsonMapper mapper, MeterRegistry meters, AdminAnalyticsTools analyticsTools) {
+        this(quota, openAi, embeddings, videos, hls, props, mapper, meters, analyticsTools,
+                Thread::startVirtualThread);
     }
 
     AiChatServiceImpl(AiChatQuotaService quota, OpenAiClient openAi, VideoEmbeddingRepository embeddings,
                       VideoSourceRepository videos, HlsPlaybackService hls, AppProperties props,
-                      JsonMapper mapper, MeterRegistry meters, Executor executor) {
+                      JsonMapper mapper, MeterRegistry meters, AdminAnalyticsTools analyticsTools,
+                      Executor executor) {
+        this.analyticsTools = analyticsTools;
         this.quota = quota;
         this.openAi = openAi;
         this.embeddings = embeddings;
@@ -193,14 +207,12 @@ public class AiChatServiceImpl implements AiChatService {
             List<NearestRow> candidates = retrieve(cfg);
             candidateCount = candidates.size();
             Set<Long> candidateIds = candidates.stream().map(NearestRow::getVideoId).collect(Collectors.toSet());
-            List<ChatMessage> messages = AiChatPrompt.build(request, candidates);
+            boolean analytics = AdminRoles.isAdmin(user) && cfg.isAnalyticsEnabled();
+            List<ChatMessage> messages = AiChatPrompt.build(request, candidates,
+                    analytics ? LocalDate.now(VN) : null);
 
             MarkerStream marker = new MarkerStream();
-            ChatResult result = openAi.streamChat(cfg.getChatModel(), messages, 600,
-                    chunk -> sendDelta(marker.accept(chunk)), control);
-            inTok = result.promptTokens();
-            outTok = result.completionTokens();
-            if (result.cancelled() || sendFailed.get()) {
+            if (!converse(cfg, messages, analytics, marker)) {
                 outcome = "aborted";
                 return;
             }
@@ -219,6 +231,50 @@ public class AiChatServiceImpl implements AiChatService {
             if (!send("done", done)) {
                 outcome = "aborted";
             }
+        }
+
+        /** Streams up to MAX_ROUNDS rounds, running tool calls between them; false when aborted. */
+        private boolean converse(AppProperties.AiChat cfg, List<ChatMessage> messages, boolean analytics,
+                                 MarkerStream marker) {
+            List<Map<String, Object>> tools = analytics ? AnalyticsToolCatalog.tools() : null;
+            int calls = 0;
+            for (int round = 1; ; round++) {
+                boolean lastRound = round >= MAX_ROUNDS || calls >= MAX_TOOL_CALLS;
+                ChatResult result = analytics
+                        ? openAi.streamChat(cfg.getChatModel(), messages, 600, tools, lastRound ? "none" : "auto",
+                                chunk -> sendDelta(marker.accept(chunk)), control)
+                        : openAi.streamChat(cfg.getChatModel(), messages, 600,
+                                chunk -> sendDelta(marker.accept(chunk)), control);
+                inTok += result.promptTokens();
+                outTok += result.completionTokens();
+                if (result.cancelled() || sendFailed.get() || control.isCancelled()) {
+                    return false;
+                }
+                List<ToolCall> requested = result.toolCalls() == null ? List.of() : result.toolCalls();
+                if (requested.isEmpty()) {
+                    return true;
+                }
+                if (!analytics || lastRound) {
+                    log.warn("ai.analytics tool call dropped user={}", user.getId());
+                    return true;
+                }
+                messages.add(ChatMessage.assistantToolCalls(requested));
+                for (ToolCall call : requested) {
+                    messages.add(ChatMessage.toolResult(call.id(), runTool(call, calls)));
+                    calls++;
+                }
+                if (control.isCancelled() || sendFailed.get()) {
+                    return false;
+                }
+            }
+        }
+
+        private String runTool(ToolCall call, int callsSoFar) {
+            if (callsSoFar >= MAX_TOOL_CALLS) {
+                return LIMIT_REACHED;
+            }
+            send("status", Map.of("tool", String.valueOf(call.name())));
+            return analyticsTools.run(user, call.name(), call.arguments());
         }
 
         private List<NearestRow> retrieve(AppProperties.AiChat cfg) {
