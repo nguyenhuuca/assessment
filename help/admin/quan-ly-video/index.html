@@ -5964,6 +5964,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#duyet-video-ang-cho-pending" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Duyệt video đang chờ (PENDING)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#che-o-hien-thi-visibility" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5993,6 +6004,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="HLS">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bat-hoac-tat-hls-cho-mot-video" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bật hoặc tắt HLS cho một video
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -10719,6 +10747,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#duyet-video-ang-cho-pending" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Duyệt video đang chờ (PENDING)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#che-o-hien-thi-visibility" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10748,6 +10787,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="HLS">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bat-hoac-tat-hls-cho-mot-video" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bật hoặc tắt HLS cho một video
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -10812,6 +10868,15 @@
 <li>FLAGGED: bị báo cáo, cần xem xét.</li>
 </ul>
 <p>Đổi trạng thái ở cột TRẠNG THÁI. Đổi status sẽ làm mới feed và các cache liên quan ngay.</p>
+<h2 id="duyet-video-ang-cho-pending">Duyệt video đang chờ (PENDING)<a class="headerlink" href="#duyet-video-ang-cho-pending" title="Permanent link">&para;</a></h2>
+<p>Đây là cách duyệt một video đã có trong kho (khác với duyệt đề xuất video do người dùng gửi, xem tài liệu Duyệt đề xuất video).</p>
+<ol>
+<li>Mở trang Quản trị, tab KHO VIDEO.</li>
+<li>Tìm video bằng ô tìm kiếm (tiêu đề, Drive/YouTube id hoặc <code>#id</code>).</li>
+<li>Ở cột TRẠNG THÁI, đổi PENDING sang PUBLISHED để đăng, hoặc giữ PENDING nếu chưa muốn đăng.</li>
+<li>Kiểm tra cột hiển thị (visibility): chọn FEED nếu muốn video hiện trên feed công khai.</li>
+</ol>
+<p>Video bị báo cáo (FLAGGED) nằm ở tab VIDEO BỊ BÁO CÁO; xem xong thì đổi lại PUBLISHED hoặc ẩn (HIDDEN). Video import từ Google Drive được tạo sẵn ở trạng thái PUBLISHED nên không cần bước duyệt này.</p>
 <h2 id="che-o-hien-thi-visibility">Chế độ hiển thị (visibility)<a class="headerlink" href="#che-o-hien-thi-visibility" title="Permanent link">&para;</a></h2>
 <ul>
 <li>FEED: hiện trên feed công khai.</li>
@@ -10827,6 +10892,14 @@
 </ul>
 <h2 id="hls">HLS<a class="headerlink" href="#hls" title="Permanent link">&para;</a></h2>
 <p>Cột HLS cho video lấy từ Drive: TẮT (NONE), ĐANG CHỜ (PENDING), ĐANG CONVERT (PROCESSING), SẴN SÀNG (READY), LỖI (ERROR). Chi tiết ở tài liệu Import video. Tắt HLS sẽ xoá các file đã convert.</p>
+<h3 id="bat-hoac-tat-hls-cho-mot-video">Bật hoặc tắt HLS cho một video<a class="headerlink" href="#bat-hoac-tat-hls-cho-mot-video" title="Permanent link">&para;</a></h3>
+<p>Chỉ tài khoản SUPER_ADMIN làm được; ADMIN thường chỉ xem được cột HLS.</p>
+<ol>
+<li>Mở tab KHO VIDEO và tìm video (chỉ video lấy từ Google Drive mới có HLS).</li>
+<li>Ở cột HLS, bật công tắc "Bật HLS streaming cho video này".</li>
+<li>Trạng thái chuyển ĐANG CHỜ → ĐANG CONVERT → SẴN SÀNG. Khi SẴN SÀNG, người xem được phát bằng HLS; nếu LỖI, di chuột lên nhãn để xem lý do.</li>
+<li>Muốn tắt, gạt công tắc "Tắt HLS và xoá các file đã convert".</li>
+</ol>
 <h2 id="thao-tac-hang-loat">Thao tác hàng loạt<a class="headerlink" href="#thao-tac-hang-loat" title="Permanent link">&para;</a></h2>
 <p>Chọn nhiều dòng rồi đổi trạng thái, đổi hiển thị, thêm vào collection hoặc xoá. Tối đa 100 video mỗi lần; id trùng chỉ tính một lần. Hệ thống xử lý từng video riêng, một video lỗi không ảnh hưởng video khác; kết quả báo số cập nhật, không thay đổi, bị bỏ qua, không tìm thấy. Xoá hàng loạt không bao giờ xoá file trên Drive.</p>
 <h2 id="loi-thuong-gap">Lỗi thường gặp<a class="headerlink" href="#loi-thuong-gap" title="Permanent link">&para;</a></h2>
