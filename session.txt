@@ -1,7 +1,8 @@
 task: AI Help Docs (help docs in pgvector, search_help tool)
 status: in_progress
-progress: 10
-done: PRD + sequence + plan + ADR-0045 amendment
-next: /swarm-execute docs/plans/plan-ai-help-docs.md (HD-1..HD-4 in parallel)
+progress: 60
+done: HD-1 user docs 94c324d4; HD-2 admin docs a4534119; HD-3 workflows 6133bb40; HD-4 chunk pipeline 17f5b3e1
+doing: HD-5 search_help tool
+next: merge HD-5, push; HD-6 eval with 20 questions on prod
 plan: docs/plans/plan-ai-help-docs.md
-updated: 2026-12-10 20:25
+updated: 2026-12-10 20:44
