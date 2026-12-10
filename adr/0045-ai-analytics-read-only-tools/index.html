@@ -9730,7 +9730,7 @@
 
 <h1 id="adr-0045-ai-admin-analytics-reads-data-only-through-fixed-read-only-tools">ADR-0045: AI Admin Analytics Reads Data Only Through Fixed Read-Only Tools<a class="headerlink" href="#adr-0045-ai-admin-analytics-reads-data-only-through-fixed-read-only-tools" title="Permanent link">&para;</a></h1>
 <h2 id="metadata">Metadata<a class="headerlink" href="#metadata" title="Permanent link">&para;</a></h2>
-<p><strong>Status:</strong> Proposed · <strong>Date:</strong> 2026-12-09 · <strong>Deciders:</strong> nguyenhuuca · <strong>Tags:</strong> ai, security, privacy, data-access
+<p><strong>Status:</strong> Accepted · <strong>Date:</strong> 2026-12-09 · <strong>Deciders:</strong> nguyenhuuca · <strong>Tags:</strong> ai, security, privacy, data-access
 <strong>Related PRD:</strong> <a href="../../prd/PRD-ai-admin-analytics/">PRD-ai-admin-analytics</a> · <strong>Related:</strong> <a href="../0044-ai-video-chat-pgvector/">ADR-0044</a> · <strong>Supersedes:</strong> N/A · <strong>Superseded By:</strong> N/A</p>
 <p><strong>Tech Strategy:</strong> ✅ Follows the golden path (OpenAI via <code>OpenAiClient</code>, Spring repositories, no raw SQL in the service layer). Adds a rule: an LLM never receives free-form database access.</p>
 <hr />
@@ -9906,6 +9906,11 @@
 <td>2026-12-09</td>
 <td>nguyenhuuca + Claude Code</td>
 <td>Initial draft: fixed read-only tools chosen over text-to-SQL and SQL on curated views</td>
+</tr>
+<tr>
+<td>2026-12-10</td>
+<td>nguyenhuuca + Claude Code</td>
+<td>Accepted: AA-1…AA-4 live; 10 tools, each query &lt; 75 ms on prod; admin answers matched SQL (sign-ups, November donations 7 / 2,650,000 VND, top 5 views, failed jobs)</td>
 </tr>
 </tbody>
 </table>
