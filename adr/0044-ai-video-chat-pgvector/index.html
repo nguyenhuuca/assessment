@@ -1865,6 +1865,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Consequences">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#amendment-2026-12-10-thumbnail-summaries-join-the-embedded-text" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Amendment 2026-12-10: thumbnail summaries join the embedded text
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -9578,6 +9595,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Consequences">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#amendment-2026-12-10-thumbnail-summaries-join-the-embedded-text" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Amendment 2026-12-10: thumbnail summaries join the embedded text
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -9834,6 +9868,22 @@
 <li><em>Embeddings drift from source text</em> (missed hook) → <code>text_hash</code> on each row plus a nightly job that re-embeds rows whose hash differs or whose model changed.</li>
 <li><em>Vector search CPU on the single vCPU</em> → chat is rate-limited per user and globally; HNSW keeps queries in milliseconds.</li>
 </ul>
+<h3 id="amendment-2026-12-10-thumbnail-summaries-join-the-embedded-text">Amendment 2026-12-10: thumbnail summaries join the embedded text<a class="headerlink" href="#amendment-2026-12-10-thumbnail-summaries-join-the-embedded-text" title="Permanent link">&para;</a></h3>
+<p>Half of the catalog has no description, so many vectors carried only a short title (AC-F3). Each video now also gets a
+short AI-written description of its thumbnail, stored in a second side table <code>video_ai_summaries</code> (video_id, summary,
+model, thumbnail_ref). The embedded and hashed text becomes <code>title + "\n" + description + "\n" + summary</code>, and the
+summary is shown to the chat model as a <code>thumbnail:</code> line of each candidate.</p>
+<ul>
+<li><strong>Data routing:</strong> thumbnails (public images of public videos) are sent to OpenAI (<code>gpt-4o-mini</code>, <code>detail: low</code>) as
+    base64 data URLs, with the title. No user data is sent. The server downloads a thumbnail only over https from the host
+    of <code>app.image-url</code>, without redirects, image types only, at most 2 MB (SSRF guard).</li>
+<li><strong>Freshness:</strong> a summary is rewritten when it is missing, the vision model changed, or <code>thumbnail_path</code> changed;
+    a changed summary changes the text hash, so the embedding is rebuilt by the same sweep.</li>
+<li><strong>Cost:</strong> about 3,000 input tokens per image at <code>detail: low</code>, written once per thumbnail; counted on the system row of
+    <code>ai_chat_usage</code>. Kill switch: <code>AI_CHAT_SUMMARY_ENABLED=false</code>.</li>
+<li><strong>Prompt injection:</strong> the vision prompt treats text in the image and the title as data; summaries are capped at 600
+    characters and only ever reach the model inside the delimited candidate block.</li>
+</ul>
 <hr />
 <h2 id="validation">Validation<a class="headerlink" href="#validation" title="Permanent link">&para;</a></h2>
 <ul>
@@ -9873,6 +9923,11 @@
 <td>2026-12-09</td>
 <td>nguyenhuuca + Claude Code</td>
 <td>Accepted: prod on <code>pgvector/pgvector:pg17-bookworm</code> (bookworm keeps glibc 2.36), migrations applied, 70/70 videos embedded; HNSW p95 check at 10k rows still open</td>
+</tr>
+<tr>
+<td>2026-12-10</td>
+<td>nguyenhuuca + Claude Code</td>
+<td>Amendment: AI thumbnail summaries (<code>video_ai_summaries</code>) join the embedded text; thumbnails go to OpenAI vision (AC-F3)</td>
 </tr>
 </tbody>
 </table>

@@ -9533,17 +9533,27 @@
     participant DB as PostgreSQL
     participant FC as FeedCache (AfterCommit invalidate + onInvalidate listeners)
     participant E as VideoEmbeddingService (debounced sweep)
-    participant OA as OpenAI embeddings
+    participant SS as VideoSummaryService
+    participant IMG as Image host (app.image-url)
+    participant OA as OpenAI (vision + embeddings)
 
     A-&gt;&gt;AV: change title / hide / delete video 48
     AV-&gt;&gt;DB: UPDATE or DELETE video_sources (transaction)
     DB--&gt;&gt;AV: commit
     AV-&gt;&gt;FC: invalidate() after commit
     FC-&gt;&gt;E: onInvalidate, scheduleSweep() 5 s debounce
-    Note over DB: hard delete removes the video_embeddings row (ON DELETE CASCADE)
+    Note over DB: hard delete removes the video_embeddings and video_ai_summaries rows (ON DELETE CASCADE)
+    E-&gt;&gt;SS: syncMissing(50)
+    SS-&gt;&gt;DB: SELECT videos with no summary, other vision model, or another thumbnail_path (LIMIT 50)
+    DB--&gt;&gt;SS: [48]
+    SS-&gt;&gt;IMG: GET thumbnail (https, same host only, no redirect, image ≤ 2 MB)
+    IMG--&gt;&gt;SS: image/jpeg
+    SS-&gt;&gt;OA: POST /v1/chat/completions (gpt-4o-mini, title + image data URL, detail low)
+    OA--&gt;&gt;SS: short Vietnamese description + keywords + usage
+    SS-&gt;&gt;DB: UPSERT video_ai_summaries (summary ≤ 600 chars, model, thumbnail_ref) + cost (user_id = 0)
     E-&gt;&gt;DB: SELECT videos with no embedding, changed text hash, or other model (LIMIT 50)
     DB--&gt;&gt;E: [48]
-    E-&gt;&gt;OA: POST /v1/embeddings (title + newline + desc)
+    E-&gt;&gt;OA: POST /v1/embeddings (title + newline + desc + newline + summary)
     OA--&gt;&gt;E: vector[1536] + usage
     E-&gt;&gt;DB: UPSERT video_embeddings (model, dimensions, text_hash, embedding)
     E-&gt;&gt;DB: add cost to ai_chat_usage (user_id = 0, today)
@@ -9560,10 +9570,10 @@
     participant OA as OpenAI embeddings
 
     alt scheduled run
-        J-&gt;&gt;E: syncBatch(limit 50)
+        J-&gt;&gt;E: syncBatch(limit 50): thumbnail summaries first (diagram 4), then embeddings
     else admin re-index
         A-&gt;&gt;AC: POST /admin/ai-chat/reindex {videoId?}
-        AC-&gt;&gt;E: enqueue(all or one) — 202 {queued}
+        AC-&gt;&gt;E: enqueue(all or one) — 202 {queued}; one video also drops its summary and embedding
     end
     E-&gt;&gt;DB: SELECT videos with no embedding, or text_hash/model differing (LIMIT 50)
     DB--&gt;&gt;E: rows
