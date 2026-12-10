@@ -15,6 +15,7 @@ import com.canhlabs.funnyapp.service.VideoStorageService;
 import com.canhlabs.funnyapp.service.notification.NotificationDigestService;
 import com.canhlabs.funnyapp.service.YouTubeVideoService;
 import com.canhlabs.funnyapp.service.aichat.VideoEmbeddingService;
+import com.canhlabs.funnyapp.service.aichat.help.HelpDocsService;
 import com.canhlabs.funnyapp.service.backup.BackupTier;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import lombok.extern.slf4j.Slf4j;
@@ -50,6 +51,7 @@ public class AppScheduler implements ApplicationRunner {
     private final PaymentReconcileService paymentReconcileService;
     private final DbBackupService dbBackupService;
     private final VideoEmbeddingService videoEmbeddingService;
+    private final HelpDocsService helpDocsService;
 
     @Value("${app.jobs.regenerate-thumbnails:false}")
     private boolean regenerateThumbnailsEnabled;
@@ -62,8 +64,10 @@ public class AppScheduler implements ApplicationRunner {
                         PaymentOrderService paymentOrderService,
                         PaymentReconcileService paymentReconcileService,
                         DbBackupService dbBackupService,
-                        VideoEmbeddingService videoEmbeddingService
+                        VideoEmbeddingService videoEmbeddingService,
+                        HelpDocsService helpDocsService
     ) {
+        this.helpDocsService = helpDocsService;
         this.videoEmbeddingService = videoEmbeddingService;
         this.dbBackupService = dbBackupService;
         this.paymentOrderService = paymentOrderService;
@@ -156,6 +160,8 @@ public class AppScheduler implements ApplicationRunner {
     public void aiChatEmbeddingSync() {
         VideoEmbeddingService.SyncResult r = videoEmbeddingService.syncBatch(50);
         log.info("AI chat embedding sync embedded {} video(s), {} failed", r.embedded(), r.failed());
+        HelpDocsService.SyncResult h = helpDocsService.syncHelp();
+        log.info("AI help docs sync embedded {} chunk(s), {} failed, {} deleted", h.embedded(), h.failed(), h.deleted());
     }
 
     public void cleanUpOldVideos() {

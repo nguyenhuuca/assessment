@@ -91,6 +91,7 @@ class AdminAiChatControllerPermissionTest {
     @MockitoBean FeatureFlagService featureFlagService;
     @MockitoBean JWTAuthenticationFilter jwtFilter;
     @MockitoBean VideoEmbeddingService embeddingService;
+    @MockitoBean com.canhlabs.funnyapp.service.aichat.help.HelpDocsService helpDocsService;
 
     @Autowired MockMvc mockMvc;
     @Autowired PermissionService permissionService;

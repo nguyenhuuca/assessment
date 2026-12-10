@@ -55,7 +55,7 @@ class DbBackupJobMigrationTest {
     @Test
     void registry_runsEachTierThroughTheBackupService() throws Exception {
         DbBackupService backup = mock(DbBackupService.class);
-        AppScheduler scheduler = new AppScheduler(null, null, null, null, null, null, null, null, null, null, null, backup, null);
+        AppScheduler scheduler = new AppScheduler(null, null, null, null, null, null, null, null, null, null, null, backup, null, null);
         JobRegistry registry = new JobRegistry(scheduler);
 
         registry.get(JobRegistry.DB_BACKUP_DAILY).run();

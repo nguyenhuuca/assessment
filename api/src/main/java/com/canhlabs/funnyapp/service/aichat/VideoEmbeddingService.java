@@ -69,7 +69,7 @@ public class VideoEmbeddingService {
                 + "\n" + (summary == null ? "" : summary);
     }
 
-    static String sha256Hex(String text) {
+    public static String sha256Hex(String text) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException e) {
@@ -77,7 +77,7 @@ public class VideoEmbeddingService {
         }
     }
 
-    static String vectorLiteral(float[] v) {
+    public static String vectorLiteral(float[] v) {
         StringBuilder sb = new StringBuilder(v.length * 10).append('[');
         for (int i = 0; i < v.length; i++) {
             if (i > 0) {

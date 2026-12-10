@@ -58,6 +58,8 @@ class AppSchedulerTest {
 
     @Mock com.canhlabs.funnyapp.service.aichat.VideoEmbeddingService videoEmbeddingService;
 
+    @Mock com.canhlabs.funnyapp.service.aichat.help.HelpDocsService helpDocsService;
+
     @InjectMocks
     AppScheduler scheduler;
 
@@ -66,9 +68,13 @@ class AppSchedulerTest {
         when(videoEmbeddingService.syncBatch(50))
                 .thenReturn(new com.canhlabs.funnyapp.service.aichat.VideoEmbeddingService.SyncResult(2, 1));
 
+        when(helpDocsService.syncHelp())
+                .thenReturn(new com.canhlabs.funnyapp.service.aichat.help.HelpDocsService.SyncResult(1, 0, 0, 3));
+
         scheduler.aiChatEmbeddingSync();
 
         verify(videoEmbeddingService).syncBatch(50);
+        verify(helpDocsService).syncHelp();
     }
 
     @Test
