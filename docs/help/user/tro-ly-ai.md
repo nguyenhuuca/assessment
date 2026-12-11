@@ -35,7 +35,7 @@ Nút **Mở trợ lý video** (biểu tượng robot) ở thanh trên. Khung tr�
 
 ## Hỏi cách dùng ứng dụng
 
-Ngoài việc gợi ý video, trợ lý còn trả lời các câu hỏi về cách dùng Funny App (tính năng, màn hình, quy tắc, quy trình) dựa trên tài liệu hướng dẫn. Cuối câu trả lời có dòng "Nguồn: ..." chỉ mục tài liệu đã dùng. Nếu tài liệu chưa nhắc đến, trợ lý sẽ nói "chưa có trong tài liệu" thay vì đoán.
+Ngoài việc gợi ý video, trợ lý còn trả lời các câu hỏi về cách dùng Funny App (tính năng, màn hình, quy tắc, quy trình) dựa trên tài liệu hướng dẫn. Cuối câu trả lời có dòng "Nguồn: Funny App". Nếu tài liệu chưa nhắc đến, trợ lý sẽ nói "chưa có trong tài liệu" thay vì đoán.
 
 ## Câu hỏi thường gặp
 

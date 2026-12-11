@@ -56,7 +56,7 @@ The app has many features (passwordless login and MFA, Explore, collections, his
 | FR-3 | Chunker: split by `##`/`###` headings; each chunk = doc title + heading path + section text; long sections split by paragraph to ≤ ~1,500 characters with one-paragraph overlap | Must |
 | FR-4 | Table `help_chunks` (source, heading path, part, audience, content, text hash, model, embedding vector(1536)); sync on startup and in the embedding job: embed new or changed chunks, delete chunks whose source or heading disappeared | Must |
 | FR-5 | Tool `search_help(query)` offered to every chat user (flag on); server filters by audience from the JWT role (user → `all`; admin → `all` + `admin`); returns top 5 chunks above a similarity floor | Must |
-| FR-6 | System prompt: answer how-to questions only from `search_help` results; say "chưa có trong tài liệu" when nothing fits; name the section used | Must |
+| FR-6 | System prompt: answer how-to questions only from `search_help` results; say "chưa có trong tài liệu" when nothing fits; end with "Nguồn: Funny App" (owner request 2026-12-11: no section paths) | Must |
 | FR-7 | Admin re-index endpoint also rebuilds help chunks | Should |
 | FR-8 | Measurement: counter `ai.help.search{audience,hit}`; log line with chunk ids and scores (no question text) | Should |
 
@@ -95,7 +95,7 @@ Technical/ops docs (architecture, deployment, monitoring); English doc set; scre
 
 ## Open Questions
 
-- [ ] Should the panel show a "Nguồn: <section>" link to the mkdocs page? (v1: text only)
+- [x] Source line: plain "Nguồn: Funny App", no section names or links (owner, 2026-12-11)
 
 ## Next Steps
 
