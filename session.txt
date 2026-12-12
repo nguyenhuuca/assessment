@@ -1,8 +1,7 @@
 task: HD-F2 AI help answer latency (compact candidate block after search_help)
-status: blocked
-progress: 90
-done: HD-F2 compact candidates cadbeb80 (deployed); prod: inTok -13 %, latency unchanged
-next: owner decides: pre-retrieve help chunks (skip tool round) or accept and close HD-F2
-blocker: owner decision on the next latency step
+status: done
+progress: 100
+done: HD-F2 compact candidates cadbeb80; prod: inTok -13 %, latency unchanged; closed
+next: follow-ups HD-F3 Grafana + non-admin check; HD-F4 Premium perks
 plan: docs/plans/plan-ai-help-docs.md
-updated: 2026-12-12 11:55
+updated: 2026-12-12 11:12
