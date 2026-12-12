@@ -10702,9 +10702,11 @@
     HT-&gt;&gt;DB: nearest 5 WHERE audience IN ('all') AND distance &lt; floor
     DB--&gt;&gt;HT: chunks (title, heading, text)
     HT--&gt;&gt;S: {"results":[{"section":"Thư viện › Bộ sưu tập","text":"…"}]}
-    S-&gt;&gt;OA: chat stream (+ tool result)
-    OA--&gt;&gt;S: steps + "Nguồn: Thư viện › Bộ sưu tập" &lt;&lt;VIDEOS&gt;&gt;[]
+    S-&gt;&gt;S: candidate block → compact (id + title only) for the next rounds (HD-F2)
+    S-&gt;&gt;OA: chat stream (compact candidates + tool result)
+    OA--&gt;&gt;S: steps + "Nguồn: Funny App" &lt;&lt;VIDEOS&gt;&gt;[]
     S--&gt;&gt;FE: SSE delta, videos [], done</code></pre>
+<p>After a <code>search_help</code> call, rounds 2–3 send the candidate block with only <code>id</code> and <code>title</code> per video (no description or thumbnail summary). A help answer rarely recommends a video, and the full block was most of the ~8k input tokens. The ids stay, so <code>&lt;&lt;VIDEOS&gt;&gt;[...]</code> is still checked against the same candidate set. Rounds with only analytics tools keep the full block.</p>
 <h2 id="3-admin-asks-about-a-workflow">3. Admin asks about a workflow<a class="headerlink" href="#3-admin-asks-about-a-workflow" title="Permanent link">&para;</a></h2>
 <p>Same as diagram 2, but the audience filter is <code>IN ('all','admin')</code> and the admin also has the analytics tools; the model may call <code>search_help</code> and an analytics tool in the same turn (cap of 4 calls, 3 rounds).</p>
 <pre class="mermaid"><code>sequenceDiagram
@@ -10720,7 +10722,8 @@
     OA--&gt;&gt;S: search_help {"query":"đối soát SePay"}, order_stats {"from":"2026-12-01","to":"2026-12-10"}
     S-&gt;&gt;HT: run (audience all + admin)
     S-&gt;&gt;T: run (role re-check)
-    S-&gt;&gt;OA: round 2 (+ both results)
+    S-&gt;&gt;S: candidate block → compact (a search_help call happened)
+    S-&gt;&gt;OA: round 2 (compact candidates + both results)
     OA--&gt;&gt;S: workflow steps + unmatched count, citing the section</code></pre>
 
 
