@@ -1,7 +1,7 @@
-task: AI Help Docs (help docs in pgvector, search_help tool)
-status: done
-progress: 100
-done: HD-1..HD-3 docs; HD-4 help_chunks 17f5b3e1; HD-5 search_help; HD-6 eval 20/20; fix chat 500 8a1984c5
-next: follow-ups HD-F2 latency; HD-F3 Grafana + non-admin check; HD-F4 Premium perks
+task: HD-F2 AI help answer latency (compact candidate block after search_help)
+status: in_progress
+progress: 70
+done: HD-F2 code + tests + sequence diagram (local commit)
+next: user approves push; after deploy ask a help question on prod and compare inTok/totalMs in the AI_CHAT log (was 4.3-10 s)
 plan: docs/plans/plan-ai-help-docs.md
-updated: 2026-12-10 21:37
+updated: 2026-12-12 10:50

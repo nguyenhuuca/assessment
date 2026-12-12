@@ -493,7 +493,7 @@ class AiChatServiceImplTest {
         String joined = logs.list.stream().map(ILoggingEvent::getFormattedMessage).reduce("", String::concat);
         assertThat(joined).doesNotContain(secret).doesNotContain("answer text here");
         assertThat(logs.list).anyMatch(e -> e.getLevel() == Level.INFO
-                && e.getFormattedMessage().startsWith("AI_CHAT message user=7 candidates=3 suggested=1 inTok=100 outTok=20 firstTokenMs="));
+                && e.getFormattedMessage().startsWith("AI_CHAT message user=7 candidates=3 suggested=1 inTok=100 outTok=20 rounds=1 firstTokenMs="));
     }
 
     @Test
@@ -686,6 +686,34 @@ class AiChatServiceImplTest {
         assertThat(second.get(second.size() - 1).content()).isEqualTo("{\"results\":[]}");
         assertThat(sent.get(0).stream().map(ChatMessage::content)).anyMatch(c -> c != null && c.contains("search_help"));
         verify(tools, never()).run(any(), anyString(), anyString());
+    }
+
+    @Test
+    void help_afterSearchHelp_nextRoundGetsCompactCandidateBlock() throws Exception {
+        props.getAiChat().setHelpEnabled(true);
+        when(helpTool.run(any(), anyString(), any())).thenReturn("{\"results\":[]}");
+        rounds(new Object[]{null, List.of(new ToolCall("h1", "search_help", "{\"query\":\"q\"}"))},
+                new Object[]{"Here\n<<VIDEOS>>[1]", List.of()});
+
+        service.stream(user, request("how?"));
+
+        String first = sent.get(0).get(AiChatPrompt.CANDIDATE_INDEX).content();
+        String second = sent.get(1).get(AiChatPrompt.CANDIDATE_INDEX).content();
+        assertThat(first).contains("id: 1").contains("description: ");
+        assertThat(second).contains("CANDIDATE VIDEOS").contains("id: 1").contains("title: ")
+                .doesNotContain("description: ").doesNotContain("thumbnail: ");
+        assertThat(second.length()).isLessThan(first.length());
+        assertThat(allText()).contains("\"id\":1");
+    }
+
+    @Test
+    void analyticsToolRound_keepsFullCandidateBlock() {
+        when(tools.run(any(), anyString(), anyString())).thenReturn("{}");
+        rounds(new Object[]{null, calls(1)}, new Object[]{"x\n<<VIDEOS>>[]", List.of()});
+
+        service.stream(admin, request("q"));
+
+        assertThat(sent.get(1).get(AiChatPrompt.CANDIDATE_INDEX).content()).contains("description: ");
     }
 
     @Test

@@ -857,7 +857,7 @@ Report: docs/reports/system-health-2026-11-08.md
 - [x] **AC-5** `POST /ai-chat/messages` SSE: retrieval, prompt, marker parse, whitelist + re-check, events, abort, metrics — blocked by AC-2, AC-3, AC-4 (714aa507; upstream errors before the first delta arrive as an SSE error event, headers already sent)
 - [x] **AC-6** Webapp: `sseStream` POST + error body, `api/aiChat.js`, `useAiChat`, `aiChat` i18n (f7a16307)
 - [x] **AC-7** Webapp: `AiChatPanel` + entry buttons, cards, quota line, errors; button only when `quota.enabled` (flag) — blocked by AC-6 (8c127aa1; AppShell.routing test flaky under full-suite load, passes alone)
-- [x] **AC-8** Rollout 2026-12-09: nginx chat path out of `limit_conn` (server-only), job enabled + backfill 70/70 (cost ≈ 0.0001 USD), `AI_CHAT_ENABLED=true`, Harness flag `ai_video_chat_enabled` → target group `TestChatAIUsers` (default false), browser smoke test (stream, card → /v/23, opened logged), Grafana Observability v18 "AI Chat" row, tech-strategy + ADR-0044 Accepted
+- [x] **AC-8** Rollout 2026-12-09: nginx chat path out of `limit_conn` (server-only), job enabled + backfill 70/70 (cost ≈ 0.0001 USD), `AI_CHAT_ENABLED=true`, Harness flag `ai_video_chat_enabled` → target group `TestChatAIUsers` (default false), browser smoke test (stream, card → /v/23, opened logged), Grafana Observability v18 "AI Chat" row, tech-strategy + ADR-0044 Accepted
 - [ ] **AC-F1** Month-to-date cost gauge `ai.chat.cost.usd` (spec FR-8) + Grafana panel with an 80 % alert — missing in AC-4/AC-5
 - [ ] **AC-F2** First token 2.8–3.5 s vs target ≤ 2 s: measure embedding vs model time, consider a faster chat model or reuse the query embedding
 - [x] **AC-F3** Suggestion quality: AI thumbnail summaries join the embedded text and the candidate block (ADR-0044 amendment 2026-12-10) 71bd57df — prod 2026-12-10: 70/70 summaries, 0 failed; landscape query 1 → 4 cards, "núi và ánh trăng" finds Sơn Thuỷ + Phong Canh from the image alone
@@ -886,7 +886,7 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 - [x] **HD-4** `help_chunks` table, chunker, hash-diff sync (startup, job, re-index), docs packaged into the jar 17f5b3e1 — SQL checked on a throwaway pgvector DB (upsert, audience filter); 27 docs in the build
 - [x] **HD-5** `search_help` tool for all chat users (audience from role, distance floor), prompt rules 2daec16a — kill switch `AI_HELP_ENABLED`
 - [x] **HD-6** Rollout + eval (2026-12-10, admin account): 216 chunks from 27 docs; user questions 10/10 from the right section; admin 10/10 after adding two step sections to admin/quan-ly-video.md (run 1: 8/10); 4.3–10 s per answer; non-admin audience filter covered by tests only
-- [ ] **HD-F2** Latency: help answers 4.3–10 s vs PRD p95 ≤ 6 s (extra tool round + ~8k input tokens) — consider trimming the video candidate block when search_help is called
+- [~] **HD-F2** Latency: help answers 4.3–10 s vs PRD p95 ≤ 6 s (extra tool round + ~8k input tokens) — 2026-12-12: after a search_help call the next rounds get a compact candidate block (id + title only), `rounds=` added to the AI_CHAT log; sequence diagram updated. Pending: deploy + measure inTok/totalMs on prod
 - [ ] **HD-F3** Grafana panel for `ai.help.search` (hits, top distance) and a check with a non-admin account
 - [ ] **HD-F4** Premium perks are not listed anywhere in code/docs: owner to provide the list for user/ung-ho-premium.md
 - [x] **HD-F1** AI chat refusals returned 500 (Accept: text/event-stream only) → 409/429/400 JSON 8a1984c5

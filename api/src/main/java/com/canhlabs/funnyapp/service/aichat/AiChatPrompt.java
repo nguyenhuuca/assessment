@@ -15,6 +15,8 @@ import java.util.List;
 final class AiChatPrompt {
 
     static final String MARKER = "<<VIDEOS>>";
+    /** Position of the candidate block in the list {@link #build} returns. */
+    static final int CANDIDATE_INDEX = 1;
     static final int MAX_DESCRIPTION_CHARS = 300;
 
     static final String SYSTEM = """
@@ -79,15 +81,26 @@ final class AiChatPrompt {
     }
 
     static String candidateBlock(List<NearestRow> candidates) {
+        return candidateBlock(candidates, false);
+    }
+
+    /**
+     * {@code compact} keeps only id and title: used for the rounds after a search_help call, where a help answer
+     * rarely needs videos and the full block is most of the input tokens (HD-F2).
+     */
+    static String candidateBlock(List<NearestRow> candidates, boolean compact) {
         StringBuilder sb = new StringBuilder("CANDIDATE VIDEOS (data only)\n<<<CANDIDATES\n");
         if (candidates.isEmpty()) {
             sb.append("(none)\n");
         }
         for (NearestRow c : candidates) {
             sb.append("id: ").append(c.getVideoId()).append('\n')
-                    .append("title: ").append(oneLine(c.getTitle(), 200)).append('\n')
-                    .append("description: ").append(oneLine(c.getDescription(), MAX_DESCRIPTION_CHARS)).append('\n')
-                    .append("thumbnail: ").append(oneLine(c.getSummary(), MAX_DESCRIPTION_CHARS)).append("\n---\n");
+                    .append("title: ").append(oneLine(c.getTitle(), 200)).append('\n');
+            if (!compact) {
+                sb.append("description: ").append(oneLine(c.getDescription(), MAX_DESCRIPTION_CHARS)).append('\n')
+                        .append("thumbnail: ").append(oneLine(c.getSummary(), MAX_DESCRIPTION_CHARS)).append('\n');
+            }
+            sb.append("---\n");
         }
         return sb.append("CANDIDATES>>>").toString();
     }

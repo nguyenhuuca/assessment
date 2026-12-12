@@ -51,10 +51,13 @@ sequenceDiagram
     HT->>DB: nearest 5 WHERE audience IN ('all') AND distance < floor
     DB-->>HT: chunks (title, heading, text)
     HT-->>S: {"results":[{"section":"Thư viện › Bộ sưu tập","text":"…"}]}
-    S->>OA: chat stream (+ tool result)
-    OA-->>S: steps + "Nguồn: Thư viện › Bộ sưu tập" <<VIDEOS>>[]
+    S->>S: candidate block → compact (id + title only) for the next rounds (HD-F2)
+    S->>OA: chat stream (compact candidates + tool result)
+    OA-->>S: steps + "Nguồn: Funny App" <<VIDEOS>>[]
     S-->>FE: SSE delta, videos [], done
 ```
+
+After a `search_help` call, rounds 2–3 send the candidate block with only `id` and `title` per video (no description or thumbnail summary). A help answer rarely recommends a video, and the full block was most of the ~8k input tokens. The ids stay, so `<<VIDEOS>>[...]` is still checked against the same candidate set. Rounds with only analytics tools keep the full block.
 
 ## 3. Admin asks about a workflow
 
@@ -74,6 +77,7 @@ sequenceDiagram
     OA-->>S: search_help {"query":"đối soát SePay"}, order_stats {"from":"2026-12-01","to":"2026-12-10"}
     S->>HT: run (audience all + admin)
     S->>T: run (role re-check)
-    S->>OA: round 2 (+ both results)
+    S->>S: candidate block → compact (a search_help call happened)
+    S->>OA: round 2 (compact candidates + both results)
     OA-->>S: workflow steps + unmatched count, citing the section
 ```

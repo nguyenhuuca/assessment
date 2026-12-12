@@ -185,6 +185,9 @@ public class AiChatServiceImpl implements AiChatService {
         private int inTok;
         private int outTok;
         private String outcome = "ok";
+        private List<NearestRow> candidates = List.of();
+        private boolean candidatesCompacted;
+        private int rounds;
 
         Run(UserDetailDto user, AiChatRequest request, SseEmitter emitter, StreamControl control) {
             this.user = user;
@@ -208,7 +211,7 @@ public class AiChatServiceImpl implements AiChatService {
 
         private void answer() {
             AppProperties.AiChat cfg = props.getAiChat();
-            List<NearestRow> candidates = retrieve(cfg);
+            candidates = retrieve(cfg);
             candidateCount = candidates.size();
             Set<Long> candidateIds = candidates.stream().map(NearestRow::getVideoId).collect(Collectors.toSet());
             boolean analytics = AdminRoles.isAdmin(user) && cfg.isAnalyticsEnabled();
@@ -261,6 +264,7 @@ public class AiChatServiceImpl implements AiChatService {
                                 chunk -> sendDelta(marker.accept(chunk)), control)
                         : openAi.streamChat(cfg.getChatModel(), messages, 600,
                                 chunk -> sendDelta(marker.accept(chunk)), control);
+                rounds++;
                 inTok += result.promptTokens();
                 outTok += result.completionTokens();
                 if (result.cancelled() || sendFailed.get() || control.isCancelled()) {
@@ -279,10 +283,21 @@ public class AiChatServiceImpl implements AiChatService {
                     messages.add(ChatMessage.toolResult(call.id(), runTool(call, calls)));
                     calls++;
                 }
+                compactCandidatesAfterHelp(messages, requested);
                 if (control.isCancelled() || sendFailed.get()) {
                     return false;
                 }
             }
+        }
+
+        /** After a search_help call the next rounds get only id + title per candidate (HD-F2: fewer input tokens). */
+        private void compactCandidatesAfterHelp(List<ChatMessage> messages, List<ToolCall> requested) {
+            if (candidatesCompacted || requested.stream().noneMatch(c -> HelpSearchTool.NAME.equals(c.name()))) {
+                return;
+            }
+            messages.set(AiChatPrompt.CANDIDATE_INDEX,
+                    new ChatMessage("system", AiChatPrompt.candidateBlock(candidates, true)));
+            candidatesCompacted = true;
         }
 
         private String runTool(ToolCall call, int callsSoFar) {
@@ -388,8 +403,8 @@ public class AiChatServiceImpl implements AiChatService {
                 }
                 Timer.builder("ai.chat.total").register(meters).record(Duration.ofNanos(totalNanos));
                 meters.counter("ai.chat.requests", "outcome", outcome).increment();
-                log.info("AI_CHAT message user={} candidates={} suggested={} inTok={} outTok={} firstTokenMs={} totalMs={}",
-                        user.getId(), candidateCount, suggested, inTok, outTok, firstMs,
+                log.info("AI_CHAT message user={} candidates={} suggested={} inTok={} outTok={} rounds={} firstTokenMs={} totalMs={}",
+                        user.getId(), candidateCount, suggested, inTok, outTok, rounds, firstMs,
                         TimeUnit.NANOSECONDS.toMillis(totalNanos));
             } finally {
                 try {
