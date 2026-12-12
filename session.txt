@@ -1,7 +1,8 @@
 task: HD-F2 AI help answer latency (compact candidate block after search_help)
-status: in_progress
-progress: 70
-done: HD-F2 code + tests + sequence diagram (local commit)
-next: user approves push; after deploy ask a help question on prod and compare inTok/totalMs in the AI_CHAT log (was 4.3-10 s)
+status: blocked
+progress: 90
+done: HD-F2 compact candidates cadbeb80 (deployed); prod: inTok -13 %, latency unchanged
+next: owner decides: pre-retrieve help chunks (skip tool round) or accept and close HD-F2
+blocker: owner decision on the next latency step
 plan: docs/plans/plan-ai-help-docs.md
-updated: 2026-12-12 10:50
+updated: 2026-12-12 11:55
