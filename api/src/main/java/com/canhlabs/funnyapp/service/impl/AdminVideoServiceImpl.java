@@ -163,8 +163,8 @@ public class AdminVideoServiceImpl implements AdminVideoService {
      * Not routed through TitleSanitizer: that one strips characters such as ':' and '?' and cuts at 120
      * because it builds Drive file names, while this is a display title the admin chose on purpose.
      * The only cache holding a title or description is the feed cache.
-     * A cleared description is stored as null, and the scheduled StreamVideoService.updateDesc() then fills it
-     * with a generated poem; the edit modal says so.
+     * A cleared description is stored as null and stays empty (poem descriptions are turned off, see
+     * StreamVideoService.updateDesc()).
      */
     @Override
     public void updateDetails(Long id, String title, String description) {

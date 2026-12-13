@@ -16,7 +16,7 @@ ADMIN có permission ADMIN chỉ xem danh sách, xem lịch sử và xem trướ
 
 ## Danh sách job và lịch mặc định
 
-- make-poem: tạo mô tả cho video, 10:45 hằng ngày (giờ Việt Nam).
+- make-poem: 10:45 hằng ngày (giờ Việt Nam). Đã tắt việc tạo mô tả (từ 2026-12-13), job chạy nhưng không làm gì.
 - log-stats: ghi thống kê cache, mỗi 5 phút.
 - sync-drive-videos: đồng bộ video mới từ Google Drive, mỗi 15 phút.
 - notification-digest: gửi email tổng hợp thông báo, mỗi 15 phút.

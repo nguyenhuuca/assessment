@@ -910,3 +910,7 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 - [x] **ENV-1** Harness flag `staging_env_enabled` (off or unreadable = prod); public `GET /v1/funny-app/app-info` → `{env: staging|prod}`; header shows a STAGING badge next to FUNNY MOVIES (desktop brand; hidden with the brand on mobile)
 - [x] **ENV-2** Flag exists in Harness; deployed d6276a59, prod /app-info returned staging on 2026-12-13 (owner: OK as is)
 - [ ] **ENV-3** Pre-existing flaky test: AppShell.routing "Phát" on a collection fails in the full vitest run on main (passes alone); CI does not run frontend tests
+
+## Change: stop poem descriptions for videos (2026-12-13, lite, no plan file)
+
+- [x] **POEM-1** makePoem calls commented out (ingest `VideoStorageServiceImpl.makeDesc`, job `StreamVideoServiceImpl.updateDesc`); new/cleared descriptions stay empty; make-poem job still runs as a no-op; edit-modal hint + 3 help docs updated

@@ -114,14 +114,17 @@ public class StreamVideoServiceImpl implements StreamVideoService {
     @WithSpan
     @Override
     public void updateDesc() {
-        List<VideoSource> sources = videoSourceRepository.findAllByDescIsNullOrDesc("");
-        for (VideoSource source : sources) {
-            String desc = chatGptService.makePoem(source.getTitle());
-            source.setDesc(desc);
-            videoSourceRepository.save(source);
-            feedCache.invalidate();
-            log.info("Updated description for video ID: {}", source.getId());
-        }
+        // Poem descriptions turned off (owner, 2026-12-13): the make-poem job no longer calls ChatGPT.
+        // Uncomment to generate a poem for every video with an empty description again.
+        // List<VideoSource> sources = videoSourceRepository.findAllByDescIsNullOrDesc("");
+        // for (VideoSource source : sources) {
+        //     String desc = chatGptService.makePoem(source.getTitle());
+        //     source.setDesc(desc);
+        //     videoSourceRepository.save(source);
+        //     feedCache.invalidate();
+        //     log.info("Updated description for video ID: {}", source.getId());
+        // }
+        log.info("updateDesc: poem descriptions are turned off, nothing to do");
     }
 
     VideoDto toDto(VideoSource source, boolean hlsEnabled) {

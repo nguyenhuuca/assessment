@@ -30,7 +30,7 @@ Mỗi lần chỉ một run đang chạy; bấm lần hai nhận lỗi 409 `SYNC
 
 ## Tạo video và thumbnail
 
-Sau khi tải xong file (lưu dạng `.full` trong cache), server tạo thumbnail JPG bằng ffmpeg rồi tạo bản ghi video nếu chưa có bản ghi cho file đó. Tiêu đề lấy từ tên file; mô tả (một đoạn thơ) do AI sinh, nếu AI lỗi thì video vẫn được lưu. Video mới có `status = PUBLISHED`, `hlsStatus = NONE`; `visibility` lấy từ job import mới nhất của file, mặc định `FEED`.
+Sau khi tải xong file (lưu dạng `.full` trong cache), server tạo thumbnail JPG bằng ffmpeg rồi tạo bản ghi video nếu chưa có bản ghi cho file đó. Tiêu đề lấy từ tên file; video mới không có mô tả (đã tắt việc AI sinh mô tả). Video mới có `status = PUBLISHED`, `hlsStatus = NONE`; `visibility` lấy từ job import mới nhất của file, mặc định `FEED`.
 
 Nếu file được tải lại và đã có bản HLS (`READY` hoặc `ERROR`), HLS tự được xếp hàng làm lại (`PENDING`) vì bản cũ làm từ dữ liệu cũ.
 

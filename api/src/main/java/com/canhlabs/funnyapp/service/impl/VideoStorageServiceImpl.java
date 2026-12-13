@@ -347,11 +347,14 @@ public class VideoStorageServiceImpl implements VideoStorageService {
 
     /** The poem is optional: an OpenAI failure (e.g. 429 out of credits) must not stop the video from being saved. */
     private String makeDesc(String title) {
-        try {
-            return chatGptService.makePoem(title);
-        } catch (RuntimeException e) {
-            log.warn("ChatGPT poem failed for '{}', saving without description: {}", title, e.getMessage());
-            return null;
-        }
+        // Poem descriptions turned off (owner, 2026-12-13): new videos are saved without a description.
+        // Uncomment to generate a poem on ingest again.
+        // try {
+        //     return chatGptService.makePoem(title);
+        // } catch (RuntimeException e) {
+        //     log.warn("ChatGPT poem failed for '{}', saving without description: {}", title, e.getMessage());
+        //     return null;
+        // }
+        return null;
     }
 }

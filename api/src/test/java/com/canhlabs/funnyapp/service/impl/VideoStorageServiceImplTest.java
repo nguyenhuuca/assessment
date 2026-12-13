@@ -212,8 +212,6 @@ class VideoStorageServiceImplTest {
     void saveInfo_fileIdNotExists_savesNewVideoSource() {
         when(videoSourceRepository.existsBySourceId("file123")).thenReturn(false);
         when(videoSourceRepository.save(any(VideoSource.class))).thenAnswer(inv -> inv.getArgument(0));
-        when(chatGptService.makePoem("My Title")).thenReturn("A poem");
-
         service.saveInfo("file123", "My Title", "http://img.example.com/thumb.jpg");
 
         ArgumentCaptor<VideoSource> captor = ArgumentCaptor.forClass(VideoSource.class);
@@ -221,8 +219,9 @@ class VideoStorageServiceImplTest {
         VideoSource saved = captor.getValue();
         assertThat(saved.getSourceId()).isEqualTo("file123");
         assertThat(saved.getTitle()).isEqualTo("My Title");
-        assertThat(saved.getDesc()).isEqualTo("A poem");
+        assertThat(saved.getDesc()).isNull(); // poem descriptions are turned off
         assertThat(saved.getSourceType()).isEqualTo("google_drive");
+        verify(chatGptService, never()).makePoem(anyString());
     }
 
     @Test
@@ -271,20 +270,6 @@ class VideoStorageServiceImplTest {
 
         verify(videoSourceRepository).upsertDriveSource(any(), eq("f4"), eq("Title"), any(), eq("thumb"),
                 eq("COLLECTION_ONLY"), any());
-    }
-
-    @Test
-    void saveInfo_chatGptFails_stillSavesWithoutDesc() {
-        when(videoSourceRepository.existsBySourceId("file123")).thenReturn(false);
-        when(videoSourceRepository.save(any(VideoSource.class))).thenAnswer(inv -> inv.getArgument(0));
-        when(chatGptService.makePoem("My Title")).thenThrow(new RuntimeException("429 insufficient_quota"));
-
-        service.saveInfo("file123", "My Title", "thumb.jpg");
-
-        ArgumentCaptor<VideoSource> captor = ArgumentCaptor.forClass(VideoSource.class);
-        verify(videoSourceRepository).save(captor.capture());
-        assertThat(captor.getValue().getDesc()).isNull();
-        assertThat(captor.getValue().getSourceId()).isEqualTo("file123");
     }
 
     @Test
@@ -616,13 +601,13 @@ class VideoStorageServiceImplTest {
     }
 
     @Test
-    void upsertInfo_newRow_generatesDescription() {
+    void upsertInfo_newRow_savedWithoutDescription_poemsTurnedOff() {
         when(videoSourceRepository.findBySourceId("f2")).thenReturn(java.util.Optional.empty());
-        when(chatGptService.makePoem("Title")).thenReturn("A poem");
 
         service.upsertInfo("f2", "Title", "thumb");
 
-        verify(videoSourceRepository).upsertDriveSource(any(), eq("f2"), eq("Title"), eq("A poem"), eq("thumb"), eq("FEED"), any());
+        verify(chatGptService, never()).makePoem(anyString());
+        verify(videoSourceRepository).upsertDriveSource(any(), eq("f2"), eq("Title"), eq(null), eq("thumb"), eq("FEED"), any());
     }
 
     @Test

@@ -269,44 +269,12 @@ class StreamVideoServiceImplTest {
     // -----------------------------------------------------------------------
 
     @Test
-    void updateDesc_updatesAndSavesDescription() {
-        VideoSource source = VideoSource.builder().id(1L).title("Song Title").desc("").build();
-        when(videoSourceRepository.findAllByDescIsNullOrDesc("")).thenReturn(List.of(source));
-        when(chatGptService.makePoem("Song Title")).thenReturn("A lovely poem");
-        when(videoSourceRepository.save(any())).thenReturn(source);
-
-        streamVideoService.updateDesc();
-
-        assertEquals("A lovely poem", source.getDesc());
-        verify(chatGptService).makePoem("Song Title");
-        verify(videoSourceRepository).save(source);
-    }
-
-    @Test
-    void updateDesc_doesNothingWhenNoPendingVideos() {
-        when(videoSourceRepository.findAllByDescIsNullOrDesc("")).thenReturn(Collections.emptyList());
-
+    void updateDesc_poemsTurnedOff_touchesNothing() {
         streamVideoService.updateDesc();
 
         verifyNoInteractions(chatGptService);
+        verify(videoSourceRepository, never()).findAllByDescIsNullOrDesc(any());
         verify(videoSourceRepository, never()).save(any());
-    }
-
-    @Test
-    void updateDesc_processesMultipleSources() {
-        VideoSource s1 = VideoSource.builder().id(1L).title("Title 1").desc(null).build();
-        VideoSource s2 = VideoSource.builder().id(2L).title("Title 2").desc("").build();
-        when(videoSourceRepository.findAllByDescIsNullOrDesc("")).thenReturn(List.of(s1, s2));
-        when(chatGptService.makePoem("Title 1")).thenReturn("Poem 1");
-        when(chatGptService.makePoem("Title 2")).thenReturn("Poem 2");
-        when(videoSourceRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
-
-        streamVideoService.updateDesc();
-
-        assertEquals("Poem 1", s1.getDesc());
-        assertEquals("Poem 2", s2.getDesc());
-        verify(chatGptService, times(2)).makePoem(any());
-        verify(videoSourceRepository, times(2)).save(any(VideoSource.class));
     }
 
     // -----------------------------------------------------------------------
@@ -387,22 +355,6 @@ class StreamVideoServiceImplTest {
         streamVideoService.getVideosToStream();
 
         verify(videoSourceRepository, times(1))
-                .findAllByVisibilityAndStatusOrderByPriorityDescCreatedAtDesc(VideoVisibility.FEED, VideoStatus.PUBLISHED);
-    }
-
-    @Test
-    void updateDesc_evictsTheFeedCache() {
-        VideoSource source = VideoSource.builder().id(1L).title("T").desc("").build();
-        when(videoSourceRepository.findAllByVisibilityAndStatusOrderByPriorityDescCreatedAtDesc(VideoVisibility.FEED, VideoStatus.PUBLISHED))
-                .thenReturn(List.of(source));
-        when(videoSourceRepository.findAllByDescIsNullOrDesc("")).thenReturn(List.of(source));
-        when(chatGptService.makePoem("T")).thenReturn("poem");
-        streamVideoService.getVideosToStream();
-
-        streamVideoService.updateDesc();
-        streamVideoService.getVideosToStream();
-
-        verify(videoSourceRepository, times(2))
                 .findAllByVisibilityAndStatusOrderByPriorityDescCreatedAtDesc(VideoVisibility.FEED, VideoStatus.PUBLISHED);
     }
 }

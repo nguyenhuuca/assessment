@@ -397,7 +397,7 @@
     "title": "Edit video",
     "titleLabel": "Title",
     "descLabel": "Description",
-    "descHint": "A video with an empty description gets a generated one by the scheduled job."
+    "descHint": "Leave empty for no description."
   },
   "bulk": {
     "updated_one": "{{count}} updated",

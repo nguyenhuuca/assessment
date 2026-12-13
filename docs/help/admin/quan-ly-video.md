@@ -48,7 +48,7 @@ Video chỉ được thêm vào collection khi không bị ẩn và đã đăng.
 ## Ưu tiên, sửa, xoá
 
 - Ưu tiên (priority): số nguyên 0 đến 9999, số càng cao càng hiện trước trên feed công khai.
-- Sửa: tiêu đề bắt buộc, tối đa 200 ký tự; mô tả tối đa 2000 ký tự. Để trống mô tả thì tác vụ định kỳ make-poem sẽ tự tạo mô tả mới.
+- Sửa: tiêu đề bắt buộc, tối đa 200 ký tự; mô tả tối đa 2000 ký tự. Để trống mô tả thì video không có mô tả (không còn tự tạo).
 - Xoá: không hoàn tác được. Có thể chọn xoá luôn file trên máy chủ và (với video Drive) xoá luôn file trên Google Drive vĩnh viễn. Nếu không xoá file Drive, lần đồng bộ Drive sau có thể thêm lại video.
 
 ## HLS
