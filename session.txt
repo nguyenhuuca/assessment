@@ -1,7 +1,7 @@
 task: STAGING badge via Harness flag staging_env_enabled
-status: in_progress
-progress: 80
-done: ENV-1 flag + /app-info + header badge (local commit)
-next: owner approves push; owner creates the staging_env_enabled flag in Harness; later RV-5..RV-10
+status: done
+progress: 100
+done: ENV-1 flag + /app-info + header badge d6276a59 (deployed, CI green)
+next: RV-5..RV-10 AI chat review batch 2; ENV-3 flaky AppShell.routing test
 plan: -
-updated: 2026-12-13 20:10
+updated: 2026-12-13 20:40
