@@ -904,3 +904,9 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 - [ ] **RV-9** Help re-index: same (search_help empty while it runs, double embedding cost)
 - [ ] **RV-10** Summary/embedding sync stuck on the oldest always-failing rows (ORDER BY id LIMIT, no failure mark)
 - [ ] **RV-11** (nit) Client history may contain fake assistant turns that steer the model
+
+## Feature: STAGING badge in the header (2026-12-13, lite, no plan file)
+
+- [x] **ENV-1** Harness flag `staging_env_enabled` (off or unreadable = prod); public `GET /v1/funny-app/app-info` → `{env: staging|prod}`; header shows a STAGING badge next to FUNNY MOVIES (desktop brand; hidden with the brand on mobile)
+- [ ] **ENV-2** Owner: create the flag in Harness (off in the prod environment, on in staging)
+- [ ] **ENV-3** Pre-existing flaky test: AppShell.routing "Phát" on a collection fails in the full vitest run on main (passes alone); CI does not run frontend tests

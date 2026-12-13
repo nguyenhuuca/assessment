@@ -31,6 +31,7 @@ import NotificationBell from '../notifications/NotificationBell.jsx'
 import { useNotificationStream } from '../../hooks/useNotifications.js'
 import { useLocaleSync } from '../../hooks/useLocaleSync.js'
 import { usePaymentsConfig } from '../../hooks/usePayments.js'
+import { useAppInfo } from '../../hooks/useAppInfo.js'
 import { notificationNav } from '../../utils/notificationText.js'
 import { userCanReport } from '../../utils/roles.js'
 
@@ -66,6 +67,7 @@ export default function AppShell() {
   const reporter = userCanReport(user)
   const { theme, toggle: toggleTheme } = useTheme()
   const { enabled: paymentsEnabled } = usePaymentsConfig()
+  const { isStaging } = useAppInfo()
   const [message,       setMessage]       = useState(null)
   const [mfaModal,      setMfaModal]      = useState({ show: false, pendingData: null })
   const [profileOpen,   setProfileOpen]   = useState(false)
@@ -290,6 +292,9 @@ export default function AppShell() {
           minWidth: 180, whiteSpace: 'nowrap',
         }}>
           FUNNY MOVIES
+          {isStaging && (
+            <span className="env-badge" data-testid="env-badge">STAGING</span>
+          )}
         </div>
 
         {/* Mobile title — current section centered (desktop hidden via CSS) */}

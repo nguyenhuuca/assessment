@@ -1,7 +1,7 @@
-task: AI chat code review fixes (RV-1..RV-4 of 11 findings)
+task: STAGING badge via Harness flag staging_env_enabled
 status: in_progress
-progress: 40
-done: RV-1..RV-4 6a39eb37 (deployed, CI green, help sync unchanged=216)
-next: RV-5..RV-10 second batch (marker per round, emitter timeout, FE done check, reindex guards, stuck sync)
+progress: 80
+done: ENV-1 flag + /app-info + header badge (local commit)
+next: owner approves push; owner creates the staging_env_enabled flag in Harness; later RV-5..RV-10
 plan: -
-updated: 2026-12-13 08:10
+updated: 2026-12-13 20:10

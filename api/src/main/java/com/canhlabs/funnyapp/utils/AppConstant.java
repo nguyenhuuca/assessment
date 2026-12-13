@@ -42,6 +42,8 @@ public class AppConstant {
         public static final String PAYMENTS = "sepay_payments_enabled";
         /** Missed-webhook recovery job (PAY-5); off by default, needs the provider API token as well. */
         public static final String PAYMENT_RECONCILE = "sepay_reconcile_enabled";
+        /** On in the staging Harness environment only; the header then shows STAGING. Off/unreadable = prod. */
+        public static final String STAGING_ENV = "staging_env_enabled";
     }
 
     // inner class hold all the path url that ignore the security when access to system
@@ -56,6 +58,8 @@ public class AppConstant {
                 PathObject.builder().path("/user/verify-magic").method(HttpMethod.GET.name()).build(),
                 PathObject.builder().path("/user/mfa/verify").method(HttpMethod.POST.name()).build(),
                 PathObject.builder().path("/share-links").method(HttpMethod.GET.name()).build(),
+                // Environment badge (staging/prod) shown in the header before login
+                PathObject.builder().path("/app-info").method(HttpMethod.GET.name()).build(),
                 // Public donation flow (guests allowed); creating an order is OPTIONAL_AUTH so a JWT is still read
                 PathObject.builder().path("/payments/config").method(HttpMethod.GET.name()).build(),
                 PathObject.builder().path("/payments/plans").method(HttpMethod.GET.name()).build(),

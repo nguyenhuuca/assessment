@@ -3435,3 +3435,18 @@ input[aria-busy="true"] { cursor: progress; opacity: .5; }
     box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.35);
   }
 }
+
+/* Environment badge next to the brand (shown when the staging_env_enabled flag is on) */
+.env-badge {
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  vertical-align: middle;
+}
