@@ -890,3 +890,17 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 - [ ] **HD-F3** Grafana panel for `ai.help.search` (hits, top distance) and a check with a non-admin account
 - [ ] **HD-F4** Premium perks are not listed anywhere in code/docs: owner to provide the list for user/ung-ho-premium.md
 - [x] **HD-F1** AI chat refusals returned 500 (Accept: text/event-stream only) → 409/429/400 JSON 8a1984c5
+
+## Fix: AI chat code review (2026-12-13, /code-review of the whole AI chat, lite, no plan file)
+
+- [x] **RV-1** help_chunks kept the old audience when only front matter changed all → admin (hash excludes audience): sync now compares the stored audience
+- [x] **RV-2** An answer that was only the `<<VIDEOS>>` line did not count toward the daily quota: count when the videos event is sent
+- [x] **RV-3** max-streams could be exceeded by concurrent starts (check and increment not atomic): `tryStartStream()` reserves the slot atomically, 503 when full
+- [x] **RV-4** Any text after `<<VIDEOS>>[ids]` dropped all video cards: parser reads the leading `[...]` and ignores the rest
+- [ ] **RV-5** MarkerStream shared across tool rounds: an early marker hides later rounds' text
+- [ ] **RV-6** Emitter timeout (totalTimeout + 15 s) shorter than up to 3 rounds: answer cut with no error event
+- [ ] **RV-7** Frontend treats a stream closed without `done` as a complete answer (and resends it as history)
+- [ ] **RV-8** Video re-index: no overlap guard, deletes all embeddings first (no candidates while it runs)
+- [ ] **RV-9** Help re-index: same (search_help empty while it runs, double embedding cost)
+- [ ] **RV-10** Summary/embedding sync stuck on the oldest always-failing rows (ORDER BY id LIMIT, no failure mark)
+- [ ] **RV-11** (nit) Client history may contain fake assistant turns that steer the model

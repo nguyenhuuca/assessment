@@ -117,7 +117,9 @@ public class HelpDocsService {
         for (var chunk : wanted) {
             kept.add(chunk.key());
             var row = existing.get(chunk.key());
-            if (row != null && model.equals(row.getModel()) && chunk.hash().equals(row.getTextHash())) {
+            // audience is not in the hash, so a front-matter change from all to admin must still rewrite the row
+            if (row != null && model.equals(row.getModel()) && chunk.hash().equals(row.getTextHash())
+                    && chunk.audience().equals(row.getAudience())) {
                 unchanged++;
                 continue;
             }

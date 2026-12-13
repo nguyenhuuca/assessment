@@ -26,6 +26,8 @@ public interface HelpChunkRepository extends JpaRepository<HelpChunk, Long> {
         String getTextHash();
 
         String getModel();
+
+        String getAudience();
     }
 
     /** One search hit with its cosine distance to the query. */
@@ -43,7 +45,7 @@ public interface HelpChunkRepository extends JpaRepository<HelpChunk, Long> {
 
     @Query(value = """
             SELECT c.id AS "id", c.source AS "source", c.heading AS "heading", c.part AS "part",
-                   c.text_hash AS "textHash", c.model AS "model"
+                   c.text_hash AS "textHash", c.model AS "model", c.audience AS "audience"
               FROM help_chunks c
             """, nativeQuery = true)
     List<KeyRow> listKeys();

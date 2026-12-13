@@ -10,7 +10,8 @@ import java.util.regex.Pattern;
 /** Reads the {@code [id,id,...]} list that follows the {@code <<VIDEOS>>} marker. */
 final class VideoMarkerParser {
 
-    private static final Pattern LIST = Pattern.compile("^\\s*\\[\\s*(\\d+(?:\\s*,\\s*\\d+)*)?\\s*]\\s*$");
+    /** The list must open the tail; text after the closing bracket (e.g. a source line) is ignored. */
+    private static final Pattern LIST = Pattern.compile("\\s*\\[\\s*(\\d+(?:\\s*,\\s*\\d+)*)?\\s*]");
 
     private VideoMarkerParser() {
     }
@@ -26,7 +27,7 @@ final class VideoMarkerParser {
             return Optional.empty();
         }
         Matcher m = LIST.matcher(tail);
-        if (!m.matches()) {
+        if (!m.lookingAt()) {
             return Optional.empty();
         }
         Set<Long> kept = new LinkedHashSet<>();

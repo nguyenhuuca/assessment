@@ -1,7 +1,7 @@
-task: HD-F2 AI help answer latency (compact candidate block after search_help)
-status: done
-progress: 100
-done: HD-F2 compact candidates cadbeb80; prod: inTok -13 %, latency unchanged; closed
-next: follow-ups HD-F3 Grafana + non-admin check; HD-F4 Premium perks
-plan: docs/plans/plan-ai-help-docs.md
-updated: 2026-12-12 11:12
+task: AI chat code review fixes (RV-1..RV-4 of 11 findings)
+status: in_progress
+progress: 40
+done: RV-1 help audience sync; RV-2 marker-only quota; RV-3 atomic max-streams; RV-4 parser trailing text
+next: owner approves push of RV-1..RV-4; then RV-5..RV-10 in a second batch
+plan: -
+updated: 2026-12-13 07:55

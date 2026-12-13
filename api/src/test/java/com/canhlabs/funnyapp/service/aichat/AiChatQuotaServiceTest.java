@@ -131,11 +131,47 @@ class AiChatQuotaServiceTest {
     @Test
     void checkCanStart_globalStreamsFull_503_andFreesAgain() {
         props.getAiChat().setMaxStreams(2);
-        service.streamStarted();
-        service.streamStarted();
+        service.tryStartStream();
+        service.tryStartStream();
         assertThat(failure().getMessageKey()).isEqualTo("error.aiChat.disabled");
         service.streamEnded();
         service.checkCanStart(user);
+    }
+
+    @Test
+    void tryStartStream_neverExceedsMax_underConcurrentStarts() throws Exception {
+        props.getAiChat().setMaxStreams(5);
+        for (int i = 0; i < 4; i++) {
+            assertThat(service.tryStartStream()).isTrue();
+        }
+        int racers = 16;
+        var ready = new java.util.concurrent.CountDownLatch(racers);
+        var go = new java.util.concurrent.CountDownLatch(1);
+        var won = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.List<Thread> threads = new java.util.ArrayList<>();
+        for (int i = 0; i < racers; i++) {
+            threads.add(Thread.startVirtualThread(() -> {
+                ready.countDown();
+                try {
+                    go.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                if (service.tryStartStream()) {
+                    won.incrementAndGet();
+                }
+            }));
+        }
+        ready.await();
+        go.countDown();
+        for (Thread t : threads) {
+            t.join();
+        }
+
+        assertThat(won.get()).isEqualTo(1);
+        assertThat(service.tryStartStream()).isFalse();
+        service.streamEnded();
+        assertThat(service.tryStartStream()).isTrue();
     }
 
     @Test
@@ -143,7 +179,7 @@ class AiChatQuotaServiceTest {
         props.getAiChat().setMaxStreams(1);
         service.streamEnded();
         service.checkCanStart(user);
-        service.streamStarted();
+        service.tryStartStream();
         assertThat(failure().getStatus()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
     }
 

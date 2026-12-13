@@ -114,11 +114,16 @@ public class AiChatServiceImpl implements AiChatService {
             throw CustomException.of(HttpStatus.CONFLICT, 409, "error.aiChat.busy");
         }
         SseEmitter emitter;
+        boolean started;
         try {
-            quota.streamStarted();
+            started = quota.tryStartStream();
         } catch (RuntimeException e) {
             quota.unlock(userId);
             throw e;
+        }
+        if (!started) {
+            quota.unlock(userId);
+            throw CustomException.of(HttpStatus.SERVICE_UNAVAILABLE, 503, "error.aiChat.disabled");
         }
         StreamControl control = new StreamControl();
         try {
@@ -187,6 +192,7 @@ public class AiChatServiceImpl implements AiChatService {
         private String outcome = "ok";
         private List<NearestRow> candidates = List.of();
         private boolean candidatesCompacted;
+        private boolean answered;
         private int rounds;
 
         Run(UserDetailDto user, AiChatRequest request, SseEmitter emitter, StreamControl control) {
@@ -231,6 +237,7 @@ public class AiChatServiceImpl implements AiChatService {
                 outcome = "aborted";
                 return;
             }
+            answered = true;
             recordUsage();
             var status = quota.snapshot(user);
             Map<String, Object> done = new LinkedHashMap<>();
@@ -382,8 +389,10 @@ public class AiChatServiceImpl implements AiChatService {
                 if (embeddingTokens > 0) {
                     quota.recordEmbedding(user.getId(), embeddingTokens);
                 }
-                if (firstDeltaSent.get() || inTok > 0 || outTok > 0) {
-                    quota.record(user.getId(), firstDeltaSent.get(), inTok, outTok);
+                // an answer that is only the <<VIDEOS>> line sends no delta but still counts as a message
+                boolean countMessage = firstDeltaSent.get() || answered;
+                if (countMessage || inTok > 0 || outTok > 0) {
+                    quota.record(user.getId(), countMessage, inTok, outTok);
                 }
             } catch (RuntimeException e) {
                 log.warn("AI_CHAT usage record failed: {}", e.getClass().getSimpleName());

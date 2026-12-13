@@ -104,8 +104,17 @@ public class AiChatQuotaService {
         activeUsers.remove(userId);
     }
 
-    public void streamStarted() {
-        activeStreams.incrementAndGet();
+    /**
+     * Reserves one global stream slot atomically; false (nothing reserved) when max-streams are already running.
+     * checkCanStart only reads the count for the early 503, so concurrent starts are capped here.
+     */
+    public boolean tryStartStream() {
+        int max = props.getAiChat().getMaxStreams();
+        if (activeStreams.incrementAndGet() > max) {
+            activeStreams.decrementAndGet();
+            return false;
+        }
+        return true;
     }
 
     public void streamEnded() {

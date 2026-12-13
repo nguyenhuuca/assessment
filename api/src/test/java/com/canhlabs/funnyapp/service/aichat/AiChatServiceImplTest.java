@@ -88,6 +88,7 @@ class AiChatServiceImplTest {
         props.getAiChat().setHelpEnabled(false);
         quota = mock(AiChatQuotaService.class);
         when(quota.tryLock(USER_ID)).thenReturn(true);
+        when(quota.tryStartStream()).thenReturn(true);
         when(quota.snapshot(any())).thenReturn(new QuotaStatus(true, false, 20, 3, 17,
                 OffsetDateTime.parse("2026-12-10T00:00:00+07:00")));
         openAi = mock(OpenAiClient.class);
@@ -205,7 +206,7 @@ class AiChatServiceImplTest {
         String text = allText();
         assertThat(text).contains("\"text\":\"Hello \"").contains("\"id\":1").contains("\"remaining\":17")
                 .contains("2026-12-10T00:00:00+07:00").doesNotContain("<<VIDEOS>>");
-        verify(quota).streamStarted();
+        verify(quota).tryStartStream();
         verify(quota).recordEmbedding(USER_ID, 11);
         verify(quota).record(USER_ID, true, 100, 20);
         releasedAndEnded();
@@ -267,6 +268,26 @@ class AiChatServiceImplTest {
 
         String videosFrame = frames().stream().filter(f -> f.contains("event:videos")).findFirst().orElseThrow();
         assertThat(videosFrame).contains("\"id\":3").doesNotContain("\"id\":1,").doesNotContain("\"id\":2,");
+    }
+
+    @Test
+    void markerOnlyAnswer_stillCountsAsMessage() throws Exception {
+        model("<<VIDEOS>>[1]");
+
+        service.stream(user, request("q"));
+
+        assertThat(eventNames()).containsExactly("videos", "done");
+        verify(quota).record(eq(USER_ID), eq(true), anyLong(), anyLong());
+    }
+
+    @Test
+    void textAfterIdList_isIgnored_andCardsStillReturned() throws Exception {
+        model("answer\n<<VIDEOS>>[1, 2]\nNguồn: Funny App");
+
+        service.stream(user, request("q"));
+
+        assertThat(allText()).contains("\"id\":1").contains("\"id\":2").doesNotContain("Nguồn");
+        assertThat(logs.list).noneMatch(e -> e.getFormattedMessage().contains("AI_CHAT bad-ids"));
     }
 
     @Test
@@ -333,7 +354,7 @@ class AiChatServiceImplTest {
             assertThat(e.getMessageKey()).isEqualTo("error.aiChat.messageInvalid");
         }
         verify(quota, never()).checkCanStart(any());
-        verify(quota, never()).streamStarted();
+        verify(quota, never()).tryStartStream();
     }
 
     @Test
@@ -355,8 +376,21 @@ class AiChatServiceImplTest {
 
         assertThat(e.getStatus()).isEqualTo(HttpStatus.CONFLICT);
         assertThat(e.getMessageKey()).isEqualTo("error.aiChat.busy");
-        verify(quota, never()).streamStarted();
+        verify(quota, never()).tryStartStream();
         verify(quota, never()).unlock(anyLong());
+    }
+
+    @Test
+    void streamSlotTakenByRace_returns503_releasesLock_andStartsNothing() {
+        when(quota.tryStartStream()).thenReturn(false);
+
+        CustomException e = (CustomException) catchThrowable(() -> service.stream(user, request("q")));
+
+        assertThat(e.getStatus()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+        assertThat(e.getMessageKey()).isEqualTo("error.aiChat.disabled");
+        verify(quota).unlock(USER_ID);
+        verify(quota, never()).streamEnded();
+        verify(openAi, never()).embed(anyString(), anyString());
     }
 
     @Test
@@ -368,7 +402,7 @@ class AiChatServiceImplTest {
 
         assertThat(e.getStatus()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
         verify(quota, never()).tryLock(anyLong());
-        verify(quota, never()).streamStarted();
+        verify(quota, never()).tryStartStream();
     }
 
     @Test

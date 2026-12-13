@@ -48,8 +48,17 @@ class HelpDocsServiceTest {
         when(openAi.embed(anyString(), anyString())).thenReturn(new OpenAiClient.EmbeddingResult(new float[]{1f}, 4));
     }
 
-    private record Key(Long id, String source, String heading, Integer part, String textHash, String model)
+    private record Key(Long id, String source, String heading, Integer part, String textHash, String model,
+                       String audience)
             implements HelpChunkRepository.KeyRow {
+        Key(Long id, String source, String heading, Integer part, String textHash, String model) {
+            this(id, source, heading, part, textHash, model, "all");
+        }
+
+        public String getAudience() {
+            return audience;
+        }
+
         public Long getId() {
             return id;
         }
@@ -112,6 +121,31 @@ class HelpDocsServiceTest {
         verify(openAi, org.mockito.Mockito.times(1)).embed(anyString(), anyString());
         verify(repo).upsert(eq("a.md"), eq("T › B"), anyInt(), anyString(), anyString(), anyString(), anyString(), anyString(), anyString());
         verify(repo).deleteByIds(List.of(3L));
+    }
+
+    @Test
+    void audienceChangedToAdmin_sameText_rowIsRewritten() {
+        docs.clear();
+        docs.add(new HelpDocsService.DocFile("a.md", "---\ntitle: T\naudience: admin\n---\n## A\nmột\n"));
+        var chunk = HelpDocChunker.chunk("a.md", docs.get(0).content()).get(0);
+        when(repo.listKeys()).thenReturn(List.of(
+                new Key(1L, chunk.source(), chunk.heading(), chunk.part(), chunk.hash(), MODEL, "all")));
+
+        var r = service.syncHelp();
+
+        assertThat(r.embedded()).isEqualTo(1);
+        assertThat(r.unchanged()).isZero();
+        verify(repo).upsert(eq("a.md"), eq("T › A"), eq(0), eq("admin"), anyString(), anyString(), anyString(),
+                eq(MODEL), anyString());
+    }
+
+    @Test
+    void sameAudienceAndText_isUnchanged() {
+        var chunks = HelpDocChunker.chunk("a.md", docs.get(0).content());
+        when(repo.listKeys()).thenReturn(List.of(keyOf(1, chunks.get(0), MODEL), keyOf(2, chunks.get(1), MODEL)));
+
+        assertThat(service.syncHelp().unchanged()).isEqualTo(2);
+        verify(openAi, never()).embed(anyString(), anyString());
     }
 
     @Test
