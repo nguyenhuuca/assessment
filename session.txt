@@ -1,7 +1,7 @@
 task: AI chat code review fixes (RV-1..RV-4 of 11 findings)
 status: in_progress
 progress: 40
-done: RV-1 help audience sync; RV-2 marker-only quota; RV-3 atomic max-streams; RV-4 parser trailing text
-next: owner approves push of RV-1..RV-4; then RV-5..RV-10 in a second batch
+done: RV-1..RV-4 6a39eb37 (deployed, CI green, help sync unchanged=216)
+next: RV-5..RV-10 second batch (marker per round, emitter timeout, FE done check, reindex guards, stuck sync)
 plan: -
-updated: 2026-12-13 07:55
+updated: 2026-12-13 08:10
