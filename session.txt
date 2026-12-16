@@ -1,7 +1,8 @@
-task: STAGING badge via Harness flag staging_env_enabled
-status: done
-progress: 100
-done: ENV-1 flag + /app-info + header badge d6276a59 (deployed, CI green)
-next: RV-5..RV-10 AI chat review batch 2; ENV-3 flaky AppShell.routing test
-plan: -
-updated: 2026-12-13 20:40
+task: ADR-0046 maintenance mode (owner switch, page shown when the server is down)
+status: blocked
+progress: 40
+done: LT-11 load test Run 11 report committed; ADR-0046 full draft incl. VM-down (D4 client, D6 follow-up)
+next: owner approves ADR-0046; then spec-maintenance-mode.md + /builder
+plan: docs/adr/0046-maintenance-mode.md
+blocker: owner review/approval of ADR-0046
+updated: 2026-12-17 06:52
