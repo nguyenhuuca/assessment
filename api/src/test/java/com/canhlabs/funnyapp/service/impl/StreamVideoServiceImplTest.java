@@ -208,6 +208,22 @@ class StreamVideoServiceImplTest {
     }
 
     @Test
+    void findPublicVideo_hiddenOrMissing_isEmpty_publishedIsPresent() {
+        when(videoSourceRepository.findById(1L)).thenReturn(Optional.of(
+                VideoSource.builder().id(1L).sourceId("src1").visibility(VideoVisibility.HIDDEN).build()));
+        when(videoSourceRepository.findById(2L)).thenReturn(Optional.empty());
+        when(videoSourceRepository.findById(3L)).thenReturn(Optional.of(
+                VideoSource.builder().id(3L).sourceId("src3").status(VideoStatus.PENDING).build()));
+        when(videoSourceRepository.findById(4L)).thenReturn(Optional.of(
+                VideoSource.builder().id(4L).sourceId("src4").title("t").build()));
+
+        assertTrue(streamVideoService.findPublicVideo(1L).isEmpty());
+        assertTrue(streamVideoService.findPublicVideo(2L).isEmpty());
+        assertTrue(streamVideoService.findPublicVideo(3L).isEmpty());
+        assertEquals("src4", streamVideoService.findPublicVideo(4L).orElseThrow().getFileId());
+    }
+
+    @Test
     void getVideoById_collectionOnlyVideo_isReturned() {
         VideoSource source = VideoSource.builder().id(1L).sourceId("src1").visibility(VideoVisibility.COLLECTION_ONLY).build();
         when(videoSourceRepository.findById(1L)).thenReturn(Optional.of(source));

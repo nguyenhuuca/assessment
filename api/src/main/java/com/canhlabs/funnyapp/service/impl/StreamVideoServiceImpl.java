@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -96,11 +97,16 @@ public class StreamVideoServiceImpl implements StreamVideoService {
     @WithSpan
     @Override
     public VideoDto getVideoById(Long id) {
+        return findPublicVideo(id).orElseThrow(() -> new IllegalArgumentException("Video not found with id: " + id));
+    }
+
+    @WithSpan
+    @Override
+    public Optional<VideoDto> findPublicVideo(Long id) {
         // hidden / PENDING / FLAGGED videos answer exactly like a missing one (deep links included)
-        VideoSource source = videoSourceRepository.findById(id)
+        return videoSourceRepository.findById(id)
                 .filter(v -> v.getVisibility() != VideoVisibility.HIDDEN && v.getStatus() == VideoStatus.PUBLISHED)
-                .orElseThrow(() -> new IllegalArgumentException("Video not found with id: " + id));
-        return toDto(source, hlsPlaybackService.hlsEnabled());
+                .map(v -> toDto(v, hlsPlaybackService.hlsEnabled()));
     }
 
     @WithSpan

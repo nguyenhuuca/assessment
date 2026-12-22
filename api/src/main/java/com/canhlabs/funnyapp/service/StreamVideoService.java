@@ -6,6 +6,7 @@ import com.google.api.services.drive.Drive;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 public interface StreamVideoService {
 
@@ -45,6 +46,15 @@ public interface StreamVideoService {
      * @return A VideoDto object representing the video.
      */
     VideoDto getVideoById(Long id);
+
+    /**
+     * A video anyone may open by link: published and not hidden. Hidden, unpublished and missing videos are all
+     * empty, so callers cannot tell them apart (deep links, link previews).
+     *
+     * @param id the video id
+     * @return the video, or empty
+     */
+    Optional<VideoDto> findPublicVideo(Long id);
 
     /**
      * Retrieves a video by its source ID.

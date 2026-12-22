@@ -60,6 +60,8 @@ public class AppConstant {
                 PathObject.builder().path("/share-links").method(HttpMethod.GET.name()).build(),
                 // Environment badge (staging/prod) shown in the header before login
                 PathObject.builder().path("/app-info").method(HttpMethod.GET.name()).build(),
+                // Open Graph HTML for link-preview crawlers of /v/{id}; nginx sends only bots here (ADR-0047)
+                PathObject.builder().path("/link-preview/v/*").method(HttpMethod.GET.name()).build(),
                 // Public donation flow (guests allowed); creating an order is OPTIONAL_AUTH so a JWT is still read
                 PathObject.builder().path("/payments/config").method(HttpMethod.GET.name()).build(),
                 PathObject.builder().path("/payments/plans").method(HttpMethod.GET.name()).build(),

@@ -1,8 +1,7 @@
-task: ADR-0046 maintenance mode (owner switch, page shown when the server is down)
-status: blocked
-progress: 40
-done: LT-11 load test Run 11 report committed; ADR-0046 full draft incl. VM-down (D4 client, D6 follow-up)
-next: owner approves ADR-0046; then spec-maintenance-mode.md + /builder
-plan: docs/adr/0046-maintenance-mode.md
-blocker: owner review/approval of ADR-0046
-updated: 2026-12-17 06:52
+task: Link preview (Open Graph) for shared /v/{id} links (ADR-0047)
+status: in_progress
+progress: 50
+done: LP-1 ADR-0047; LP-2 link-preview endpoint + tests
+next: push (owner OK) + CI deploy; LP-3 nginx bot routing on the VM (server-only); LP-4 verify with FB debugger; ADR-0046 still waits for approval
+plan: docs/adr/0047-link-preview-open-graph.md
+updated: 2026-12-22 21:09

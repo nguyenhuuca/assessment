@@ -914,3 +914,10 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 ## Change: stop poem descriptions for videos (2026-12-13, lite, no plan file)
 
 - [x] **POEM-1** makePoem calls commented out (ingest `VideoStorageServiceImpl.makeDesc`, job `StreamVideoServiceImpl.updateDesc`); new/cleared descriptions stay empty; make-poem job still runs as a no-op; edit-modal hint + 3 help docs updated
+
+## Feature: link preview for shared video links (2026-12-22, ADR-0047)
+
+- [x] **LP-1** ADR-0047: crawlers (by User-Agent) of `/v/{id}` get server-rendered Open Graph HTML; people keep the SPA
+- [x] **LP-2** Backend `GET /v1/funny-app/link-preview/v/{id}` (public, HTML-escaped OG tags, 404 for hidden/missing) + tests
+- [ ] **LP-3** nginx (server-only): bot `map` + rewrite `/v/{id}` → internal location proxied to the app, fallback to `index.html` on 502/504
+- [ ] **LP-4** Verify on prod with a Facebook UA + Sharing Debugger
