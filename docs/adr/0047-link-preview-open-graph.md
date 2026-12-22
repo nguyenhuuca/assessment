@@ -73,7 +73,7 @@ map $http_user_agent $link_preview_bot {
 }
 
 # server funnyapp.canh-labs.com, before location /
-location ~ ^/v/(\d{1,18})/?$ {
+location ~ "^/v/(\d{1,18})/?$" {
     if ($link_preview_bot) {
         rewrite ^/v/(\d+)/?$ /__link-preview/$1 last;
     }
