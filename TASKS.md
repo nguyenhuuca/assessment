@@ -925,3 +925,4 @@ Plan: `docs/plans/plan-ai-help-docs.md` Â· PRD: `docs/prd/PRD-ai-help-docs.md` Â
 ## Change: hide the video info overlay (2026-12-23, lite, no plan file)
 
 - [x] **INFO-1** Eye button next to mute hides/shows the creator, title and description overlay (it covered burned-in subtitles); choice kept in localStorage (`videoInfoHidden`), progress bar stays; vi/en labels + tests
+- [x] **INFO-2** Mobile collection player: back button is an icon-only disc, mute/info sit beside it (no overlap); AI chat, profile and logout moved from the top-right overlay into the bottom-nav menu (overlay keeps search + notifications); mobile search now works in the collection player (searches that collection)

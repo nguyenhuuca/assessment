@@ -464,6 +464,16 @@ body {
 .library-player-back { top: calc(var(--topnav-h) + 12px); }
 @media (max-width: 768px) {
   .library-player-back { top: 12px; }
+  /* Mobile: arrow only, a 40 px disc like the mute button; mute and info move right of it */
+  .app-btn.back.library-player-back {
+    width: 40px; height: 40px; padding: 0; border-radius: 50%;
+    justify-content: center;
+    background: rgba(0,0,0,0.48); color: #fff; border: none;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .library-player-back-label { display: none; }
+  .library-player .video-mute-btn { left: 60px !important; }
+  .library-player .video-info-btn { left: 108px !important; }
 }
 
 /* ── Nav arrows group (prev/next) ── */

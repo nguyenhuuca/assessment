@@ -192,7 +192,7 @@ function ReorderGrid({ collectionId, visibility }) {
 const PLAYER_BOX = { position: 'relative', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }
 
 /** Plays a list of videos in the swiper, with a back button to the grid it came from. */
-function PlayerView({ videos, index, onBack, muted, onMutedChange, onShowComments, currentUser, onPlayerChange, onActiveVideoChange }) {
+function PlayerView({ videos, index, onBack, muted, onMutedChange, onShowComments, currentUser, onPlayerChange, onActiveVideoChange, mobileSearchOpen, onCloseMobileSearch }) {
   const { t } = useTranslation('common')
   // Tells the shell a reel is on screen, so it switches to the same overlay layout as Home
   useEffect(() => {
@@ -200,9 +200,11 @@ function PlayerView({ videos, index, onBack, muted, onMutedChange, onShowComment
     return () => onPlayerChange?.(false)
   }, [onPlayerChange])
   return (
-    <div style={PLAYER_BOX}>
-      <button className="app-btn back library-player-back" style={{ position: 'absolute', left: 12, zIndex: 5 }} onClick={onBack}>
-        <span className="material-symbols-outlined" style={{ fontSize: 18 }}>arrow_back</span> {t('back')}
+    <div className="library-player" style={PLAYER_BOX}>
+      {/* Mobile shows only the arrow (CSS), so the mute and info buttons fit beside it */}
+      <button className="app-btn back library-player-back" style={{ position: 'absolute', left: 12, zIndex: 5 }} onClick={onBack} aria-label={t('back')} title={t('back')}>
+        <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 18 }}>arrow_back</span>
+        <span className="library-player-back-label">{t('back')}</span>
       </button>
       <VideoSwiper
         videos={videos}
@@ -212,13 +214,15 @@ function PlayerView({ videos, index, onBack, muted, onMutedChange, onShowComment
         onShowComments={onShowComments}
         currentUser={currentUser}
         onActiveVideoChange={onActiveVideoChange}
+        mobileSearchOpen={mobileSearchOpen}
+        onCloseMobileSearch={onCloseMobileSearch}
       />
     </div>
   )
 }
 
 /** Plays the whole collection, from `startVideoId` (a tile) or the first video ("Phát" on a card). */
-function CollectionPlayer({ collectionId, startVideoId, onBack, muted, onMutedChange, onShowComments, currentUser, onPlayerChange, onActiveVideoChange }) {
+function CollectionPlayer({ collectionId, startVideoId, onBack, muted, onMutedChange, onShowComments, currentUser, onPlayerChange, onActiveVideoChange, mobileSearchOpen, onCloseMobileSearch }) {
   const { t } = useTranslation('library')
   const { data: videos = [], isLoading, error } = useCollectionPlaylist(collectionId)
   // Same box as the player, so the spinner sits where the video will appear
@@ -247,6 +251,8 @@ function CollectionPlayer({ collectionId, startVideoId, onBack, muted, onMutedCh
       currentUser={currentUser}
       onPlayerChange={onPlayerChange}
       onActiveVideoChange={onActiveVideoChange}
+      mobileSearchOpen={mobileSearchOpen}
+      onCloseMobileSearch={onCloseMobileSearch}
     />
   )
 }
@@ -347,7 +353,7 @@ function CollectionDetail({ collection, collectionId, onBack, onEdit, onDelete, 
 // player are driven by the URL (/library/<id>[/play|/v/<videoId>], ADR-0041); without them the view keeps local state
 export default function LibraryView({
   initialCollectionId = null, collectionId, onOpenCollection, playing, onPlay, onPlayerBack, onPlayingVideoChange,
-  muted, onMutedChange, onShowComments, onPlayerChange,
+  muted, onMutedChange, onShowComments, onPlayerChange, mobileSearchOpen = false, onCloseMobileSearch,
 }) {
   const { t } = useTranslation(['library', 'common'])
   const { isLoggedIn, user } = useAuth()
@@ -394,6 +400,8 @@ export default function LibraryView({
         onShowComments={onShowComments}
         currentUser={user}
         onPlayerChange={onPlayerChange}
+        mobileSearchOpen={mobileSearchOpen}
+        onCloseMobileSearch={onCloseMobileSearch}
       />
     )
   }

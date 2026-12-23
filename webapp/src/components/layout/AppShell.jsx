@@ -228,12 +228,16 @@ export default function AppShell() {
     goNav('home')
   }
 
+  // Mobile: secondary actions live in this menu, so the top-right overlay keeps only search and notifications
   const mobileMenu = [
+    ...(chatEnabled ? [{ key: 'aiChat', icon: 'smart_toy', labelKey: 'aiChat:open', onSelect: () => setChatOpen(true) }] : []),
+    { key: 'profile',  icon: 'person',               labelKey: 'profile',      onSelect: () => setProfileOpen(true) },
     { key: 'suggest',  icon: 'add',                  labelKey: 'suggestVideo', onSelect: handleFab },
     ...(paymentsEnabled ? [{ key: 'donate', icon: 'volunteer_activism', labelKey: 'navDonate', onSelect: () => openDonate('donate') }] : []),
     ...(user?.isAdmin ? [{ key: 'admin', icon: 'admin_panel_settings', labelKey: 'navAdmin', onSelect: () => goNav('admin') }] : []),
     ...(reporter ? [{ key: 'report', icon: 'bug_report', labelKey: 'navReport', onSelect: () => goNav('report') }] : []),
     { key: 'settings', icon: 'settings',             labelKey: 'navSettings',  onSelect: () => goNav('settings') },
+    { key: 'logout',   icon: 'logout',               labelKey: 'common:logout', onSelect: logout },
   ]
   const isHome = activeNav === 'home'
   // A reel is on screen (Home feed or a Library player): the video runs up behind a transparent header
@@ -366,25 +370,8 @@ export default function AppShell() {
             )}
           </>
         ) : (
-            <>
-                  {chatEnabled && (
-                    <button className="icon-btn mobile-overlay-icon" onClick={() => setChatOpen(true)} title={t('aiChat:open')} aria-label={t('aiChat:open')}>
-                      <span className="material-symbols-outlined" style={{ fontSize: 20 }}>smart_toy</span>
-                    </button>
-                  )}
-                  <NotificationBell overlay onOpenNotification={openNotification} />
-                  <button
-                    className="icon-btn mobile-overlay-icon"
-                    onClick={() => setProfileOpen(true)}
-                    title={t('profile')}
-                  >
-                    <span className="material-symbols-outlined" style={{ fontSize: 20 }}>person</span>
-                  </button>
-
-                <button className="icon-btn" onClick={logout} title={t('common:logout')} style={{ color: '#ff6b6b' }}>
-                    <span className="material-symbols-outlined" style={{ fontSize: 20 }}>logout</span>
-                </button>
-            </>
+          // AI chat, profile and logout are in the bottom-nav menu (MobileNavMenu)
+          <NotificationBell overlay onOpenNotification={openNotification} />
         )}
       </div>
 
@@ -495,6 +482,8 @@ export default function AppShell() {
             onMutedChange={setMuted}
             onShowComments={showComments}
             onPlayerChange={setLibraryPlaying}
+            mobileSearchOpen={mobileSearchOpen}
+            onCloseMobileSearch={() => setMobileSearchOpen(false)}
           />
         ) : activeNav === 'history' ? (
           <HistoryView onPlayVideo={playVideo} />

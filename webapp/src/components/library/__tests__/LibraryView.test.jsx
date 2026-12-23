@@ -21,7 +21,11 @@ vi.mock('@dnd-kit/core', async (importOriginal) => {
   return { ...actual, DndContext: (props) => { dnd = props; return <actual.DndContext {...props} /> } }
 })
 vi.mock('../AddVideosModal.jsx', () => ({ default: ({ collection }) => <div data-testid="add-videos">{collection.name}</div> }))
-vi.mock('../../video/VideoSwiper.jsx', () => ({ default: () => <div data-testid="swiper" /> }))
+// Exposes the search props so the mobile search wiring of the collection player can be checked
+let swiperProps
+vi.mock('../../video/VideoSwiper.jsx', () => ({
+  default: (props) => { swiperProps = props; return <div data-testid="swiper" data-search={String(props.mobileSearchOpen)} /> },
+}))
 
 const pub = { id: 'p1', name: 'Hài tuyển chọn', visibility: 'PUBLIC', itemCount: 3, coverFileId: 'abc', canManage: false }
 const watchLater = { id: 'w', name: 'Xem sau', isDefault: true, visibility: 'PRIVATE', itemCount: 1, canManage: true }
@@ -157,6 +161,25 @@ describe('LibraryView', () => {
     expect(collectionsApi.videos).toHaveBeenCalledWith('p1', 0, 50)
     fireEvent.click(screen.getByRole('button', { name: /Quay lại/ }))
     expect(await screen.findByLabelText('Hài tuyển chọn, 3 video')).toBeTruthy()
+  })
+
+  it('the mobile search button reaches the collection player, and its close callback is passed on', async () => {
+    const onClose = vi.fn()
+    renderView({ mobileSearchOpen: true, onCloseMobileSearch: onClose })
+    fireEvent.click(await screen.findByRole('button', { name: 'Phát Hài tuyển chọn' }))
+    expect((await screen.findByTestId('swiper')).dataset.search).toBe('true')
+    swiperProps.onCloseMobileSearch()
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('the player back button keeps an accessible name when mobile shows only the arrow', async () => {
+    renderView()
+    fireEvent.click(await screen.findByRole('button', { name: 'Phát Hài tuyển chọn' }))
+    await screen.findByTestId('swiper')
+    const back = screen.getByRole('button', { name: 'Quay lại' })
+    expect(back.className).toContain('library-player-back')
+    expect(back.querySelector('.library-player-back-label').textContent).toBe('Quay lại')
+    expect(back.closest('.library-player')).toBeTruthy()
   })
 
   it('"Phát" is disabled for an empty collection', async () => {
