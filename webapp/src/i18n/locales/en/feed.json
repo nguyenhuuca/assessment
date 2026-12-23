@@ -3,6 +3,8 @@
   "noVideos": "No videos available",
   "unmute": "Unmute",
   "mute": "Mute",
+  "hideInfo": "Hide video info",
+  "showInfo": "Show video info",
   "like": "Like",
   "dislike": "Dislike",
   "comment": "Comment",

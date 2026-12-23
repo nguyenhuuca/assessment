@@ -921,3 +921,7 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 - [x] **LP-2** Backend `GET /v1/funny-app/link-preview/v/{id}` (public, HTML-escaped OG tags, 404 for hidden/missing) + tests
 - [x] **LP-3** nginx (server-only): bot `map` + rewrite `/v/{id}` → internal location proxied to the app, fallback to `index.html` on 502/504 (applied 2026-12-22, backup /root/canh-labs.com.nginx.bak-20261222150840)
 - [ ] **LP-4** Verify on prod with a Facebook UA + Sharing Debugger
+
+## Change: hide the video info overlay (2026-12-23, lite, no plan file)
+
+- [x] **INFO-1** Eye button next to mute hides/shows the creator, title and description overlay (it covered burned-in subtitles); choice kept in localStorage (`videoInfoHidden`), progress bar stays; vi/en labels + tests

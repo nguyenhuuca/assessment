@@ -19,6 +19,12 @@ const PROGRESS_TICK_MS = 30_000
 /** startAt is only honoured when it is worth resuming and not at the very end. */
 const MIN_RESUME_SEC = 5
 const END_MARGIN_SEC = 10
+/** localStorage key: '1' = the creator/title/description overlay is hidden (it can cover burned-in subtitles). */
+export const INFO_HIDDEN_KEY = 'videoInfoHidden'
+
+function readInfoHidden() {
+  try { return localStorage.getItem(INFO_HIDDEN_KEY) === '1' } catch { return false }
+}
 
 export default function VideoPlayer({ video, onEnded, active, muted = true, onMutedChange, showMuteButton = true, startAt }) {
   const { t } = useTranslation('feed')
@@ -29,6 +35,7 @@ export default function VideoPlayer({ video, onEnded, active, muted = true, onMu
   const [progress,     setProgress]     = useState(0)
   const [descExpanded, setDescExpanded] = useState(false)
   const [time,         setTime]         = useState({ cur: 0, dur: 0 })
+  const [infoHidden,   setInfoHidden]   = useState(readInfoHidden)
   const viewSentRef = useRef(false)
   const watchedRef  = useRef(0)
   const lastTimeRef = useRef(0)
@@ -175,6 +182,15 @@ export default function VideoPlayer({ video, onEnded, active, muted = true, onMu
     if (v.paused) { v.play() } else { v.pause() }
   }
 
+  function toggleInfo(e) {
+    e.stopPropagation()
+    setInfoHidden(prev => {
+      const next = !prev
+      try { localStorage.setItem(INFO_HIDDEN_KEY, next ? '1' : '0') } catch { /* private mode: not remembered */ }
+      return next
+    })
+  }
+
   function toggleMute(e) {
     e.stopPropagation()
     onMutedChange?.(!muted)
@@ -246,6 +262,21 @@ export default function VideoPlayer({ video, onEnded, active, muted = true, onMu
         </button>
       )}
 
+      {/* ── Hide / show the info overlay so it does not cover subtitles; remembered across videos ── */}
+      <button
+        type="button"
+        className="video-mute-btn video-info-btn"
+        data-no-toggle
+        onClick={toggleInfo}
+        title={infoHidden ? t('showInfo') : t('hideInfo')}
+        aria-label={infoHidden ? t('showInfo') : t('hideInfo')}
+        aria-pressed={infoHidden}
+      >
+        <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 22, fontVariationSettings: "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24" }}>
+          {infoHidden ? 'visibility' : 'visibility_off'}
+        </span>
+      </button>
+
       {/* ── Loading spinner ── */}
       {loading && (
         <div style={{
@@ -281,83 +312,85 @@ export default function VideoPlayer({ video, onEnded, active, muted = true, onMu
         </div>
       )}
 
-      {/* ── Bottom scrim + metadata ── */}
-      <div className="scrim" style={{
-        position: 'absolute', bottom: 0, left: 0, right: 0,
-        padding: '80px 18px 0', zIndex: 10,
-        pointerEvents: 'none',
-      }}>
-        {/* Creator row */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10, pointerEvents: 'auto' }}>
-          <div style={{
-            width: 40, height: 40, borderRadius: '50%',
-            border: '2px solid var(--primary)',
-            background: 'var(--bg-high)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 15, fontWeight: 700,
-            flexShrink: 0,
-          }}>
-            {handle[0]?.toUpperCase()}
-          </div>
-          <div>
-            <div style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.2 }}>@{handle}</div>
-            <div style={{
-              fontSize: 10, color: 'var(--accent-cyan)',
-              fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em',
-            }}>
-              {video?.category || t('videoFallback')}
-            </div>
-            {/* Elapsed / total time: in the scrim flow, so it never overlaps the description or the action column */}
-            {time.dur > 0 && (
-              <div
-                className="video-time"
-                style={{
-                  fontSize: 11, fontWeight: 600, marginTop: 2,
-                  color: 'rgba(255,255,255,0.85)',
-                  fontVariantNumeric: 'tabular-nums',
-                  pointerEvents: 'none',
-                }}
-              >
-                {formatClock(time.cur)} / {formatClock(time.dur)}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <WatchedBadge videoId={video?.id} />
-
-        {/* Title */}
-        <p style={{
-          fontSize: 15, fontWeight: 600, lineHeight: 1.4,
-          marginBottom: 6, pointerEvents: 'auto',
+      {/* ── Bottom scrim + metadata (hidden on request: it covers burned-in subtitles) ── */}
+      {!infoHidden && (
+        <div className="scrim" style={{
+          position: 'absolute', bottom: 0, left: 0, right: 0,
+          padding: '80px 18px 0', zIndex: 10,
+          pointerEvents: 'none',
         }}>
-          {video?.title}
-        </p>
+          {/* Creator row */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10, pointerEvents: 'auto' }}>
+            <div style={{
+              width: 40, height: 40, borderRadius: '50%',
+              border: '2px solid var(--primary)',
+              background: 'var(--bg-high)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: 15, fontWeight: 700,
+              flexShrink: 0,
+            }}>
+              {handle[0]?.toUpperCase()}
+            </div>
+            <div>
+              <div style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.2 }}>@{handle}</div>
+              <div style={{
+                fontSize: 10, color: 'var(--accent-cyan)',
+                fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em',
+              }}>
+                {video?.category || t('videoFallback')}
+              </div>
+              {/* Elapsed / total time: in the scrim flow, so it never overlaps the description or the action column */}
+              {time.dur > 0 && (
+                <div
+                  className="video-time"
+                  style={{
+                    fontSize: 11, fontWeight: 600, marginTop: 2,
+                    color: 'rgba(255,255,255,0.85)',
+                    fontVariantNumeric: 'tabular-nums',
+                    pointerEvents: 'none',
+                  }}
+                >
+                  {formatClock(time.cur)} / {formatClock(time.dur)}
+                </div>
+              )}
+            </div>
+          </div>
 
-        {/* Description (tap to expand) */}
-        {video?.desc && (
-          <p
-            data-no-toggle
-            onClick={e => { e.stopPropagation(); setDescExpanded(x => !x) }}
-            style={{
-              fontSize: 12, color: 'rgba(255,255,255,0.72)', lineHeight: 1.5,
-              display: '-webkit-box',
-              WebkitLineClamp: descExpanded ? 'unset' : 2,
-              WebkitBoxOrient: 'vertical',
-              overflow: descExpanded ? 'visible' : 'hidden',
-              cursor: 'pointer',
-              pointerEvents: 'auto',
-              marginBottom: 10,
-            }}
-          >
-            {video.desc}
-            {!descExpanded && video.desc.length > 60 && (
-              <span style={{ color: 'var(--accent-cyan)', fontWeight: 600 }}> … {t('more')}</span>
-            )}
+          <WatchedBadge videoId={video?.id} />
+
+          {/* Title */}
+          <p style={{
+            fontSize: 15, fontWeight: 600, lineHeight: 1.4,
+            marginBottom: 6, pointerEvents: 'auto',
+          }}>
+            {video?.title}
           </p>
-        )}
 
-      </div>
+          {/* Description (tap to expand) */}
+          {video?.desc && (
+            <p
+              data-no-toggle
+              onClick={e => { e.stopPropagation(); setDescExpanded(x => !x) }}
+              style={{
+                fontSize: 12, color: 'rgba(255,255,255,0.72)', lineHeight: 1.5,
+                display: '-webkit-box',
+                WebkitLineClamp: descExpanded ? 'unset' : 2,
+                WebkitBoxOrient: 'vertical',
+                overflow: descExpanded ? 'visible' : 'hidden',
+                cursor: 'pointer',
+                pointerEvents: 'auto',
+                marginBottom: 10,
+              }}
+            >
+              {video.desc}
+              {!descExpanded && video.desc.length > 60 && (
+                <span style={{ color: 'var(--accent-cyan)', fontWeight: 600 }}> … {t('more')}</span>
+              )}
+            </p>
+          )}
+
+        </div>
+      )}
 
       {/* ── Progress bar — tách riêng, absolute ở đáy, không bị scrim/overflow che ── */}
       <div

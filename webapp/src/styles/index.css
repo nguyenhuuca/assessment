@@ -437,6 +437,8 @@ body {
   transition: background 0.15s ease, transform 0.12s ease;
 }
 .video-mute-btn:hover { background: rgba(0,0,0,0.72); }
+/* Info toggle sits next to the mute button (52 px further in), same look */
+.video-info-btn { right: 60px; }
 
 /* Desktop reel (Home feed, Library player): the video runs up behind a transparent header (mobile hides the header) */
 @media (min-width: 769px) {
@@ -455,6 +457,7 @@ body {
   [data-theme="light"] .topnav-overlay .icon-btn:hover { background: var(--bg-high); }
   /* Top-right of the card is under the header controls; mute moves to top-left */
   .main-reel .video-mute-btn { right: auto; left: 12px; }
+  .main-reel .video-info-btn { right: auto; left: 60px; }
 }
 
 /* Library player's back button: below the header on desktop, top of the screen on mobile (no header) */
@@ -616,6 +619,9 @@ body {
   .video-mute-btn {
     right: auto !important;
     left: 12px !important;
+  }
+  .video-info-btn {
+    left: 60px !important;
   }
 
   /* Mobile: bottom-sheet override */
