@@ -306,7 +306,7 @@ export default function AppShell() {
 
         {/* Right — auth controls */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 180, justifyContent: 'flex-end' }}>
-          {isHome && (
+          {reelMode && (
             <button
               className={`icon-btn${mobileSearchOpen ? ' active' : ''}`}
               onClick={() => setMobileSearchOpen(v => !v)}

@@ -926,3 +926,8 @@ Plan: `docs/plans/plan-ai-help-docs.md` Â· PRD: `docs/prd/PRD-ai-help-docs.md` Â
 
 - [x] **INFO-1** Eye button next to mute hides/shows the creator, title and description overlay (it covered burned-in subtitles); choice kept in localStorage (`videoInfoHidden`), progress bar stays; vi/en labels + tests
 - [x] **INFO-2** Mobile collection player: back button is an icon-only disc, mute/info sit beside it (no overlap); AI chat, profile and logout moved from the top-right overlay into the bottom-nav menu (overlay keeps search + notifications); mobile search now works in the collection player (searches that collection)
+
+## Fix: desktop search button in the collection player (2026-12-24, lite, no plan file, issue #112, PR #113)
+
+- [x] **DS-1** `AppShell.jsx`: the desktop header search button shows whenever a reel is on screen (`reelMode`: Home or a Library player), not only on Home
+- [x] **DS-2** `AppShell.desktopSearch.test.jsx`: button on Home, in the collection player (click toggles the search), absent on the library grid; fails without DS-1
