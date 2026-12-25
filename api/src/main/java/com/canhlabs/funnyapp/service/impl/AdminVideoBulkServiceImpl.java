@@ -37,6 +37,7 @@ public class AdminVideoBulkServiceImpl implements AdminVideoBulkService {
         return switch (request.getAction()) {
             case STATUS -> adminVideoService.updateStatus(id, request.getStatus());
             case VISIBILITY -> adminVideoService.updateVisibility(id, request.getVisibility());
+            case CATEGORY -> adminVideoService.updateCategory(id, request.getCategoryId());
             case DELETE -> {
                 // Drive files are never deleted in bulk (ADR-0036).
                 adminVideoService.deleteVideo(id, request.shouldDeleteLocalFile(), false);

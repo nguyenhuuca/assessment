@@ -38,3 +38,10 @@ describe('buildStreamUrl', () => {
     expect(buildStreamUrl('/relative/path.mp4')).toBe('/relative/path.mp4')
   })
 })
+
+describe('mapApiVideo category (ADR-0048)', () => {
+  it('keeps the server slug and maps a missing one to null', () => {
+    expect(mapApiVideo({ id: 1, title: 'Funny cat', category: 'music' }).category).toBe('music')
+    expect(mapApiVideo({ id: 2, title: 'Funny cat' }).category).toBeNull()
+  })
+})

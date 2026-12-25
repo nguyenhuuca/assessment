@@ -1,6 +1,7 @@
 import AdminPager from './AdminPager.jsx'
 import React, { useEffect, useRef, useState } from 'react'
-import { useAdminVideos, useUpdateVideoStatus, useUpdateVideoPriority, useUpdateVideoVisibility, useUpdateVideoDetails, useDeleteVideo, useToggleVideoHls, useBulkVideos } from '../../hooks/useAdmin.js'
+import { useAdminVideos, useUpdateVideoStatus, useUpdateVideoPriority, useUpdateVideoVisibility, useUpdateVideoDetails, useDeleteVideo, useToggleVideoHls, useBulkVideos, useAdminCategories, useUpdateVideoCategory } from '../../hooks/useAdmin.js'
+import { categoryName } from '../../hooks/useCategories.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { isSuperAdmin } from '../../utils/roles.js'
 import { isBusyFor } from '../../utils/mutationBusy.js'
@@ -138,7 +139,7 @@ function SaveIndicator({ state }) {
 }
 
 export default function AdminVideoTable({ statusFilter }) {
-  const { t } = useTranslation('admin')
+  const { t, i18n } = useTranslation('admin')
   const [collectionVideo, setCollectionVideo] = useState(null)
   const [bulkAddOpen, setBulkAddOpen] = useState(false)
   const [saveState, setSaveState] = useState({}) // { [`${id}:${field}`]: 'saving' | 'saved' | 'error' }
@@ -146,8 +147,13 @@ export default function AdminVideoTable({ statusFilter }) {
   // Searched term: set only on submit (Enter / Search button), so typing sends no requests. "#48" → id 48.
   const [q, setQ] = useState('')
   const submitSearch = term => setQ(term.replace(/^#(?=\d+$)/, ''))
-  const [page, setPage] = usePageResetOn(q)
-  const { data, isLoading } = useAdminVideos(page, statusFilter, q)
+  // '' = any category, 'none' = uncategorized, otherwise a category id (ADR-0048)
+  const [categoryFilter, setCategoryFilter] = useState('')
+  const [page, setPage] = usePageResetOn(`${q}|${categoryFilter}`)
+  const { data, isLoading } = useAdminVideos(page, statusFilter, q, categoryFilter || null)
+  const { data: categories = [] } = useAdminCategories()
+  const updateCategory = useUpdateVideoCategory()
+  const categoryLabel = c => categoryName(c, i18n.language) + (c.active ? '' : ` (${t('categoryHidden')})`)
   const updateStatus   = useUpdateVideoStatus()
   const updatePriority = useUpdateVideoPriority()
   const updateVisibility = useUpdateVideoVisibility()
@@ -185,7 +191,7 @@ export default function AdminVideoTable({ statusFilter }) {
   const [confirm, confirmDialog] = useConfirm()
 
   // Selection is per page: changing page or status filter clears it.
-  const sel = useBulkSelection({ pageIds: videos.map(v => v.id), resetKey: `${page}|${statusFilter ?? ''}`, max: BULK_MAX })
+  const sel = useBulkSelection({ pageIds: videos.map(v => v.id), resetKey: `${page}|${statusFilter ?? ''}|${categoryFilter}`, max: BULK_MAX })
   const { allSelected, someSelected, toggleAll } = sel
 
   useEffect(() => {
@@ -252,6 +258,16 @@ export default function AdminVideoTable({ statusFilter }) {
           placeholder={t('searchVideosPlaceholder')}
           label={t('searchVideos')}
         />
+        <select
+          className="admin-status-select"
+          aria-label={t('categoryFilter')}
+          value={categoryFilter}
+          onChange={e => setCategoryFilter(e.target.value)}
+        >
+          <option value="">{t('categoryAll')}</option>
+          <option value="none">{t('categoryNone')}</option>
+          {categories.map(c => <option key={c.id} value={String(c.id)}>{categoryLabel(c)}</option>)}
+        </select>
       </div>
       {bulkError && <div className="app-alert error" role="alert" style={{ marginBottom: 12 }}>{bulkError}</div>}
       {notice && <BulkResultNotice notice={notice} style={{ marginBottom: 12 }} />}
@@ -276,6 +292,20 @@ export default function AdminVideoTable({ statusFilter }) {
           <option value="">{t('bulkVisibilityPlaceholder')}</option>
           {VISIBILITIES.map(o => <option key={o} value={o}>{t(`visibility.${o}`)}</option>)}
         </select>
+        <select
+          className="admin-status-select"
+          aria-label={t('bulkCategoryAria')}
+          value=""
+          disabled={bulk.isPending}
+          onChange={e => e.target.value && runBulk({
+            action: 'CATEGORY',
+            categoryId: e.target.value === 'none' ? null : Number(e.target.value),
+          })}
+        >
+          <option value="">{t('bulkCategoryPlaceholder')}</option>
+          <option value="none">{t('categoryClear')}</option>
+          {categories.map(c => <option key={c.id} value={String(c.id)}>{categoryLabel(c)}</option>)}
+        </select>
         <button className="app-btn secondary" onClick={() => { setNotice(null); setBulkAddOpen(true) }} disabled={bulk.isPending}>
           <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 18 }}>playlist_add</span>
           {t('addToCollection')}
@@ -296,6 +326,7 @@ export default function AdminVideoTable({ statusFilter }) {
               <th>{t('colCreator')}</th>
               <th>{t('colStatus')}</th>
               <th title={t('visibilityTitle')}>{t('colVisibility')}</th>
+              <th>{t('colCategory')}</th>
               <th>{t('colPriority')}</th>
               <th>{t('colHls')}</th>
               <th>{t('colMetrics')}</th>
@@ -305,7 +336,7 @@ export default function AdminVideoTable({ statusFilter }) {
           </thead>
           <tbody>
             {videos.length === 0 && q && (
-              <tr><td colSpan={10} className="admin-cell-muted" style={{ textAlign: 'center', padding: 24 }}>{t('noSearchResults', { q })}</td></tr>
+              <tr><td colSpan={11} className="admin-cell-muted" style={{ textAlign: 'center', padding: 24 }}>{t('noSearchResults', { q })}</td></tr>
             )}
             {videos.map(v => {
               const visibility = visibilityOf(v)
@@ -356,6 +387,29 @@ export default function AdminVideoTable({ statusFilter }) {
                       {VISIBILITIES.map(o => <option key={o} value={o}>{t(`visibility.${o}`)}</option>)}
                     </select>
                     <SaveIndicator state={saveState[`${v.id}:visibility`]} />
+                  </div>
+                </td>
+                <td>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <select
+                      className="admin-status-select"
+                      aria-busy={isBusyFor(updateCategory, v.id, x => x?.id)}
+                      disabled={isBusyFor(updateCategory, v.id, x => x?.id)}
+                      aria-label={t('categoryAria', { title: v.title || t('videoFallback') })}
+                      value={v.categoryId == null ? '' : String(v.categoryId)}
+                      onChange={e => {
+                        const key = `${v.id}:category`
+                        markSaving(key)
+                        updateCategory.mutate({ id: v.id, categoryId: e.target.value === '' ? null : Number(e.target.value) }, {
+                          onSuccess: () => markResult(key, true),
+                          onError: () => markResult(key, false),
+                        })
+                      }}
+                    >
+                      <option value="">{t('categoryNoneOption')}</option>
+                      {categories.map(c => <option key={c.id} value={String(c.id)}>{categoryLabel(c)}</option>)}
+                    </select>
+                    <SaveIndicator state={saveState[`${v.id}:category`]} />
                   </div>
                 </td>
                 <td>

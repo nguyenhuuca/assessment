@@ -11,14 +11,16 @@ import DriveSyncPanel from './DriveSyncPanel.jsx'
 import AdminJobsTab from './AdminJobsTab.jsx'
 import AdminPaymentsTab from './AdminPaymentsTab.jsx'
 import AdminSuggestionTable from './AdminSuggestionTable.jsx'
+import AdminCategoriesTab from './AdminCategoriesTab.jsx'
 import { useSuggestionPendingCount } from '../../hooks/useAdminSuggestions.js'
 
-const TABS = ['VIDEO_VAULT', 'USER_ACCOUNTS', 'FLAGGED_LOGS', 'COMMENTS', 'SUGGESTIONS', 'IMPORT_VIDEO', 'DRIVE_SYNC', 'SCHEDULED_JOBS', 'DONATIONS']
+const TABS = ['VIDEO_VAULT', 'CATEGORIES', 'USER_ACCOUNTS', 'FLAGGED_LOGS', 'COMMENTS', 'SUGGESTIONS', 'IMPORT_VIDEO', 'DRIVE_SYNC', 'SCHEDULED_JOBS', 'DONATIONS']
 
 // Query key prefix (see hooks/useAdmin.js) that each tab reads from
 const TAB_QUERY = {
   VIDEO_VAULT:   ['admin', 'videos'],
   FLAGGED_LOGS:  ['admin', 'videos'],
+  CATEGORIES:    ['admin', 'categories'],
   USER_ACCOUNTS: ['admin', 'accounts'],
   COMMENTS:      ['admin', 'comments'],
   SUGGESTIONS:   ['admin', 'suggestions'],
@@ -126,6 +128,7 @@ export default function AdminView({ initialTab, tab, onTabChange }) {
       <div className="admin-content">
         {activeTab === 'VIDEO_VAULT'   && <AdminVideoTable statusFilter={null} />}
         {activeTab === 'FLAGGED_LOGS'  && <AdminVideoTable statusFilter="FLAGGED" />}
+        {activeTab === 'CATEGORIES'    && <AdminCategoriesTab />}
         {activeTab === 'USER_ACCOUNTS' && <AdminAccountTable />}
         {activeTab === 'COMMENTS'      && <AdminCommentTable />}
         {activeTab === 'SUGGESTIONS'   && <AdminSuggestionTable />}

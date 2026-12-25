@@ -23,4 +23,6 @@ public class VideoDto extends BaseDto {
     private Long viewCount;
     /** HLS playlist URL; null unless the HLS flag is on and the rendition is READY (BR-8). */
     private String hlsUrl;
+    /** Slug of the video's active category; null when uncategorized or the category is hidden (ADR-0048). */
+    private String category;
 }

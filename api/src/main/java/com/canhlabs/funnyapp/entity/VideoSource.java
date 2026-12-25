@@ -86,4 +86,8 @@ public class VideoSource extends BaseDomain {
     @Column(name = "hls_error", length = 40)
     private String hlsError;
 
+    /** {@code video_categories.id}; null = uncategorized (ADR-0048). */
+    @Column(name = "category_id")
+    private Long categoryId;
+
 }

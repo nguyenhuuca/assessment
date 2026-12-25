@@ -1,7 +1,8 @@
-task: Link preview (Open Graph) for shared /v/{id} links (ADR-0047)
-status: done
-progress: 100
-done: LP-1 ADR-0047; LP-2 endpoint + tests 97c0bdde (deployed); LP-3 nginx bot routing on the VM
-next: owner re-scrapes shared links in the Facebook Sharing Debugger; ADR-0046 maintenance mode still waits for approval
-plan: docs/adr/0047-link-preview-open-graph.md
-updated: 2026-12-22 22:09
+task: Video categories, admin-managed (ADR-0048)
+status: blocked
+progress: 85
+done: CAT-0 ADR-0048 + plan; CAT-1..4 backend (table, CRUD, assign, public API); CAT-5..8 frontend (admin tab, column, bulk, Explore); CAT-9 tests (mvn verify green); CAT-10 docs
+next: owner approves git push; after deploy check Liquibase ran (video_categories seeded) and smoke-test admin tab + Explore
+plan: docs/plans/plan-video-categories.md
+updated: 2026-12-25 13:43
+blocker: owner approval to push (CI deploys from main)

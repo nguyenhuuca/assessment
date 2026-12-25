@@ -10,6 +10,10 @@ import { useVideos } from '../../../hooks/useVideos.js'
 import { collectionsApi } from '../../../api/collections.js'
 
 vi.mock('../../../hooks/useVideos.js', () => ({ useVideos: vi.fn() }))
+vi.mock('../../../hooks/useCategories.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  useCategories: () => ({ data: [] }),
+}))
 vi.mock('../../../hooks/useWatchHistory.js', () => ({ useWatchHistorySummary: () => new Map() }))
 vi.mock('../../../api/collections.js', () => ({
   collectionsApi: {
@@ -20,9 +24,9 @@ vi.mock('../../../api/collections.js', () => ({
 
 // Surfaces that read the feed list must show exactly that list: a COLLECTION_ONLY video is never in it
 const FEED = [
-  { id: 1, title: 'Feed One', fileId: 'f1', upvotes: 5, viewCount: 1, category: 'regular' },
-  { id: 2, title: 'Feed Two', fileId: 'f2', upvotes: 1, viewCount: 2, category: 'regular' },
-  { id: 3, title: 'Feed Three', fileId: 'f3', upvotes: 0, viewCount: 3, category: 'regular' },
+  { id: 1, title: 'Feed One', fileId: 'f1', upvotes: 5, viewCount: 1, category: null },
+  { id: 2, title: 'Feed Two', fileId: 'f2', upvotes: 1, viewCount: 2, category: null },
+  { id: 3, title: 'Feed Three', fileId: 'f3', upvotes: 0, viewCount: 3, category: null },
 ]
 
 beforeEach(() => {

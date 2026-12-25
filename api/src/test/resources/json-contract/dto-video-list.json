@@ -10,7 +10,8 @@
     "urlLink" : "https://example.test/v/1",
     "fileId" : "file-1",
     "viewCount" : 12,
-    "hlsUrl" : "https://example.test/hls/1/index.m3u8"
+    "hlsUrl" : "https://example.test/hls/1/index.m3u8",
+    "category" : "funny"
   }, {
     "id" : 2,
     "userShared" : null,
@@ -20,6 +21,7 @@
     "urlLink" : null,
     "fileId" : null,
     "viewCount" : null,
-    "hlsUrl" : null
+    "hlsUrl" : null,
+    "category" : null
   } ]
 }

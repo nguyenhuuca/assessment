@@ -41,6 +41,12 @@ public interface VideoSourceRepository extends JpaRepository<VideoSource, Long>,
 
     long countByStatus(VideoStatus status);
 
+    long countByCategoryId(Long categoryId);
+
+    /** Rows of [categoryId, count] for categorized videos (ADR-0048 admin list). */
+    @Query("select v.categoryId, count(v) from VideoSource v where v.categoryId is not null group by v.categoryId")
+    List<Object[]> countGroupedByCategory();
+
     /** Total bytes across all sources; rows with unknown (null) size count as 0. */
     @Query("select coalesce(sum(v.fileSize), 0) from VideoSource v")
     long sumFileSize();

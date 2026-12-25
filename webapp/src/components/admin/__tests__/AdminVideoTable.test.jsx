@@ -16,6 +16,8 @@ vi.mock('../../../api/admin.js', () => ({
   enableVideoHls: vi.fn(),
   disableVideoHls: vi.fn(),
   bulkVideos: vi.fn(),
+  getCategories: vi.fn(),
+  updateVideoCategory: vi.fn(),
 }))
 
 vi.mock('../../../api/collections.js', () => ({
@@ -24,6 +26,11 @@ vi.mock('../../../api/collections.js', () => ({
 
 let mockRole = 'ADMIN'
 vi.mock('../../../hooks/useAuth.js', () => ({ useAuth: () => ({ user: { role: mockRole } }) }))
+
+const CATEGORIES = [
+  { id: 1, slug: 'funny', nameVi: 'Hài hước', nameEn: 'Funny', icon: 'mood', sortOrder: 10, active: true, videoCount: 1 },
+  { id: 2, slug: 'old', nameVi: 'Cũ', nameEn: 'Old', icon: 'history', sortOrder: 20, active: false, videoCount: 0 },
+]
 
 const video = (o) => ({ id: 1, title: 'Clip', status: 'PUBLISHED', priority: 0, viewCount: 3, ...o })
 
@@ -36,6 +43,8 @@ beforeEach(() => {
   vi.clearAllMocks()
   mockRole = 'ADMIN'
   adminApi.updateVideoVisibility.mockResolvedValue({})
+  adminApi.getCategories.mockResolvedValue({ data: CATEGORIES })
+  adminApi.updateVideoCategory.mockResolvedValue({})
 })
 
 describe('AdminVideoTable title cell', () => {
@@ -59,7 +68,7 @@ describe('AdminVideoTable size column', () => {
     expect(within(sizedRow).getByText('1.0 MB')).toBeInTheDocument()
     expect(within(unsizedRow).queryByText('1.0 MB')).toBeNull()
     expect(within(unsizedRow).getAllByText('—').length).toBeGreaterThan(0)
-    expect(screen.getAllByRole('columnheader').length).toBe(10)
+    expect(screen.getAllByRole('columnheader').length).toBe(11)
   })
 })
 
@@ -409,5 +418,59 @@ describe('AdminVideoTable bulk actions', () => {
     expect(screen.getByRole('toolbar')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '2' }))
     await waitFor(() => expect(screen.queryByRole('toolbar')).toBeNull())
+  })
+})
+
+describe('AdminVideoTable category (ADR-0048)', () => {
+  const page = (...rows) => ({ data: { content: rows, totalPages: 1, totalElements: rows.length } })
+
+  it('shows each row\'s category, marks hidden ones, and saves a change or a clear', async () => {
+    adminApi.getVideos.mockResolvedValue(page(
+      video({ id: 1, title: 'Cat', categoryId: 1 }),
+      video({ id: 2, title: 'None', categoryId: null }),
+    ))
+    renderTable()
+    const catSelect = await screen.findByLabelText('Danh mục của "Cat"')
+    await waitFor(() => expect(catSelect).toHaveValue('1'))
+    const noneSelect = screen.getByLabelText('Danh mục của "None"')
+    expect(noneSelect).toHaveValue('')
+    expect(within(noneSelect).getByRole('option', { name: 'Cũ (đang ẩn)' })).toBeInTheDocument()
+
+    fireEvent.change(noneSelect, { target: { value: '1' } })
+    await waitFor(() => expect(adminApi.updateVideoCategory).toHaveBeenCalledWith(2, 1))
+    fireEvent.change(catSelect, { target: { value: '' } })
+    await waitFor(() => expect(adminApi.updateVideoCategory).toHaveBeenCalledWith(1, null))
+  })
+
+  it('filters the list by category, "none" for uncategorized', async () => {
+    adminApi.getVideos.mockResolvedValue(page(video({ id: 1, title: 'Cat', categoryId: 1 })))
+    renderTable()
+    await screen.findByText('Cat')
+    const filter = screen.getByLabelText('Lọc theo danh mục')
+    await within(filter).findByRole('option', { name: 'Hài hước' })
+
+    fireEvent.change(filter, { target: { value: '1' } })
+    await waitFor(() => expect(adminApi.getVideos).toHaveBeenLastCalledWith(expect.objectContaining({ category: '1', page: 0 })))
+    fireEvent.change(filter, { target: { value: 'none' } })
+    await waitFor(() => expect(adminApi.getVideos).toHaveBeenLastCalledWith(expect.objectContaining({ category: 'none' })))
+    fireEvent.change(filter, { target: { value: '' } })
+    await waitFor(() => expect(adminApi.getVideos.mock.lastCall[0]).not.toHaveProperty('category'))
+  })
+
+  it('bulk sets or clears the category of the selected videos', async () => {
+    adminApi.getVideos.mockResolvedValue(page(video({ id: 1, title: 'A' }), video({ id: 2, title: 'B' })))
+    adminApi.bulkVideos.mockResolvedValue({ data: { requested: 2, updated: 2, unchanged: 0, notFound: [], skipped: [] } })
+    renderTable()
+    await screen.findByText('A')
+    fireEvent.click(screen.getByLabelText('Chọn tất cả trên trang'))
+    const bulkSelect = await screen.findByLabelText('Đặt danh mục cho các video đã chọn')
+    await within(bulkSelect).findByRole('option', { name: 'Hài hước' })
+
+    fireEvent.change(bulkSelect, { target: { value: '1' } })
+    await waitFor(() => expect(adminApi.bulkVideos).toHaveBeenCalledWith({ ids: [1, 2], action: 'CATEGORY', categoryId: 1 }))
+
+    fireEvent.click(screen.getByLabelText('Chọn tất cả trên trang'))
+    fireEvent.change(await screen.findByLabelText('Đặt danh mục cho các video đã chọn'), { target: { value: 'none' } })
+    await waitFor(() => expect(adminApi.bulkVideos).toHaveBeenLastCalledWith({ ids: [1, 2], action: 'CATEGORY', categoryId: null }))
   })
 })

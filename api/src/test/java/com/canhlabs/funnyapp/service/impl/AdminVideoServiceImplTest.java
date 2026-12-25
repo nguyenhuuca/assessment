@@ -28,6 +28,8 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import com.canhlabs.funnyapp.repo.VideoCategoryRepository;
+import org.springframework.data.jpa.domain.Specification;
 import java.util.List;
 import java.util.Optional;
 
@@ -47,6 +49,7 @@ class AdminVideoServiceImplTest {
     @Mock FeedCache feedCache;
     @Mock PlaylistCache playlistCache;
     @Mock ReactionSummaryCache reactionSummaryCache;
+    @Mock VideoCategoryRepository videoCategoryRepository;
     DriveFileLocks locks = new DriveFileLocks();
 
     @InjectMocks AdminVideoServiceImpl service;
@@ -55,6 +58,7 @@ class AdminVideoServiceImplTest {
     void setUp() {
         MockitoAnnotations.openMocks(this);
         service.injectVideoStorageService(videoStorageService);
+        service.injectVideoCategoryRepository(videoCategoryRepository);
         service.injectVideoSourceRepository(videoSourceRepository);
         service.injectUserRepo(userRepo);
         service.injectVideoCommentRepository(commentRepository);
@@ -574,7 +578,7 @@ class AdminVideoServiceImplTest {
         }
 
         @SuppressWarnings({"unchecked", "rawtypes"})
-        void apply(org.springframework.data.jpa.domain.Specification<VideoSource> spec) {
+        void apply(Specification<VideoSource> spec) {
             jakarta.persistence.criteria.Root root = org.mockito.Mockito.mock(jakarta.persistence.criteria.Root.class);
             org.mockito.Mockito.lenient().when(root.get("title")).thenReturn(title);
             org.mockito.Mockito.lenient().when(root.get("sourceId")).thenReturn(sourceId);
@@ -594,11 +598,11 @@ class AdminVideoServiceImplTest {
     @SuppressWarnings("unchecked")
     private SpecProbe runSearch(VideoStatus status, String q) {
         Pageable pageable = PageRequest.of(0, 20);
-        when(videoSourceRepository.findAll(any(org.springframework.data.jpa.domain.Specification.class), any(Pageable.class)))
+        when(videoSourceRepository.findAll(any(Specification.class), any(Pageable.class)))
                 .thenReturn(Page.empty());
         service.getVideos(status, q, pageable);
-        org.mockito.ArgumentCaptor<org.springframework.data.jpa.domain.Specification<VideoSource>> cap =
-                org.mockito.ArgumentCaptor.forClass(org.springframework.data.jpa.domain.Specification.class);
+        org.mockito.ArgumentCaptor<Specification<VideoSource>> cap =
+                org.mockito.ArgumentCaptor.forClass(Specification.class);
         verify(videoSourceRepository).findAll(cap.capture(), eq(pageable));
         SpecProbe probe = new SpecProbe();
         probe.apply(cap.getValue());
@@ -616,7 +620,7 @@ class AdminVideoServiceImplTest {
 
         verify(videoSourceRepository).findAllByStatus(VideoStatus.FLAGGED, pageable);
         verify(videoSourceRepository).findAll(pageable);
-        verify(videoSourceRepository, never()).findAll(any(org.springframework.data.jpa.domain.Specification.class), any(Pageable.class));
+        verify(videoSourceRepository, never()).findAll(any(Specification.class), any(Pageable.class));
     }
 
     @Test
@@ -730,5 +734,87 @@ class AdminVideoServiceImplTest {
 
         verify(feedCache, never()).invalidate();
         verify(playlistCache, never()).invalidateAll();
+    }
+
+    // ── category (ADR-0048) ───────────────────────────────────────────────────
+
+    @Test
+    void updateCategory_setsAndInvalidatesFeed() {
+        VideoSource source = videoSource(5L, "Title", null, VideoStatus.PUBLISHED);
+        when(videoSourceRepository.findById(5L)).thenReturn(Optional.of(source));
+        when(videoCategoryRepository.existsById(3L)).thenReturn(true);
+
+        assertTrue(service.updateCategory(5L, 3L));
+
+        assertEquals(3L, source.getCategoryId());
+        verify(videoSourceRepository).save(source);
+        verify(feedCache).invalidate();
+    }
+
+    @Test
+    void updateCategory_null_clearsWithoutLookup() {
+        VideoSource source = videoSource(5L, "Title", null, VideoStatus.PUBLISHED);
+        source.setCategoryId(3L);
+        when(videoSourceRepository.findById(5L)).thenReturn(Optional.of(source));
+
+        assertTrue(service.updateCategory(5L, null));
+
+        assertNull(source.getCategoryId());
+        verify(videoCategoryRepository, never()).existsById(any());
+        verify(videoSourceRepository).save(source);
+    }
+
+    @Test
+    void updateCategory_unchanged_savesNothing() {
+        VideoSource source = videoSource(5L, "Title", null, VideoStatus.PUBLISHED);
+        source.setCategoryId(3L);
+        when(videoSourceRepository.findById(5L)).thenReturn(Optional.of(source));
+        when(videoCategoryRepository.existsById(3L)).thenReturn(true);
+
+        assertFalse(service.updateCategory(5L, 3L));
+
+        verify(videoSourceRepository, never()).save(any());
+        verify(feedCache, never()).invalidate();
+    }
+
+    @Test
+    void updateCategory_unknownCategory_rejectedBeforeLoadingVideo() {
+        when(videoCategoryRepository.existsById(77L)).thenReturn(false);
+
+        assertThrows(CustomException.class, () -> service.updateCategory(5L, 77L));
+
+        verify(videoSourceRepository, never()).findById(any());
+    }
+
+    @Test
+    void updateCategory_unknownVideo_throws() {
+        when(videoCategoryRepository.existsById(3L)).thenReturn(true);
+        when(videoSourceRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(IllegalArgumentException.class, () -> service.updateCategory(99L, 3L));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void getVideos_categoryFilter_usesSpecification() {
+        VideoSource source = videoSource(5L, "Title", null, VideoStatus.PUBLISHED);
+        source.setCategoryId(3L);
+        when(videoSourceRepository.findAll(any(Specification.class),
+                any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(source)));
+
+        var page = service.getVideos(null, null, "3", PageRequest.of(0, 20));
+        var none = service.getVideos(VideoStatus.PUBLISHED, "tit", "none", PageRequest.of(0, 20));
+
+        assertEquals(3L, page.getContent().get(0).getCategoryId());
+        assertEquals(1, none.getTotalElements());
+        verify(videoSourceRepository, times(2)).findAll(any(Specification.class),
+                any(Pageable.class));
+    }
+
+    @Test
+    void getVideos_badCategoryFilter_rejected() {
+        var pageable = PageRequest.of(0, 20);
+        assertThrows(CustomException.class, () -> service.getVideos(null, null, "abc", pageable));
     }
 }

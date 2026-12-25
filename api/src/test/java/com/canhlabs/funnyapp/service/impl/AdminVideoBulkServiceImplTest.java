@@ -146,4 +146,19 @@ class AdminVideoBulkServiceImplTest {
     private static long anyLong() {
         return org.mockito.ArgumentMatchers.anyLong();
     }
+
+    @Test
+    void bulk_category_callsUpdateCategoryPerRow_nullClears() {
+        AdminVideoBulkRequest set = AdminVideoBulkRequest.builder().ids(List.of(1L, 2L)).action(Action.CATEGORY)
+                .categoryId(3L).build();
+        AdminVideoBulkRequest clear = AdminVideoBulkRequest.builder().ids(List.of(4L)).action(Action.CATEGORY).build();
+
+        service.bulk(set);
+        service.bulk(clear);
+
+        org.mockito.Mockito.verify(adminVideoService).updateCategory(1L, 3L);
+        org.mockito.Mockito.verify(adminVideoService).updateCategory(2L, 3L);
+        org.mockito.Mockito.verify(adminVideoService).updateCategory(4L, null);
+        org.junit.jupiter.api.Assertions.assertTrue(clear.isActionParamPresent());
+    }
 }

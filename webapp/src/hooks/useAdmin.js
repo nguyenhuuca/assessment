@@ -12,10 +12,11 @@ function hlsInFlight(data) {
   return rows.some(v => v.hlsStatus === 'PENDING' || v.hlsStatus === 'PROCESSING')
 }
 
-export function useAdminVideos(page = 0, status = null, q = '') {
+/** category: null = any, 'none' = uncategorized, otherwise a category id (ADR-0048). */
+export function useAdminVideos(page = 0, status = null, q = '', category = null) {
   return useQuery({
-    queryKey: ['admin', 'videos', page, status, q],
-    queryFn: () => adminApi.getVideos({ page, size: 20, ...(status ? { status } : {}), q }),
+    queryKey: ['admin', 'videos', page, status, q, category],
+    queryFn: () => adminApi.getVideos({ page, size: 20, ...(status ? { status } : {}), q, ...(category ? { category } : {}) }),
     placeholderData: keepPreviousData,
     refetchInterval: query => (hlsInFlight(query.state.data) ? HLS_POLL_MS : false),
   })
@@ -272,9 +273,63 @@ export function useBulkVideos() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: (body) => adminApi.bulkVideos(body),
-    onSuccess: () => {
+    onSuccess: (_data, body) => {
       qc.invalidateQueries({ queryKey: ['admin', 'videos'] })
       qc.invalidateQueries({ queryKey: ['admin', 'stats'] })
+      if (body?.action === 'CATEGORY') {
+        qc.invalidateQueries({ queryKey: ['admin', 'categories'] })
+        qc.invalidateQueries({ queryKey: ['videos'] })
+      }
+    },
+  })
+}
+
+// ── Video categories (ADR-0048) ────────────────────────────────────────────
+
+/** A category change touches the admin list, the public card list and the feed (VideoDto.category). */
+function invalidateCategories(qc) {
+  qc.invalidateQueries({ queryKey: ['admin', 'categories'] })
+  qc.invalidateQueries({ queryKey: ['admin', 'videos'] })
+  qc.invalidateQueries({ queryKey: ['categories'] })
+  qc.invalidateQueries({ queryKey: ['videos'] })
+}
+
+export function useAdminCategories() {
+  return useQuery({
+    queryKey: ['admin', 'categories'],
+    queryFn: async () => {
+      const res = await adminApi.getCategories()
+      const items = res?.data ?? res
+      return Array.isArray(items) ? items : []
+    },
+  })
+}
+
+/** Creates when id is null, otherwise updates (the slug is ignored on update). */
+export function useSaveCategory() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, ...body }) => (id == null ? adminApi.createCategory(body) : adminApi.updateCategory(id, body)),
+    onSuccess: () => invalidateCategories(qc),
+  })
+}
+
+export function useDeleteCategory() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id) => adminApi.deleteCategory(id),
+    onSuccess: () => invalidateCategories(qc),
+  })
+}
+
+export function useUpdateVideoCategory() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, categoryId }) => adminApi.updateVideoCategory(id, categoryId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'videos'] })
+      qc.invalidateQueries({ queryKey: ['admin', 'categories'] })
+      qc.invalidateQueries({ queryKey: ['videos'] })
     },
   })
 }

@@ -45,10 +45,10 @@ class AdminVideoControllerTest {
     @Test
     void getVideos_noStatusFilter_returnsOkWithPage() {
         Page<AdminVideoDto> page = new PageImpl<>(List.of(adminVideoDto(1L, VideoStatus.PUBLISHED)));
-        when(adminVideoService.getVideos(eq(null), eq(null), any())).thenReturn(page);
+        when(adminVideoService.getVideos(eq(null), eq(null), eq(null), any())).thenReturn(page);
 
         ResponseEntity<ResultObjectInfo<Page<AdminVideoDto>>> response =
-                controller.getVideos(PageRequest.of(0, 20), null, null);
+                controller.getVideos(PageRequest.of(0, 20), null, null, null);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(ResultStatus.SUCCESS, response.getBody().getStatus());
@@ -57,20 +57,20 @@ class AdminVideoControllerTest {
 
     @Test
     void getVideos_withQ_passesQToService() {
-        when(adminVideoService.getVideos(eq(VideoStatus.FLAGGED), eq("cat"), any())).thenReturn(Page.empty());
+        when(adminVideoService.getVideos(eq(VideoStatus.FLAGGED), eq("cat"), eq(null), any())).thenReturn(Page.empty());
 
-        controller.getVideos(PageRequest.of(0, 20), VideoStatus.FLAGGED, "cat");
+        controller.getVideos(PageRequest.of(0, 20), VideoStatus.FLAGGED, "cat", null);
 
-        verify(adminVideoService).getVideos(eq(VideoStatus.FLAGGED), eq("cat"), any());
+        verify(adminVideoService).getVideos(eq(VideoStatus.FLAGGED), eq("cat"), eq(null), any());
     }
 
     @Test
     void getVideos_withStatusFilter_passesStatusToService() {
-        when(adminVideoService.getVideos(eq(VideoStatus.FLAGGED), eq(null), any())).thenReturn(Page.empty());
+        when(adminVideoService.getVideos(eq(VideoStatus.FLAGGED), eq(null), eq(null), any())).thenReturn(Page.empty());
 
-        controller.getVideos(PageRequest.of(0, 20), VideoStatus.FLAGGED, null);
+        controller.getVideos(PageRequest.of(0, 20), VideoStatus.FLAGGED, null, null);
 
-        verify(adminVideoService).getVideos(eq(VideoStatus.FLAGGED), eq(null), any());
+        verify(adminVideoService).getVideos(eq(VideoStatus.FLAGGED), eq(null), eq(null), any());
     }
 
     // ── PATCH /videos/{id}/status ─────────────────────────────────────────────
@@ -251,5 +251,30 @@ class AdminVideoControllerTest {
         dto.setId(id);
         dto.setStatus(status);
         return dto;
+    }
+
+    // ── PATCH /videos/{id}/category (ADR-0048) ─────────────────────────────────
+
+    @Test
+    void updateVideoCategory_setsAndClears() {
+        controller.updateVideoCategory(5L, java.util.Map.of("categoryId", 3));
+        java.util.Map<String, Object> clear = new java.util.HashMap<>();
+        clear.put("categoryId", null);
+        controller.updateVideoCategory(6L, clear);
+
+        verify(adminVideoService).updateCategory(5L, 3L);
+        verify(adminVideoService).updateCategory(6L, null);
+    }
+
+    @Test
+    void updateVideoCategory_rejectsMissingOrBadValue() {
+        org.junit.jupiter.api.Assertions.assertThrows(com.canhlabs.funnyapp.exception.CustomException.class,
+                () -> controller.updateVideoCategory(5L, null));
+        org.junit.jupiter.api.Assertions.assertThrows(com.canhlabs.funnyapp.exception.CustomException.class,
+                () -> controller.updateVideoCategory(5L, java.util.Map.of()));
+        org.junit.jupiter.api.Assertions.assertThrows(com.canhlabs.funnyapp.exception.CustomException.class,
+                () -> controller.updateVideoCategory(5L, java.util.Map.of("categoryId", "3")));
+        org.junit.jupiter.api.Assertions.assertThrows(com.canhlabs.funnyapp.exception.CustomException.class,
+                () -> controller.updateVideoCategory(5L, java.util.Map.of("categoryId", 1.5)));
     }
 }

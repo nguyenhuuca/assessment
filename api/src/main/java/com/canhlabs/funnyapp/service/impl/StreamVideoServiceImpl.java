@@ -11,6 +11,7 @@ import com.canhlabs.funnyapp.repo.VideoSourceRepository;
 import com.canhlabs.funnyapp.service.ChatGptService;
 import com.canhlabs.funnyapp.service.HlsPlaybackService;
 import com.canhlabs.funnyapp.service.StreamVideoService;
+import com.canhlabs.funnyapp.service.VideoCategoryService;
 import com.canhlabs.funnyapp.service.VideoStorageService;
 import io.opentelemetry.instrumentation.annotations.WithSpan;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Service;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Slf4j
@@ -32,6 +34,12 @@ public class StreamVideoServiceImpl implements StreamVideoService {
     private VideoCache videoCache;
     private HlsPlaybackService hlsPlaybackService;
     private FeedCache feedCache;
+    private VideoCategoryService videoCategoryService;
+
+    @Autowired
+    public void injectVideoCategoryService(VideoCategoryService videoCategoryService) {
+        this.videoCategoryService = videoCategoryService;
+    }
 
     @Autowired
     public void injectFeedCache(FeedCache feedCache) {
@@ -88,10 +96,13 @@ public class StreamVideoServiceImpl implements StreamVideoService {
     @Override
     public List<VideoDto> getVideosToStream() {
         boolean hlsEnabled = hlsPlaybackService.hlsEnabled();
-        return feedCache.get(hlsEnabled, () -> videoSourceRepository
-                .findAllByVisibilityAndStatusOrderByPriorityDescCreatedAtDesc(VideoVisibility.FEED, VideoStatus.PUBLISHED).stream()
-                .map(v -> toDto(v, hlsEnabled))
-                .toList());
+        return feedCache.get(hlsEnabled, () -> {
+            Map<Long, String> slugs = videoCategoryService.activeSlugs();
+            return videoSourceRepository
+                    .findAllByVisibilityAndStatusOrderByPriorityDescCreatedAtDesc(VideoVisibility.FEED, VideoStatus.PUBLISHED).stream()
+                    .map(v -> withCategory(toDto(v, hlsEnabled), v, slugs))
+                    .toList();
+        });
     }
 
     @WithSpan
@@ -106,7 +117,8 @@ public class StreamVideoServiceImpl implements StreamVideoService {
         // hidden / PENDING / FLAGGED videos answer exactly like a missing one (deep links included)
         return videoSourceRepository.findById(id)
                 .filter(v -> v.getVisibility() != VideoVisibility.HIDDEN && v.getStatus() == VideoStatus.PUBLISHED)
-                .map(v -> toDto(v, hlsPlaybackService.hlsEnabled()));
+                .map(v -> withCategory(toDto(v, hlsPlaybackService.hlsEnabled()), v,
+                        v.getCategoryId() == null ? Map.of() : videoCategoryService.activeSlugs()));
     }
 
     @WithSpan
@@ -131,6 +143,14 @@ public class StreamVideoServiceImpl implements StreamVideoService {
         //     log.info("Updated description for video ID: {}", source.getId());
         // }
         log.info("updateDesc: poem descriptions are turned off, nothing to do");
+    }
+
+    /** One category lookup per feed load, not per row (ADR-0048). */
+    private static VideoDto withCategory(VideoDto dto, VideoSource source, Map<Long, String> slugs) {
+        if (source.getCategoryId() != null) {
+            dto.setCategory(slugs.get(source.getCategoryId()));
+        }
+        return dto;
     }
 
     VideoDto toDto(VideoSource source, boolean hlsEnabled) {

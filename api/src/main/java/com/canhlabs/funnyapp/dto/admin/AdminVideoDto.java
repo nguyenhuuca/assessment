@@ -32,4 +32,6 @@ public class AdminVideoDto {
     /** Null for videos that are not on Google Drive (HLS is Drive only). */
     private HlsStatus hlsStatus;
     private String hlsError;
+    /** {@code video_categories.id}; null = uncategorized (ADR-0048). */
+    private Long categoryId;
 }

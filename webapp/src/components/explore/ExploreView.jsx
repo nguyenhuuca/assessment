@@ -3,11 +3,17 @@ import { useTranslation } from 'react-i18next'
 import ReelTile from './ReelTile.jsx'
 import { getThumbnail } from './thumbnail.js'
 import { useVideos } from '../../hooks/useVideos.js'
+import { useCategories, categoryName } from '../../hooks/useCategories.js'
 
-const CATEGORIES = [
-  { key: 'all',     labelKey: 'catAll',    icon: 'whatshot',                 gradient: 'linear-gradient(135deg,#ff8d89 0%,#c10023 100%)' },
-  { key: 'funny',   labelKey: 'catFunny',  icon: 'sentiment_very_satisfied', gradient: 'linear-gradient(135deg,#00eefc 0%,#006970 100%)' },
-  { key: 'regular', labelKey: 'catDrama',  icon: 'movie',                    gradient: 'linear-gradient(135deg,#cb9cff 0%,#460e7a 100%)' },
+const ALL_GRADIENT = 'linear-gradient(135deg,#ff8d89 0%,#c10023 100%)'
+// Category cards take their color by position (ADR-0048: the table holds no colors)
+const CARD_GRADIENTS = [
+  'linear-gradient(135deg,#00eefc 0%,#006970 100%)',
+  'linear-gradient(135deg,#cb9cff 0%,#460e7a 100%)',
+  'linear-gradient(135deg,#ffd36e 0%,#a35a00 100%)',
+  'linear-gradient(135deg,#7dffb0 0%,#006b3c 100%)',
+  'linear-gradient(135deg,#ff9ad5 0%,#8a1c5c 100%)',
+  'linear-gradient(135deg,#9ab8ff 0%,#1d3c8f 100%)',
 ]
 
 const SORT_OPTIONS = [
@@ -17,9 +23,23 @@ const SORT_OPTIONS = [
 ]
 
 export default function ExploreView({ onNavigateToVideo }) {
-  const { t } = useTranslation('feed')
+  const { t, i18n } = useTranslation('feed')
   const { data: allVideos = [], isLoading } = useVideos(null)
-  const [activeCategory, setActiveCategory] = useState('all')
+  const { data: categories = [] } = useCategories()
+  const [selectedCategory, setActiveCategory] = useState('all')
+  // A category hidden or deleted since it was picked falls back to "All"
+  const activeCategory = selectedCategory === 'all' || categories.some(c => c.slug === selectedCategory)
+    ? selectedCategory : 'all'
+  const cards = useMemo(() => [
+    { key: 'all', label: t('catAll'), icon: 'whatshot', gradient: ALL_GRADIENT },
+    ...categories.map((c, i) => ({
+      key: c.slug,
+      label: categoryName(c, i18n.language),
+      icon: c.icon,
+      gradient: CARD_GRADIENTS[i % CARD_GRADIENTS.length],
+    })),
+  ], [categories, i18n.language, t])
+  const labelOf = slug => cards.find(c => c.key === slug && slug !== 'all')?.label
   const [sortBy, setSortBy] = useState('popular')
 
   const filteredVideos = useMemo(() => {
@@ -92,7 +112,7 @@ export default function ExploreView({ onNavigateToVideo }) {
                     {heroVideo.upvotes.toLocaleString()}
                   </span>
                 )}
-                <span className="explore-hero-cat">{heroVideo.category}</span>
+                {labelOf(heroVideo.category) && <span className="explore-hero-cat">{labelOf(heroVideo.category)}</span>}
                 {heroVideo.userShared && (
                   <span>@{heroVideo.userShared.split('@')[0]}</span>
                 )}
@@ -108,7 +128,7 @@ export default function ExploreView({ onNavigateToVideo }) {
           <h2 className="explore-section-title">{t('categories')}</h2>
         </div>
         <div className="explore-cats-scroll">
-          {CATEGORIES.map(cat => (
+          {cards.map(cat => (
             <button
               key={cat.key}
               className={`explore-cat-card${activeCategory === cat.key ? ' active' : ''}`}
@@ -117,7 +137,7 @@ export default function ExploreView({ onNavigateToVideo }) {
               <div className="explore-cat-bg" style={{ background: cat.gradient }} />
               <div className="explore-cat-overlay">
                 <span className="material-symbols-outlined" style={{ fontSize: 26 }}>{cat.icon}</span>
-                <span className="explore-cat-label">{t(cat.labelKey)}</span>
+                <span className="explore-cat-label">{cat.label}</span>
               </div>
             </button>
           ))}

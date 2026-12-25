@@ -10,6 +10,7 @@
     "urlLink" : null,
     "fileId" : null,
     "viewCount" : null,
-    "hlsUrl" : null
+    "hlsUrl" : null,
+    "category" : null
   }
 }

@@ -61,8 +61,9 @@ public class AdminVideoController {
     public ResponseEntity<ResultObjectInfo<Page<AdminVideoDto>>> getVideos(
             @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.DESC) Pageable pageable,
             @RequestParam(required = false) VideoStatus status,
-            @RequestParam(required = false) String q) {
-        Page<AdminVideoDto> data = adminVideoService.getVideos(status, q, pageable);
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String category) {
+        Page<AdminVideoDto> data = adminVideoService.getVideos(status, q, category, pageable);
         return ResponseEntity.ok(ResultObjectInfo.<Page<AdminVideoDto>>builder()
                 .status(ResultStatus.SUCCESS)
                 .data(data)
@@ -106,6 +107,22 @@ public class AdminVideoController {
         return ResponseEntity.ok(ResultObjectInfo.<String>builder()
                 .status(ResultStatus.SUCCESS)
                 .message("Details updated")
+                .build());
+    }
+
+    /** Body {categoryId}: a category id, or null to clear it (ADR-0048). */
+    @PatchMapping("/videos/{id}/category")
+    @AuditLog("updateVideoCategory")
+    public ResponseEntity<ResultObjectInfo<String>> updateVideoCategory(
+            @PathVariable Long id,
+            @RequestBody(required = false) Map<String, Object> body) {
+        Contract.require(body != null && body.containsKey("categoryId"), "categoryId is required (null clears it)");
+        Object raw = body.get("categoryId");
+        Contract.require(raw == null || raw instanceof Integer || raw instanceof Long, "categoryId must be a whole number or null");
+        adminVideoService.updateCategory(id, raw == null ? null : ((Number) raw).longValue());
+        return ResponseEntity.ok(ResultObjectInfo.<String>builder()
+                .status(ResultStatus.SUCCESS)
+                .message("Category updated")
                 .build());
     }
 

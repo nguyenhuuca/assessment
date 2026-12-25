@@ -11,6 +11,13 @@ import org.springframework.data.domain.Pageable;
 public interface AdminVideoService {
     /** Blank {@code q} lists everything; otherwise matches title or source id (contains, case-insensitive), or the id when {@code q} is all digits. */
     Page<AdminVideoDto> getVideos(VideoStatus status, String q, Pageable pageable);
+    /**
+     * Same as {@link #getVideos(VideoStatus, String, Pageable)}, also filtered by category (ADR-0048):
+     * {@code categoryFilter} null = any, {@code "none"} = uncategorized, otherwise a category id.
+     */
+    Page<AdminVideoDto> getVideos(VideoStatus status, String q, String categoryFilter, Pageable pageable);
+    /** {@code categoryId} null clears it. @return false when the video already had that category (nothing saved). */
+    boolean updateCategory(Long id, Long categoryId);
     /** @return false when the video already had that status (nothing saved). */
     boolean updateStatus(Long id, VideoStatus status);
     void updatePriority(Long id, int priority);

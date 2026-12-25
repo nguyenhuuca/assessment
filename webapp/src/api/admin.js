@@ -23,6 +23,12 @@ export const updateVideoDetails = (id, { title, description }) => patch(`/admin/
 // visibility: 'FEED' | 'COLLECTION_ONLY' | 'HIDDEN'
 export const updateVideoVisibility = (id, visibility) => patch(`/admin/videos/${id}/visibility`, { visibility })
 export const bulkVideos = (body) => api.post('/admin/videos/bulk', body)
+// Video categories (ADR-0048): categoryId null clears the video's category
+export const updateVideoCategory = (id, categoryId) => patch(`/admin/videos/${id}/category`, { categoryId })
+export const getCategories = () => api.get('/admin/video-categories')
+export const createCategory = (body) => api.post('/admin/video-categories', body)
+export const updateCategory = (id, body) => api.put(`/admin/video-categories/${id}`, body)
+export const deleteCategory = (id) => api.delete(`/admin/video-categories/${id}`)
 // HLS opt-in per video (SUPER_ADMIN): enable queues a conversion, disable removes the HLS output
 export const enableVideoHls    = (id) => api.put(`/admin/videos/${id}/hls`)
 export const disableVideoHls   = (id) => api.delete(`/admin/videos/${id}/hls`)

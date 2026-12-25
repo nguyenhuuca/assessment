@@ -16,6 +16,7 @@ import com.canhlabs.funnyapp.enums.VideoVisibility;
 import com.canhlabs.funnyapp.exception.ResourceNotFoundException;
 import com.canhlabs.funnyapp.exception.CustomException;
 import com.canhlabs.funnyapp.repo.UserRepo;
+import com.canhlabs.funnyapp.repo.VideoCategoryRepository;
 import com.canhlabs.funnyapp.repo.VideoCommentRepository;
 import com.canhlabs.funnyapp.repo.VideoSourceRepository;
 import com.canhlabs.funnyapp.service.AdminVideoService;
@@ -55,6 +56,12 @@ public class AdminVideoServiceImpl implements AdminVideoService {
     private FeedCache feedCache;
     private PlaylistCache playlistCache;
     private ReactionSummaryCache reactionSummaryCache;
+    private VideoCategoryRepository videoCategoryRepository;
+
+    @Autowired
+    public void injectVideoCategoryRepository(VideoCategoryRepository videoCategoryRepository) {
+        this.videoCategoryRepository = videoCategoryRepository;
+    }
 
     @Autowired
     public void injectReactionSummaryCache(ReactionSummaryCache reactionSummaryCache) {
@@ -108,8 +115,16 @@ public class AdminVideoServiceImpl implements AdminVideoService {
 
     @Override
     public Page<AdminVideoDto> getVideos(VideoStatus status, String q, Pageable pageable) {
+        return getVideos(status, q, null, pageable);
+    }
+
+    @Override
+    public Page<AdminVideoDto> getVideos(VideoStatus status, String q, String categoryFilter, Pageable pageable) {
         Page<VideoSource> page;
-        if (q == null || q.isBlank()) {
+        if (categoryFilter != null && !categoryFilter.isBlank()) {
+            page = videoSourceRepository.findAll(categorySpec(categoryFilter.trim()).and(
+                    q == null || q.isBlank() ? statusSpec(status) : searchSpec(status, q)), pageable);
+        } else if (q == null || q.isBlank()) {
             page = (status != null)
                     ? videoSourceRepository.findAllByStatus(status, pageable)
                     : videoSourceRepository.findAll(pageable);
@@ -117,6 +132,23 @@ public class AdminVideoServiceImpl implements AdminVideoService {
             page = videoSourceRepository.findAll(searchSpec(status, q), pageable);
         }
         return page.map(this::toDto);
+    }
+
+    static final String CATEGORY_NONE = "none";
+
+    /** {@code "none"} = uncategorized, otherwise a numeric category id (ADR-0048). */
+    private static Specification<VideoSource> categorySpec(String filter) {
+        if (CATEGORY_NONE.equals(filter)) {
+            return (root, query, cb) -> cb.isNull(root.get("categoryId"));
+        }
+        Contract.require(filter.length() <= MAX_ID_DIGITS && filter.chars().allMatch(c -> c >= '0' && c <= '9'),
+                "category must be 'none' or a category id");
+        long categoryId = Long.parseLong(filter);
+        return (root, query, cb) -> cb.equal(root.get("categoryId"), categoryId);
+    }
+
+    private static Specification<VideoSource> statusSpec(VideoStatus status) {
+        return (root, query, cb) -> status == null ? cb.conjunction() : cb.equal(root.get("status"), status);
     }
 
     private static Specification<VideoSource> searchSpec(VideoStatus status, String q) {
@@ -183,6 +215,23 @@ public class AdminVideoServiceImpl implements AdminVideoService {
         source.setDesc(newDesc);
         videoSourceRepository.save(source);
         feedCache.invalidate();
+    }
+
+    /** Only the feed cache holds {@code VideoDto.category}. */
+    @Override
+    public boolean updateCategory(Long id, Long categoryId) {
+        if (categoryId != null && !videoCategoryRepository.existsById(categoryId)) {
+            CustomException.raiseErr("Category not found: " + categoryId);
+        }
+        VideoSource source = videoSourceRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Video not found: " + id));
+        if (Objects.equals(source.getCategoryId(), categoryId)) {
+            return false;
+        }
+        source.setCategoryId(categoryId);
+        videoSourceRepository.save(source);
+        feedCache.invalidate();
+        return true;
     }
 
     @Override
@@ -306,6 +355,7 @@ public class AdminVideoServiceImpl implements AdminVideoService {
                 .createdAt(v.getCreatedAt())
                 .hlsStatus(DRIVE_SOURCE.equals(v.getSourceType()) ? v.getHlsStatus() : null)
                 .hlsError(DRIVE_SOURCE.equals(v.getSourceType()) ? v.getHlsError() : null)
+                .categoryId(v.getCategoryId())
                 .build();
     }
 }

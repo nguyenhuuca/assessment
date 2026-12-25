@@ -35,11 +35,12 @@ class AdminRouteContractTest {
     private static final String ADMIN_ROLE = "hasRole('ADMIN')";
 
     private static final List<String> EXPECTED = List.of(
-            // videos (10, incl. /stats)
+            // videos (11, incl. /stats)
             row("GET", "/videos", ADMIN_ROLE, "-", "-", "-"),
             row("PATCH", "/videos/{id}/status", ADMIN_ROLE, "-", "-", "-"),
             row("PATCH", "/videos/{id}/priority", ADMIN_ROLE, "-", "updateVideoPriority", "-"),
             row("PATCH", "/videos/{id}/details", ADMIN_ROLE, "-", "updateVideoDetails", "-"),
+            row("PATCH", "/videos/{id}/category", ADMIN_ROLE, "-", "updateVideoCategory", "-"),
             row("PATCH", "/videos/{id}/visibility", ADMIN_ROLE, "-", "updateVideoVisibility", "-"),
             row("DELETE", "/videos/{id}", ADMIN_ROLE, "-", "deleteVideo", "-"),
             row("PUT", "/videos/{id}/hls", HLS_PRE, "-", "enableVideoHls", "-"),
@@ -71,7 +72,7 @@ class AdminRouteContractTest {
         actual.sort(null);
         expected.sort(null);
 
-        assertEquals(20, EXPECTED.size());
+        assertEquals(21, EXPECTED.size());
         assertEquals(expected, actual);
     }
 

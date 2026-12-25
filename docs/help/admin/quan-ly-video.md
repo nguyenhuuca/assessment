@@ -1,14 +1,14 @@
 ---
 title: Quản lý video (duyệt, hiển thị, ưu tiên, sửa, xoá)
 audience: admin
-keywords: [video, duyệt, PENDING, FLAGGED, PUBLISHED, visibility, FEED, COLLECTION_ONLY, HIDDEN, priority, ưu tiên, xoá, HLS]
+keywords: [video, danh mục, category, duyệt, PENDING, FLAGGED, PUBLISHED, visibility, FEED, COLLECTION_ONLY, HIDDEN, priority, ưu tiên, xoá, HLS]
 ---
 
 # Quản lý video
 
 ## Là gì
 
-Tab KHO VIDEO liệt kê mọi video trong hệ thống, mới nhất trước (20 video mỗi trang). Tab VIDEO BỊ BÁO CÁO là cùng bảng nhưng chỉ hiện video có trạng thái FLAGGED. Ở đây admin duyệt video, đổi chế độ hiển thị, đặt ưu tiên, sửa tiêu đề/mô tả và xoá.
+Tab KHO VIDEO liệt kê mọi video trong hệ thống, mới nhất trước (20 video mỗi trang). Tab VIDEO BỊ BÁO CÁO là cùng bảng nhưng chỉ hiện video có trạng thái FLAGGED. Ở đây admin duyệt video, đổi chế độ hiển thị, gán danh mục, đặt ưu tiên, sửa tiêu đề/mô tả và xoá.
 
 ## Ai dùng được
 
@@ -45,6 +45,16 @@ Video bị báo cáo (FLAGGED) nằm ở tab VIDEO BỊ BÁO CÁO; xem xong thì
 
 Video chỉ được thêm vào collection khi không bị ẩn và đã đăng.
 
+## Danh mục (category)
+
+Mỗi video thuộc tối đa một danh mục; video chưa gán là "Chưa phân loại" và chỉ hiện ở thẻ "Tất cả" trên trang Khám phá.
+
+- Gán: chọn ở cột DANH MỤC của dòng video, lưu ngay. Chọn "— Chưa phân loại —" để bỏ danh mục.
+- Lọc: ô "Mọi danh mục" cạnh ô tìm kiếm lọc theo một danh mục hoặc "Chưa phân loại".
+- Danh sách danh mục quản lý ở tab DANH MỤC: thêm, sửa tên tiếng Việt/tiếng Anh, icon (tên Material Symbols, ví dụ `music_note`), thứ tự, và bật/tắt "Hiện trên trang Khám phá". Mã (slug) chỉ đặt lúc tạo, không đổi được.
+- Ẩn danh mục: thẻ biến mất khỏi trang Khám phá, video của nó chỉ còn ở "Tất cả"; trong admin danh mục vẫn chọn được, có ghi "(đang ẩn)".
+- Xoá danh mục: video của nó thành chưa phân loại, video không bị xoá. Hộp xác nhận cho biết số video bị ảnh hưởng.
+
 ## Ưu tiên, sửa, xoá
 
 - Ưu tiên (priority): số nguyên 0 đến 9999, số càng cao càng hiện trước trên feed công khai.
@@ -66,10 +76,12 @@ Chỉ tài khoản SUPER_ADMIN làm được; ADMIN thường chỉ xem được
 
 ## Thao tác hàng loạt
 
-Chọn nhiều dòng rồi đổi trạng thái, đổi hiển thị, thêm vào collection hoặc xoá. Tối đa 100 video mỗi lần; id trùng chỉ tính một lần. Hệ thống xử lý từng video riêng, một video lỗi không ảnh hưởng video khác; kết quả báo số cập nhật, không thay đổi, bị bỏ qua, không tìm thấy. Xoá hàng loạt không bao giờ xoá file trên Drive.
+Chọn nhiều dòng rồi đổi trạng thái, đổi hiển thị, đặt hoặc bỏ danh mục, thêm vào collection hoặc xoá. Tối đa 100 video mỗi lần; id trùng chỉ tính một lần. Hệ thống xử lý từng video riêng, một video lỗi không ảnh hưởng video khác; kết quả báo số cập nhật, không thay đổi, bị bỏ qua, không tìm thấy. Xoá hàng loạt không bao giờ xoá file trên Drive.
 
 ## Lỗi thường gặp
 
 - "Priority must be between 0 and 9999": nhập số ngoài khoảng.
 - Tiêu đề trống hoặc quá 200 ký tự: không lưu được.
+- "Category slug already exists": mã danh mục đã có, chọn mã khác.
+- "Category not found": danh mục vừa bị xoá ở tab khác; tải lại trang.
 - Video đã xoá vẫn hiện lại sau ít phút: file Drive chưa bị xoá nên bị đồng bộ lại.

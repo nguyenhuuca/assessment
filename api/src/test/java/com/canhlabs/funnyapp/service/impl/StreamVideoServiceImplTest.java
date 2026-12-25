@@ -10,6 +10,7 @@ import com.canhlabs.funnyapp.dto.video.VideoDto;
 import com.canhlabs.funnyapp.repo.VideoSourceRepository;
 import com.canhlabs.funnyapp.service.ChatGptService;
 import com.canhlabs.funnyapp.service.HlsPlaybackService;
+import com.canhlabs.funnyapp.service.VideoCategoryService;
 import com.canhlabs.funnyapp.service.VideoStorageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,8 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class StreamVideoServiceImplTest {
+
+    private final VideoCategoryService videoCategoryService = org.mockito.Mockito.mock(VideoCategoryService.class);
 
     @Mock
     private VideoSourceRepository videoSourceRepository;
@@ -59,6 +62,7 @@ class StreamVideoServiceImplTest {
         streamVideoService.injectVideoCacheStore(videoCache);
         streamVideoService.injectHlsPlaybackService(hlsPlaybackService);
         streamVideoService.injectFeedCache(new FeedCache());
+        streamVideoService.injectVideoCategoryService(videoCategoryService);
     }
 
     // -----------------------------------------------------------------------
@@ -372,5 +376,37 @@ class StreamVideoServiceImplTest {
 
         verify(videoSourceRepository, times(1))
                 .findAllByVisibilityAndStatusOrderByPriorityDescCreatedAtDesc(VideoVisibility.FEED, VideoStatus.PUBLISHED);
+    }
+
+    @Test
+    void getVideosToStream_fillsActiveCategorySlug_nullForHiddenOrNone() {
+        VideoSource funny = VideoSource.builder().id(1L).sourceId("a").title("A").categoryId(1L).build();
+        VideoSource hidden = VideoSource.builder().id(2L).sourceId("b").title("B").categoryId(9L).build();
+        VideoSource none = VideoSource.builder().id(3L).sourceId("c").title("C").build();
+        when(videoSourceRepository.findAllByVisibilityAndStatusOrderByPriorityDescCreatedAtDesc(VideoVisibility.FEED, VideoStatus.PUBLISHED))
+                .thenReturn(List.of(funny, hidden, none));
+        when(videoCategoryService.activeSlugs()).thenReturn(java.util.Map.of(1L, "funny"));
+
+        List<VideoDto> videos = streamVideoService.getVideosToStream();
+
+        assertEquals("funny", videos.get(0).getCategory());
+        org.junit.jupiter.api.Assertions.assertNull(videos.get(1).getCategory());
+        org.junit.jupiter.api.Assertions.assertNull(videos.get(2).getCategory());
+        org.mockito.Mockito.verify(videoCategoryService, org.mockito.Mockito.times(1)).activeSlugs();
+    }
+
+    @Test
+    void findPublicVideo_fillsCategory_onlyLooksUpWhenCategorized() {
+        VideoSource source = VideoSource.builder().id(1L).sourceId("a").title("A").categoryId(1L)
+                .visibility(VideoVisibility.FEED).status(VideoStatus.PUBLISHED).build();
+        VideoSource plain = VideoSource.builder().id(2L).sourceId("b").title("B")
+                .visibility(VideoVisibility.FEED).status(VideoStatus.PUBLISHED).build();
+        when(videoSourceRepository.findById(1L)).thenReturn(java.util.Optional.of(source));
+        when(videoSourceRepository.findById(2L)).thenReturn(java.util.Optional.of(plain));
+        when(videoCategoryService.activeSlugs()).thenReturn(java.util.Map.of(1L, "funny"));
+
+        assertEquals("funny", streamVideoService.findPublicVideo(1L).orElseThrow().getCategory());
+        org.junit.jupiter.api.Assertions.assertNull(streamVideoService.findPublicVideo(2L).orElseThrow().getCategory());
+        org.mockito.Mockito.verify(videoCategoryService, org.mockito.Mockito.times(1)).activeSlugs();
     }
 }

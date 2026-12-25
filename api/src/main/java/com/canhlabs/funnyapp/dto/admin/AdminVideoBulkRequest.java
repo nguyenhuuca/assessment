@@ -24,7 +24,7 @@ import java.util.List;
 public class AdminVideoBulkRequest {
     public static final int MAX_IDS = 100;
 
-    public enum Action { STATUS, VISIBILITY, DELETE }
+    public enum Action { STATUS, VISIBILITY, DELETE, CATEGORY }
 
     @NotEmpty
     @Size(max = MAX_IDS)
@@ -33,6 +33,8 @@ public class AdminVideoBulkRequest {
     private Action action;
     private VideoStatus status;
     private VideoVisibility visibility;
+    /** CATEGORY only; null clears the category (ADR-0048). */
+    private Long categoryId;
     /** DELETE only; Drive files are never deleted in bulk. */
     private Boolean deleteLocalFile;
 
@@ -55,7 +57,7 @@ public class AdminVideoBulkRequest {
         return switch (action) {
             case STATUS -> status != null;
             case VISIBILITY -> visibility != null;
-            case DELETE -> true;
+            case DELETE, CATEGORY -> true;
         };
     }
 }

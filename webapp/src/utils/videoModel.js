@@ -1,5 +1,3 @@
-export const FUNNY_KEYWORDS = ['funny', 'hài', 'hài hước', 'comedy', 'vui', 'cười']
-
 const THUMBNAIL_BASE = 'https://images.canh-labs.com'
 
 /** Poster image for a Drive-backed video, or '' when it has no file id. */
@@ -22,11 +20,6 @@ export function buildStreamUrl(src) {
   } catch { return src }
 }
 
-export function determineCategory(title = '', desc = '') {
-  const text = (title + ' ' + desc).toLowerCase()
-  return FUNNY_KEYWORDS.some(kw => text.includes(kw)) ? 'funny' : 'regular'
-}
-
 export function mapApiVideo(raw) {
   return {
     id: raw.id,
@@ -40,7 +33,8 @@ export function mapApiVideo(raw) {
     isPrivate: raw.isPrivate || raw.is_private || false,
     hlsUrl: raw.hlsUrl || null,
     fileId: raw.fileId || raw.file_id || null,
-    category: determineCategory(raw.title, raw.desc || raw.description),
+    // Slug of the admin-assigned category, null when uncategorized (ADR-0048)
+    category: raw.category ?? null,
     poster: thumbnailUrl(raw.fileId),
   }
 }

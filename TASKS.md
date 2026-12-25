@@ -931,3 +931,16 @@ Plan: `docs/plans/plan-ai-help-docs.md` Â· PRD: `docs/prd/PRD-ai-help-docs.md` Â
 
 - [x] **DS-1** `AppShell.jsx`: the desktop header search button shows whenever a reel is on screen (`reelMode`: Home or a Library player), not only on Home
 - [x] **DS-2** `AppShell.desktopSearch.test.jsx`: button on Home, in the collection player (click toggles the search), absent on the library grid; fails without DS-1
+
+## Feature: video categories, admin-managed (2026-12-25, ADR-0048, docs/plans/plan-video-categories.md)
+
+- [x] **CAT-1** Migration `video_categories` + `video_sources.category_id`, entity, repository
+- [x] **CAT-2** Category service + admin CRUD `/admin/video-categories`
+- [x] **CAT-3** Assign category: PATCH `/admin/videos/{id}/category`, bulk `CATEGORY`, admin list filter
+- [x] **CAT-4** Public `/video-stream/categories`, `VideoDto.category`
+- [x] **CAT-5** Frontend API + hooks
+- [x] **CAT-6** Admin Categories tab
+- [x] **CAT-7** Admin videos: per-row category select, filter, bulk
+- [x] **CAT-8** Explore cards from API
+- [x] **CAT-9** Tests (backend + Vitest), coverage >= 90%
+- [x] **CAT-10** Docs: tracking.md, help doc
