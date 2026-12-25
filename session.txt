@@ -1,8 +1,7 @@
 task: Video story (creator's notes) shown from a player button
-status: blocked
-progress: 85
-done: STORY-1 story column, DTOs, admin details; STORY-2 edit modal field + player button/modal; STORY-3 tests, fixtures, help doc
-next: owner approves git push (also carries 0566dbac); after deploy add a story to one video and check the button
+status: done
+progress: 100
+done: STORY-1..3 story column, admin field, player button + modal, tests; deployed 72bcf021
+next: owner adds stories in admin (Sửa video); ADR-0046 maintenance mode still waits for approval
 plan: -
-updated: 2026-12-25 16:21
-blocker: owner approval to push (CI deploys from main)
+updated: 2026-12-25 16:34
