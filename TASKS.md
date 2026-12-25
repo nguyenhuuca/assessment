@@ -963,3 +963,8 @@ Plan: `docs/plans/plan-ai-help-docs.md` Â· PRD: `docs/prd/PRD-ai-help-docs.md` Â
 ## Fix: eye (info) button slid with the video (2026-12-25, lite, no plan file)
 
 - [x] **EYE-1** Info-overlay state moved to `VideoSwiper` (`utils/videoInfoPref.js`); the eye button renders outside `.video-card-inner` like mute, `VideoPlayer` takes `showInfoButton={false}` + controlled `infoHidden`; tests in `VideoSwiper.actions` and `VideoPlayer.info`
+
+## Feature: fullscreen button for landscape videos (2026-12-25, lite, no plan file)
+
+- [x] **FS-1** `VideoPlayer` reports the clip size (`onFrameSize`); `VideoSwiper` shows a fullscreen button next to mute/eye (outside the slide layer) only for landscape clips
+- [x] **FS-2** `utils/fullscreen.js`: element fullscreen + landscape orientation lock (Android/desktop), native iOS player fallback (`webkitEnterFullscreen`); `.video-card:fullscreen` CSS; tests in `fullscreen.test.js` and `VideoSwiper.actions`

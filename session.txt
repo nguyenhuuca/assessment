@@ -1,7 +1,7 @@
-task: Fix eye (info) button sliding with the video
-status: done
-progress: 100
-done: EYE-1 eye button outside the slide layer, state in VideoSwiper; deployed df807b3a
-next: ADR-0046 maintenance mode still waits for approval
+task: Fullscreen button for landscape videos (FB-like)
+status: in_progress
+progress: 80
+done: FS-1 frame size + button for landscape clips; FS-2 fullscreen util + CSS
+next: push (approved), wait for Deploy Frontend, check on prod
 plan: -
-updated: 2026-12-25 19:44
+updated: 2026-12-25 19:53

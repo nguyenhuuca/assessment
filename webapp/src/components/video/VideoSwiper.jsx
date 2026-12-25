@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useSwipeable } from 'react-swipeable'
 import { useTranslation } from 'react-i18next'
 import { pathFor, shareUrl } from '../../utils/routes.js'
@@ -9,6 +9,7 @@ import SearchModal from '../modals/SearchModal.jsx'
 import AddToCollectionModal from '../library/AddToCollectionModal.jsx'
 import StoryModal from '../modals/StoryModal.jsx'
 import { readInfoHidden, writeInfoHidden } from '../../utils/videoInfoPref.js'
+import { enterFullscreen, exitFullscreen, fullscreenElement } from '../../utils/fullscreen.js'
 
 const DIALOG_SELECTOR = '.mobile-search-modal, .app-modal-backdrop'
 /** True while a modal dialog is on screen (the feed's own or any other one). */
@@ -22,6 +23,29 @@ export default function VideoSwiper({ videos = [], searchVideos = videos, initia
   const [storyVideo, setStoryVideo] = useState(null)
   // Owned here (not in VideoPlayer) so the eye button stays put while the video slides, like mute
   const [infoHidden, setInfoHidden] = useState(readInfoHidden)
+  // Fullscreen (landscape clips only): the card goes fullscreen, the action column stays behind
+  const cardRef = useRef(null)
+  const [frame, setFrame] = useState(null) // { id, width, height } of the clip on screen
+  const [fullscreen, setFullscreen] = useState(false)
+  useEffect(() => {
+    const onChange = () => {
+      const on = fullscreenElement() === cardRef.current && cardRef.current !== null
+      setFullscreen(on)
+      if (!on) exitFullscreen().catch(() => {})
+    }
+    document.addEventListener('fullscreenchange', onChange)
+    document.addEventListener('webkitfullscreenchange', onChange)
+    return () => {
+      document.removeEventListener('fullscreenchange', onChange)
+      document.removeEventListener('webkitfullscreenchange', onChange)
+    }
+  }, [])
+  const toggleFullscreen = e => {
+    e.stopPropagation()
+    if (fullscreen) { exitFullscreen().catch(() => {}); return }
+    const videoEl = cardRef.current?.querySelector('.video-card-inner video')
+    enterFullscreen(cardRef.current, videoEl).catch(() => {})
+  }
   const toggleInfo = e => {
     e.stopPropagation()
     setInfoHidden(prev => { writeInfoHidden(!prev); return !prev })
@@ -127,6 +151,8 @@ export default function VideoSwiper({ videos = [], searchVideos = videos, initia
       <div
         className="video-card"
         {...swipeHandlers}
+        // useSwipeable hands out its own ref: keep it and also remember the card for fullscreen
+        ref={el => { cardRef.current = el; swipeHandlers.ref(el) }}
         style={{
           position: 'relative',
           height: '100%',
@@ -157,6 +183,7 @@ export default function VideoSwiper({ videos = [], searchVideos = videos, initia
             showMuteButton={false}
             showInfoButton={false}
             infoHidden={infoHidden}
+            onFrameSize={setFrame}
             startAt={resumePoint && String(video?.id) === resumePoint.videoId ? resumePoint.startAt : undefined}
           />
         </div>
@@ -185,6 +212,21 @@ export default function VideoSwiper({ videos = [], searchVideos = videos, initia
             {infoHidden ? 'visibility' : 'visibility_off'}
           </span>
         </button>
+        {/* Landscape clip (wider than tall): fullscreen, rotating a phone to landscape (FB-like) */}
+        {(fullscreen || (frame?.id === video?.id && frame.width > frame.height)) && (
+          <button
+            type="button"
+            className="video-mute-btn video-fs-btn"
+            data-no-toggle
+            onClick={toggleFullscreen}
+            title={fullscreen ? t('exitFullscreen') : t('fullscreen')}
+            aria-label={fullscreen ? t('exitFullscreen') : t('fullscreen')}
+          >
+            <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 22 }}>
+              {fullscreen ? 'fullscreen_exit' : 'fullscreen'}
+            </span>
+          </button>
+        )}
       </div>
 
       {/* ── Right-side action column ── */}

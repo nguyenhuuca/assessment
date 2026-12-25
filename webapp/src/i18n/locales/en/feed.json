@@ -33,5 +33,7 @@
   "sortRecent": "Recently Added",
   "tileAria": "{{title}}, {{views}} views",
   "story": "Story",
-  "storyTitle": "The story behind this video"
+  "storyTitle": "The story behind this video",
+  "fullscreen": "Fullscreen",
+  "exitFullscreen": "Exit fullscreen"
 }

@@ -33,5 +33,7 @@
   "sortRecent": "Mới thêm",
   "tileAria": "{{title}}, {{views}} lượt xem",
   "story": "Câu chuyện",
-  "storyTitle": "Câu chuyện phía sau video"
+  "storyTitle": "Câu chuyện phía sau video",
+  "fullscreen": "Toàn màn hình",
+  "exitFullscreen": "Thoát toàn màn hình"
 }

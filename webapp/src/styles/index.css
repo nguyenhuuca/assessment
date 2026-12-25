@@ -439,6 +439,18 @@ body {
 .video-mute-btn:hover { background: rgba(0,0,0,0.72); }
 /* Info toggle sits next to the mute button (52 px further in), same look */
 .video-info-btn { right: 60px; }
+/* Fullscreen (landscape clips) is the next disc in the row */
+.video-fs-btn { right: 108px; }
+/* The card itself goes fullscreen: drop the 9:16 box so a landscape clip fills a rotated screen */
+.video-card:fullscreen {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important;
+  background: #000;
+}
+.video-card:fullscreen .video-player { border-radius: 0 !important; }
 
 /* Desktop reel (Home feed, Library player): the video runs up behind a transparent header (mobile hides the header) */
 @media (min-width: 769px) {
@@ -458,6 +470,7 @@ body {
   /* Top-right of the card is under the header controls; mute moves to top-left */
   .main-reel .video-mute-btn { right: auto; left: 12px; }
   .main-reel .video-info-btn { right: auto; left: 60px; }
+  .main-reel .video-fs-btn { right: auto; left: 108px; }
 }
 
 /* Library player's back button: below the header on desktop, top of the screen on mobile (no header) */
@@ -474,6 +487,7 @@ body {
   .library-player-back-label { display: none; }
   .library-player .video-mute-btn { left: 60px !important; }
   .library-player .video-info-btn { left: 108px !important; }
+  .library-player .video-fs-btn { left: 156px !important; }
 }
 
 /* ── Nav arrows group (prev/next) ── */
@@ -632,6 +646,9 @@ body {
   }
   .video-info-btn {
     left: 60px !important;
+  }
+  .video-fs-btn {
+    left: 108px !important;
   }
 
   /* Mobile: bottom-sheet override */

@@ -27,7 +27,7 @@ export { INFO_HIDDEN_KEY } from '../../utils/videoInfoPref.js'
  * showMuteButton / showInfoButton = false: the parent renders that control outside the slide layer, so it
  * does not slide with the video; it then passes infoHidden (controlled) instead of letting the player own it.
  */
-export default function VideoPlayer({ video, onEnded, active, muted = true, onMutedChange, showMuteButton = true, showInfoButton = true, infoHidden: infoHiddenProp, startAt }) {
+export default function VideoPlayer({ video, onEnded, active, muted = true, onMutedChange, showMuteButton = true, showInfoButton = true, infoHidden: infoHiddenProp, onFrameSize, startAt }) {
   const { t } = useTranslation('feed')
   const videoRef = useRef(null)
   const trackRef = useRef(null)
@@ -145,6 +145,7 @@ export default function VideoPlayer({ video, onEnded, active, muted = true, onMu
     if (!v) return
     syncTime(v.currentTime, v.duration)
     setFitFor({ id: video?.id, fit: videoFit(v.videoWidth, v.videoHeight) })
+    onFrameSize?.({ id: video?.id, width: v.videoWidth, height: v.videoHeight })
     if (startAppliedRef.current) return
     startAppliedRef.current = true
     const dur = v.duration
