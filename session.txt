@@ -1,8 +1,7 @@
 task: Fix modal Save button hidden + story dialog not scrolling
-status: blocked
-progress: 90
-done: MODAL-1 form flex column CSS; MODAL-2 wheel/keys ignored while a dialog is open
-next: owner approves git push (also carries ad4a5dc6); then check edit modal Save and story scroll on prod
+status: done
+progress: 100
+done: MODAL-1 form flex column CSS; MODAL-2 wheel/keys ignored while a dialog is open; deployed 9aa3ed51
+next: ADR-0046 maintenance mode still waits for approval
 plan: -
-updated: 2026-12-25 16:54
-blocker: owner approval to push (CI deploys from main)
+updated: 2026-12-25 16:57
