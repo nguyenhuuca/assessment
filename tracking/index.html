@@ -11470,6 +11470,17 @@
 <td>✅</td>
 <td>2026-12-22: live (97c0bdde + nginx); <code>GET /v1/funny-app/link-preview/v/{id}</code> (OG HTML, escaped, 404 for hidden); nginx routes crawler UAs of <code>/v/{id}</code> to it (server-only, block in ADR)</td>
 </tr>
+<tr>
+<td><strong>Video Categories</strong></td>
+<td>—</td>
+<td><a href="../adr/0048-video-categories/">0048 ✅</a></td>
+<td>—</td>
+<td>—</td>
+<td><a href="../plans/plan-video-categories/">Plan 🔄</a></td>
+<td>—</td>
+<td>🔄</td>
+<td>2026-12-25: built locally, not pushed; table <code>video_categories</code> + <code>video_sources.category_id</code> (SET NULL), admin tab DANH MỤC + per-row/bulk category, Explore cards from <code>GET /video-stream/categories</code></td>
+</tr>
 </tbody>
 </table>
 <hr />

@@ -5986,6 +5986,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#danh-muc-category" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Danh mục (category)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#uu-tien-sua-xoa" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10769,6 +10780,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#danh-muc-category" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Danh mục (category)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#uu-tien-sua-xoa" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10856,7 +10878,7 @@
 
 <h1 id="quan-ly-video">Quản lý video<a class="headerlink" href="#quan-ly-video" title="Permanent link">&para;</a></h1>
 <h2 id="la-gi">Là gì<a class="headerlink" href="#la-gi" title="Permanent link">&para;</a></h2>
-<p>Tab KHO VIDEO liệt kê mọi video trong hệ thống, mới nhất trước (20 video mỗi trang). Tab VIDEO BỊ BÁO CÁO là cùng bảng nhưng chỉ hiện video có trạng thái FLAGGED. Ở đây admin duyệt video, đổi chế độ hiển thị, đặt ưu tiên, sửa tiêu đề/mô tả và xoá.</p>
+<p>Tab KHO VIDEO liệt kê mọi video trong hệ thống, mới nhất trước (20 video mỗi trang). Tab VIDEO BỊ BÁO CÁO là cùng bảng nhưng chỉ hiện video có trạng thái FLAGGED. Ở đây admin duyệt video, đổi chế độ hiển thị, gán danh mục, đặt ưu tiên, sửa tiêu đề/mô tả và xoá.</p>
 <h2 id="ai-dung-uoc">Ai dùng được<a class="headerlink" href="#ai-dung-uoc" title="Permanent link">&para;</a></h2>
 <p>Role ADMIN trở lên có permission ADMIN. Bật/tắt HLS chỉ dành cho SUPER_ADMIN. Thao tác hàng loạt (bulk) bị giới hạn tần suất (rate limit), không bấm liên tục.</p>
 <h2 id="o-au">Ở đâu<a class="headerlink" href="#o-au" title="Permanent link">&para;</a></h2>
@@ -10884,6 +10906,15 @@
 <li>HIDDEN: không phát ở đâu cả.</li>
 </ul>
 <p>Video chỉ được thêm vào collection khi không bị ẩn và đã đăng.</p>
+<h2 id="danh-muc-category">Danh mục (category)<a class="headerlink" href="#danh-muc-category" title="Permanent link">&para;</a></h2>
+<p>Mỗi video thuộc tối đa một danh mục; video chưa gán là "Chưa phân loại" và chỉ hiện ở thẻ "Tất cả" trên trang Khám phá.</p>
+<ul>
+<li>Gán: chọn ở cột DANH MỤC của dòng video, lưu ngay. Chọn "— Chưa phân loại —" để bỏ danh mục.</li>
+<li>Lọc: ô "Mọi danh mục" cạnh ô tìm kiếm lọc theo một danh mục hoặc "Chưa phân loại".</li>
+<li>Danh sách danh mục quản lý ở tab DANH MỤC: thêm, sửa tên tiếng Việt/tiếng Anh, icon (tên Material Symbols, ví dụ <code>music_note</code>), thứ tự, và bật/tắt "Hiện trên trang Khám phá". Mã (slug) chỉ đặt lúc tạo, không đổi được.</li>
+<li>Ẩn danh mục: thẻ biến mất khỏi trang Khám phá, video của nó chỉ còn ở "Tất cả"; trong admin danh mục vẫn chọn được, có ghi "(đang ẩn)".</li>
+<li>Xoá danh mục: video của nó thành chưa phân loại, video không bị xoá. Hộp xác nhận cho biết số video bị ảnh hưởng.</li>
+</ul>
 <h2 id="uu-tien-sua-xoa">Ưu tiên, sửa, xoá<a class="headerlink" href="#uu-tien-sua-xoa" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Ưu tiên (priority): số nguyên 0 đến 9999, số càng cao càng hiện trước trên feed công khai.</li>
@@ -10901,11 +10932,13 @@
 <li>Muốn tắt, gạt công tắc "Tắt HLS và xoá các file đã convert".</li>
 </ol>
 <h2 id="thao-tac-hang-loat">Thao tác hàng loạt<a class="headerlink" href="#thao-tac-hang-loat" title="Permanent link">&para;</a></h2>
-<p>Chọn nhiều dòng rồi đổi trạng thái, đổi hiển thị, thêm vào collection hoặc xoá. Tối đa 100 video mỗi lần; id trùng chỉ tính một lần. Hệ thống xử lý từng video riêng, một video lỗi không ảnh hưởng video khác; kết quả báo số cập nhật, không thay đổi, bị bỏ qua, không tìm thấy. Xoá hàng loạt không bao giờ xoá file trên Drive.</p>
+<p>Chọn nhiều dòng rồi đổi trạng thái, đổi hiển thị, đặt hoặc bỏ danh mục, thêm vào collection hoặc xoá. Tối đa 100 video mỗi lần; id trùng chỉ tính một lần. Hệ thống xử lý từng video riêng, một video lỗi không ảnh hưởng video khác; kết quả báo số cập nhật, không thay đổi, bị bỏ qua, không tìm thấy. Xoá hàng loạt không bao giờ xoá file trên Drive.</p>
 <h2 id="loi-thuong-gap">Lỗi thường gặp<a class="headerlink" href="#loi-thuong-gap" title="Permanent link">&para;</a></h2>
 <ul>
 <li>"Priority must be between 0 and 9999": nhập số ngoài khoảng.</li>
 <li>Tiêu đề trống hoặc quá 200 ký tự: không lưu được.</li>
+<li>"Category slug already exists": mã danh mục đã có, chọn mã khác.</li>
+<li>"Category not found": danh mục vừa bị xoá ở tab khác; tải lại trang.</li>
 <li>Video đã xoá vẫn hiện lại sau ít phút: file Drive chưa bị xoá nên bị đồng bộ lại.</li>
 </ul>
 
