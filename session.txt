@@ -1,7 +1,7 @@
 task: Fullscreen button for landscape videos (FB-like)
-status: in_progress
-progress: 80
-done: FS-1 frame size + button for landscape clips; FS-2 fullscreen util + CSS
-next: push (approved), wait for Deploy Frontend, check on prod
+status: done
+progress: 100
+done: FS-1 frame size + button for landscape clips; FS-2 fullscreen util + CSS efe84a0c; FS-3 control row in fullscreen 0bdeadbc
+next: check on a real Android phone and iPhone; ADR-0046 maintenance mode still waits for approval
 plan: -
-updated: 2026-12-25 19:53
+updated: 2026-12-25 19:58
