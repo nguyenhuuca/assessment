@@ -100,7 +100,7 @@ describe('AdminVideoTable edit details', () => {
     expect(within(dialog).getByLabelText('Mô tả')).toHaveValue('Desc')
     fireEvent.change(title, { target: { value: ' After ' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu' }))
-    await waitFor(() => expect(adminApi.updateVideoDetails).toHaveBeenCalledWith(9, { title: 'After', description: 'Desc' }))
+    await waitFor(() => expect(adminApi.updateVideoDetails).toHaveBeenCalledWith(9, { title: 'After', description: 'Desc', story: '' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 

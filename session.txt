@@ -1,7 +1,8 @@
-task: Video categories, admin-managed (ADR-0048)
-status: done
-progress: 100
-done: CAT-1..4 backend; CAT-5..8 frontend; CAT-9 tests; CAT-10 docs; deployed e2379a1b
-next: owner assigns categories to videos in admin (KHO VIDEO, cột DANH MỤC); ADR-0046 maintenance mode still waits for approval
-plan: docs/plans/plan-video-categories.md
-updated: 2026-12-25 13:52
+task: Video story (creator's notes) shown from a player button
+status: blocked
+progress: 85
+done: STORY-1 story column, DTOs, admin details; STORY-2 edit modal field + player button/modal; STORY-3 tests, fixtures, help doc
+next: owner approves git push (also carries 0566dbac); after deploy add a story to one video and check the button
+plan: -
+updated: 2026-12-25 16:21
+blocker: owner approval to push (CI deploys from main)

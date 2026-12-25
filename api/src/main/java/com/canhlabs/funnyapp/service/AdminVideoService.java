@@ -22,7 +22,14 @@ public interface AdminVideoService {
     boolean updateStatus(Long id, VideoStatus status);
     void updatePriority(Long id, int priority);
     /** Title is required (1..200 after trim); description is optional (max 2000, blank becomes null). Nothing is saved when both are unchanged. */
-    void updateDetails(Long id, String title, String description);
+    default void updateDetails(Long id, String title, String description) {
+        updateDetails(id, title, description, null);
+    }
+    /**
+     * As {@link #updateDetails(Long, String, String)}, plus the story: {@code null} keeps it, blank clears it,
+     * otherwise max 5000 after trim (line breaks kept).
+     */
+    void updateDetails(Long id, String title, String description, String story);
     /** @return false when the video already had that visibility (nothing saved). */
     boolean updateVisibility(Long id, VideoVisibility visibility);
     /** Drive file first (a failure keeps the row), then the local file, then the row. */

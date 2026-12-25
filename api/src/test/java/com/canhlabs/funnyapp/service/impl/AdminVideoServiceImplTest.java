@@ -817,4 +817,54 @@ class AdminVideoServiceImplTest {
         var pageable = PageRequest.of(0, 20);
         assertThrows(CustomException.class, () -> service.getVideos(null, null, "abc", pageable));
     }
+
+    // ── story ────────────────────────────────────────────────────────────────
+
+    @Test
+    void updateDetails_story_stripsKeepsLineBreaksAndInvalidatesFeed() {
+        VideoSource source = videoSource(5L, "Title", null, VideoStatus.PUBLISHED);
+        when(videoSourceRepository.findById(5L)).thenReturn(Optional.of(source));
+
+        service.updateDetails(5L, "Title", null, "  Dòng 1\n\nDòng 2  ");
+
+        assertEquals("Dòng 1\n\nDòng 2", source.getStory());
+        verify(videoSourceRepository).save(source);
+        verify(feedCache).invalidate();
+    }
+
+    @Test
+    void updateDetails_storyNull_keepsExisting_blankClears() {
+        VideoSource source = videoSource(5L, "Title", null, VideoStatus.PUBLISHED);
+        source.setStory("Old story");
+        when(videoSourceRepository.findById(5L)).thenReturn(Optional.of(source));
+
+        service.updateDetails(5L, "Title", null, null);
+        assertEquals("Old story", source.getStory());
+        verify(videoSourceRepository, never()).save(any());
+
+        service.updateDetails(5L, "Title", null, "   ");
+        assertNull(source.getStory());
+        verify(videoSourceRepository).save(source);
+    }
+
+    @Test
+    void updateDetails_storyTooLong_rejectedBeforeLookup() {
+        String max = "x".repeat(AdminVideoServiceImpl.MAX_STORY);
+        VideoSource source = videoSource(5L, "Title", null, VideoStatus.PUBLISHED);
+        when(videoSourceRepository.findById(5L)).thenReturn(Optional.of(source));
+
+        service.updateDetails(5L, "Title", null, max);
+        assertEquals(max, source.getStory());
+        assertThrows(CustomException.class, () -> service.updateDetails(6L, "Title", null, max + "x"));
+        verify(videoSourceRepository, never()).findById(6L);
+    }
+
+    @Test
+    void getVideos_dtoCarriesStory() {
+        VideoSource source = videoSource(5L, "Title", null, VideoStatus.PUBLISHED);
+        source.setStory("S");
+        when(videoSourceRepository.findAll(any(Pageable.class))).thenReturn(new PageImpl<>(List.of(source)));
+
+        assertEquals("S", service.getVideos(null, null, PageRequest.of(0, 20)).getContent().get(0).getStory());
+    }
 }

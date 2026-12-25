@@ -7,12 +7,14 @@ import VoteButtons from './VoteButtons.jsx'
 import { buildStreamUrl } from '../../utils/videoModel.js'
 import SearchModal from '../modals/SearchModal.jsx'
 import AddToCollectionModal from '../library/AddToCollectionModal.jsx'
+import StoryModal from '../modals/StoryModal.jsx'
 
 export default function VideoSwiper({ videos = [], searchVideos = videos, initialIndex = 0, resume = null, muted = true, onMutedChange, mobileSearchOpen = false, onCloseMobileSearch, onShowComments, onDeleteVideo, currentUser, onActiveVideoChange }) {
   const { t } = useTranslation('feed')
   const [index, setIndex] = useState(() => Math.min(initialIndex, Math.max(0, videos.length - 1)))
   const [direction, setDirection] = useState('next')
   const [saveVideo, setSaveVideo] = useState(null)
+  const [storyVideo, setStoryVideo] = useState(null)
   const total = videos.length
   // Resume point applies to the deep-linked video only, and is dropped once the user moves to another slide
   const [resumePoint, setResumePoint] = useState(resume)
@@ -170,6 +172,13 @@ export default function VideoSwiper({ videos = [], searchVideos = videos, initia
           <span className="icon material-symbols-outlined" aria-hidden="true">comment</span>
         </button>
 
+        {/* Story / creator's notes — only when the video has one */}
+        {video?.story && (
+          <button className="action-btn" onClick={() => setStoryVideo(video)} title={t('story')} aria-label={t('story')}>
+            <span className="icon material-symbols-outlined" aria-hidden="true">auto_stories</span>
+          </button>
+        )}
+
         {/* Save to collection */}
         <button className="action-btn" onClick={() => setSaveVideo(video)} title={t('save')} aria-label={t('save')}>
           <span className="icon material-symbols-outlined" aria-hidden="true">bookmark_add</span>
@@ -243,6 +252,7 @@ export default function VideoSwiper({ videos = [], searchVideos = videos, initia
       })}
 
       {saveVideo && <AddToCollectionModal video={saveVideo} onClose={() => setSaveVideo(null)} />}
+      {storyVideo && <StoryModal video={storyVideo} onClose={() => setStoryVideo(null)} />}
 
       <SearchModal
         show={mobileSearchOpen}

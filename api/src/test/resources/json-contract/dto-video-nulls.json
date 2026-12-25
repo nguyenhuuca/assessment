@@ -11,6 +11,7 @@
     "fileId" : null,
     "viewCount" : null,
     "hlsUrl" : null,
-    "category" : null
+    "category" : null,
+    "story" : null
   }
 }

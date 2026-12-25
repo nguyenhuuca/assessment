@@ -72,6 +72,7 @@ public class Converter {
         dto.setUserShared(DEFAULT_OWNER);
         dto.setTitle(source.getTitle());
         dto.setDesc(source.getDesc());
+        dto.setStory(source.getStory());
         dto.setViewCount(source.getViewCount());
         dto.setUrlLink("https://canh-labs.com/api/v1/funny-app/video-stream/stream/" + source.getSourceId());
         dto.setEmbedLink("https://canh-labs.com/api/v1/funny-app/video-stream/stream/" + source.getSourceId());

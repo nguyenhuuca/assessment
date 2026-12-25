@@ -1,7 +1,7 @@
 ---
 title: Quản lý video (duyệt, hiển thị, ưu tiên, sửa, xoá)
 audience: admin
-keywords: [video, danh mục, category, duyệt, PENDING, FLAGGED, PUBLISHED, visibility, FEED, COLLECTION_ONLY, HIDDEN, priority, ưu tiên, xoá, HLS]
+keywords: [video, danh mục, category, câu chuyện, story, duyệt, PENDING, FLAGGED, PUBLISHED, visibility, FEED, COLLECTION_ONLY, HIDDEN, priority, ưu tiên, xoá, HLS]
 ---
 
 # Quản lý video
@@ -59,6 +59,7 @@ Mỗi video thuộc tối đa một danh mục; video chưa gán là "Chưa phâ
 
 - Ưu tiên (priority): số nguyên 0 đến 9999, số càng cao càng hiện trước trên feed công khai.
 - Sửa: tiêu đề bắt buộc, tối đa 200 ký tự; mô tả tối đa 2000 ký tự. Để trống mô tả thì video không có mô tả (không còn tự tạo).
+- Câu chuyện (hoàn cảnh sáng tác): ô trong form Sửa, tối đa 5000 ký tự, giữ nguyên xuống dòng. Khi có nội dung, người xem thấy nút "Câu chuyện" (icon cuốn sách) ở cột nút bên phải trình phát và bấm để đọc; để trống thì nút không hiện.
 - Xoá: không hoàn tác được. Có thể chọn xoá luôn file trên máy chủ và (với video Drive) xoá luôn file trên Google Drive vĩnh viễn. Nếu không xoá file Drive, lần đồng bộ Drive sau có thể thêm lại video.
 
 ## HLS
@@ -82,6 +83,7 @@ Chọn nhiều dòng rồi đổi trạng thái, đổi hiển thị, đặt ho�
 
 - "Priority must be between 0 and 9999": nhập số ngoài khoảng.
 - Tiêu đề trống hoặc quá 200 ký tự: không lưu được.
+- "Story must be at most 5000 characters": câu chuyện quá dài, rút gọn lại.
 - "Category slug already exists": mã danh mục đã có, chọn mã khác.
 - "Category not found": danh mục vừa bị xoá ở tab khác; tải lại trang.
 - Video đã xoá vẫn hiện lại sau ít phút: file Drive chưa bị xoá nên bị đồng bộ lại.

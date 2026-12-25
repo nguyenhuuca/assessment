@@ -3466,3 +3466,13 @@ input[aria-busy="true"] { cursor: progress; opacity: .5; }
   letter-spacing: 1px;
   vertical-align: middle;
 }
+
+/* Story / creator's notes reading modal: keep the author's line breaks, comfortable reading width */
+.story-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+  font-size: 15px;
+  color: var(--text);
+  margin: 0;
+}

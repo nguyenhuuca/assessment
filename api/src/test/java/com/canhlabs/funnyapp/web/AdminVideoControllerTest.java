@@ -141,14 +141,14 @@ class AdminVideoControllerTest {
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals("Details updated", response.getBody().getMessage());
-        verify(adminVideoService).updateDetails(1L, "T", "D");
+        verify(adminVideoService).updateDetails(1L, "T", "D", null);
     }
 
     @Test
     void updateVideoDetails_missingDescription_passesNull() {
         controller.updateVideoDetails(1L, Map.of("title", "T"));
 
-        verify(adminVideoService).updateDetails(1L, "T", null);
+        verify(adminVideoService).updateDetails(1L, "T", null, null);
     }
 
     @Test
@@ -158,7 +158,21 @@ class AdminVideoControllerTest {
         assertThrows(RuntimeException.class, () -> controller.updateVideoDetails(1L, Map.of("title", 5)));
         assertThrows(RuntimeException.class,
                 () -> controller.updateVideoDetails(1L, Map.of("title", "T", "description", 7)));
-        verify(adminVideoService, never()).updateDetails(any(), any(), any());
+        assertThrows(RuntimeException.class,
+                () -> controller.updateVideoDetails(1L, Map.of("title", "T", "story", 7)));
+        verify(adminVideoService, never()).updateDetails(any(), any(), any(), any());
+    }
+
+    @Test
+    void updateVideoDetails_story_sentKeptOrCleared() {
+        controller.updateVideoDetails(1L, Map.of("title", "T", "story", "Once upon a time"));
+        Map<String, Object> cleared = new java.util.HashMap<>();
+        cleared.put("title", "T");
+        cleared.put("story", null);
+        controller.updateVideoDetails(2L, cleared);
+
+        verify(adminVideoService).updateDetails(1L, "T", null, "Once upon a time");
+        verify(adminVideoService).updateDetails(2L, "T", null, "");
     }
 
     // ── PATCH /videos/{id}/visibility ─────────────────────────────────────────

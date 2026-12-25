@@ -31,5 +31,7 @@
   "sortPopular": "Most Liked",
   "sortViews": "Most Viewed",
   "sortRecent": "Recently Added",
-  "tileAria": "{{title}}, {{views}} views"
+  "tileAria": "{{title}}, {{views}} views",
+  "story": "Story",
+  "storyTitle": "The story behind this video"
 }

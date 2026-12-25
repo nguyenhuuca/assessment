@@ -15,6 +15,7 @@
     "hlsStatus" : "READY",
     "hlsError" : null,
     "fileSize" : 1048576,
-    "categoryId" : 3
+    "categoryId" : 3,
+    "story" : "Behind the scenes"
   }
 }

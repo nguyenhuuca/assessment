@@ -398,7 +398,9 @@
     "title": "Edit video",
     "titleLabel": "Title",
     "descLabel": "Description",
-    "descHint": "Leave empty for no description."
+    "descHint": "Leave empty for no description.",
+    "storyLabel": "Story (background)",
+    "storyHint": "Viewers read it from the \"Story\" button in the player. Leave empty to hide the button. {{count}}/{{max}} characters."
   },
   "bulk": {
     "updated_one": "{{count}} updated",

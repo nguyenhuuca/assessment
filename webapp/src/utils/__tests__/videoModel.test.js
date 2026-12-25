@@ -45,3 +45,11 @@ describe('mapApiVideo category (ADR-0048)', () => {
     expect(mapApiVideo({ id: 2, title: 'Funny cat' }).category).toBeNull()
   })
 })
+
+describe('mapApiVideo story', () => {
+  it('keeps the story and maps empty or missing to null', () => {
+    expect(mapApiVideo({ id: 1, story: 'Line 1\nLine 2' }).story).toBe('Line 1\nLine 2')
+    expect(mapApiVideo({ id: 2, story: '' }).story).toBeNull()
+    expect(mapApiVideo({ id: 3 }).story).toBeNull()
+  })
+})

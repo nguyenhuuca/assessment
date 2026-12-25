@@ -34,4 +34,6 @@ public class AdminVideoDto {
     private String hlsError;
     /** {@code video_categories.id}; null = uncategorized (ADR-0048). */
     private Long categoryId;
+    /** Creator's story / background; null when there is none. */
+    private String story;
 }

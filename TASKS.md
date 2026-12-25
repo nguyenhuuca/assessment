@@ -944,3 +944,9 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 - [x] **CAT-8** Explore cards from API
 - [x] **CAT-9** Tests (backend + Vitest), coverage >= 90%
 - [x] **CAT-10** Docs: tracking.md, help doc
+
+## Feature: video story / creator's notes (2026-12-25, lite, no plan file)
+
+- [x] **STORY-1** `video_sources.story` (TEXT, max 5000), `VideoDto.story`, `AdminVideoDto.story`; admin `PATCH /videos/{id}/details` accepts `story` (absent = unchanged, blank = cleared)
+- [x] **STORY-2** Admin edit modal: "Câu chuyện" textarea; player: "Câu chuyện" button (auto_stories) in the action column, only when a story exists, opens a reading modal
+- [x] **STORY-3** Tests (backend + Vitest), contract fixtures, help doc

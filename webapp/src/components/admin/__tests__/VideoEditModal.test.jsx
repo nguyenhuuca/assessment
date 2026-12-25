@@ -44,7 +44,7 @@ describe('VideoEditModal', () => {
     fireEvent.change(desc, { target: { value: '  ' } })
     expect(save).not.toBeDisabled()
     fireEvent.click(save)
-    expect(onSave).toHaveBeenCalledWith({ title: 'New title', description: '' })
+    expect(onSave).toHaveBeenCalledWith({ title: 'New title', description: '', story: '' })
   })
 
   it('caps the inputs at 200 and 2000 characters', () => {
@@ -76,5 +76,19 @@ describe('VideoEditModal', () => {
   it('shows the server error', () => {
     setup({ error: 'Title is required' })
     expect(screen.getByRole('alert')).toHaveTextContent('Title is required')
+  })
+
+  it('edits the story: keeps inner line breaks, trims the ends, shows the length, caps at 5000', () => {
+    const onSave = vi.fn()
+    render(<VideoEditModal video={{ ...video, story: 'Old story' }} onSave={onSave} onCancel={vi.fn()} />)
+    const story = screen.getByLabelText('Câu chuyện (hoàn cảnh sáng tác)')
+    expect(story).toHaveValue('Old story')
+    expect(story).toHaveAttribute('maxLength', '5000')
+    expect(screen.getByRole('button', { name: 'Lưu' })).toBeDisabled()
+
+    fireEvent.change(story, { target: { value: '\n Dòng 1\n\nDòng 2 \n' } })
+    expect(screen.getByText(/18\/5000 ký tự/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
+    expect(onSave).toHaveBeenCalledWith({ title: 'Old title', description: 'Old desc', story: 'Dòng 1\n\nDòng 2' })
   })
 })

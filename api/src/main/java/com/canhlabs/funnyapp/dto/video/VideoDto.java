@@ -25,4 +25,6 @@ public class VideoDto extends BaseDto {
     private String hlsUrl;
     /** Slug of the video's active category; null when uncategorized or the category is hidden (ADR-0048). */
     private String category;
+    /** Creator's story / background (plain text, line breaks kept); null when there is none. */
+    private String story;
 }

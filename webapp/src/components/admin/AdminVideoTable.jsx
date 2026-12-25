@@ -236,8 +236,8 @@ export default function AdminVideoTable({ statusFilter }) {
           pending={updateDetails.isPending}
           error={updateDetails.isError ? (updateDetails.error?.message || t('actionFailed')) : ''}
           onCancel={() => setEditVideo(null)}
-          onSave={({ title, description }) => updateDetails.mutate(
-            { id: editVideo.id, title, description },
+          onSave={({ title, description, story }) => updateDetails.mutate(
+            { id: editVideo.id, title, description, story },
             { onSuccess: () => setEditVideo(null) },
           )}
         />

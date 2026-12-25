@@ -31,5 +31,7 @@
   "sortPopular": "Nhiều lượt thích",
   "sortViews": "Nhiều lượt xem",
   "sortRecent": "Mới thêm",
-  "tileAria": "{{title}}, {{views}} lượt xem"
+  "tileAria": "{{title}}, {{views}} lượt xem",
+  "story": "Câu chuyện",
+  "storyTitle": "Câu chuyện phía sau video"
 }

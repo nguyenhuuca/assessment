@@ -35,6 +35,8 @@ export function mapApiVideo(raw) {
     fileId: raw.fileId || raw.file_id || null,
     // Slug of the admin-assigned category, null when uncategorized (ADR-0048)
     category: raw.category ?? null,
+    // Creator's story / background (plain text); null when there is none
+    story: raw.story || null,
     poster: thumbnailUrl(raw.fileId),
   }
 }

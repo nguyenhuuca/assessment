@@ -83,13 +83,13 @@ class JsonContractTest {
     static Stream<Arguments> wrappedDtos() {
         VideoDto video = VideoDto.builder().id(1L).userShared("user@example.test").title("Funny cat")
                 .desc("A cat").embedLink("https://example.test/embed/1").urlLink("https://example.test/v/1")
-                .fileId("file-1").viewCount(12L).hlsUrl("https://example.test/hls/1/index.m3u8").category("funny").build();
+                .fileId("file-1").viewCount(12L).hlsUrl("https://example.test/hls/1/index.m3u8").category("funny").story("Line 1\nLine 2").build();
         VideoDto videoNulls = VideoDto.builder().id(2L).title("No extras").build();
         WatchHistoryItemDto history = WatchHistoryItemDto.builder().videoId(1L).title("Funny cat").fileId("file-1")
                 .viewCount(12L).watchedAt(T1).positionSec(30).durationSec(120).completed(true).build();
         AdminVideoDto adminVideo = AdminVideoDto.builder().id(1L).title("Funny cat").description("A cat doing cat things").thumbnailPath("/thumbs/1.jpg")
                 .creatorEmail("user@example.test").status(VideoStatus.PUBLISHED).visibility(VideoVisibility.HIDDEN).viewCount(12L)
-                .priority(3).createdAt(T1).hlsStatus(HlsStatus.READY).hlsError(null).fileSize(1048576L).categoryId(3L).build();
+                .priority(3).createdAt(T1).hlsStatus(HlsStatus.READY).hlsError(null).fileSize(1048576L).categoryId(3L).story("Behind the scenes").build();
         VideoImportJobDto job = VideoImportJobDto.builder().id(9L).sourceUrl("https://youtu.be/abc")
                 .platform(ImportPlatform.YOUTUBE).title("Imported").status(ImportStatus.DOWNLOADING)
                 .phase("download").progressPct(40).downloadedBytes(400L).totalBytes(1000L).scheduledAt(T1)

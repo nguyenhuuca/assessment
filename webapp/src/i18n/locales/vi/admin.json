@@ -386,7 +386,9 @@
     "title": "Sửa video",
     "titleLabel": "Tiêu đề",
     "descLabel": "Mô tả",
-    "descHint": "Để trống nếu không cần mô tả."
+    "descHint": "Để trống nếu không cần mô tả.",
+    "storyLabel": "Câu chuyện (hoàn cảnh sáng tác)",
+    "storyHint": "Người xem đọc được qua nút \"Câu chuyện\" trong trình phát. Để trống thì không hiện nút. {{count}}/{{max}} ký tự."
   },
   "bulk": {
     "updated_other": "{{count}} đã cập nhật",

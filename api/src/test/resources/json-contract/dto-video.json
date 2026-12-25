@@ -11,6 +11,7 @@
     "fileId" : "file-1",
     "viewCount" : 12,
     "hlsUrl" : "https://example.test/hls/1/index.m3u8",
-    "category" : "funny"
+    "category" : "funny",
+    "story" : "Line 1\nLine 2"
   }
 }

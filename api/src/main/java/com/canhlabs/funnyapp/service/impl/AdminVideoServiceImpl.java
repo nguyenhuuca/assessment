@@ -44,6 +44,7 @@ public class AdminVideoServiceImpl implements AdminVideoService {
     private static final String DRIVE_SOURCE = "google_drive";
     private static final int MAX_TITLE = 200;
     private static final int MAX_DESC = 2000;
+    static final int MAX_STORY = 5000;
     private static final int MAX_ID_DIGITS = 18;
 
     private VideoSourceRepository videoSourceRepository;
@@ -199,20 +200,28 @@ public class AdminVideoServiceImpl implements AdminVideoService {
      * StreamVideoService.updateDesc()).
      */
     @Override
-    public void updateDetails(Long id, String title, String description) {
+    public void updateDetails(Long id, String title, String description, String story) {
         String newTitle = title == null ? "" : title.trim();
         Contract.require(!newTitle.isEmpty() && newTitle.length() <= MAX_TITLE,
                 "Title is required and must be at most " + MAX_TITLE + " characters");
         String newDesc = description == null || description.isBlank() ? null : description.trim();
         Contract.require(newDesc == null || newDesc.length() <= MAX_DESC,
                 "Description must be at most " + MAX_DESC + " characters");
+        String newStory = story == null || story.isBlank() ? null : story.strip();
+        Contract.require(newStory == null || newStory.length() <= MAX_STORY,
+                "Story must be at most " + MAX_STORY + " characters");
         VideoSource source = videoSourceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Video not found: " + id));
-        if (newTitle.equals(source.getTitle()) && Objects.equals(newDesc, source.getDesc())) {
+        if (story == null) {
+            newStory = source.getStory();
+        }
+        if (newTitle.equals(source.getTitle()) && Objects.equals(newDesc, source.getDesc())
+                && Objects.equals(newStory, source.getStory())) {
             return;
         }
         source.setTitle(newTitle);
         source.setDesc(newDesc);
+        source.setStory(newStory);
         videoSourceRepository.save(source);
         feedCache.invalidate();
     }
@@ -356,6 +365,7 @@ public class AdminVideoServiceImpl implements AdminVideoService {
                 .hlsStatus(DRIVE_SOURCE.equals(v.getSourceType()) ? v.getHlsStatus() : null)
                 .hlsError(DRIVE_SOURCE.equals(v.getSourceType()) ? v.getHlsError() : null)
                 .categoryId(v.getCategoryId())
+                .story(v.getStory())
                 .build();
     }
 }

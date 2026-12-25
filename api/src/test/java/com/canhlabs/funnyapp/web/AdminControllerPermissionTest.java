@@ -280,7 +280,7 @@ class AdminControllerPermissionTest {
                         .contentType("application/json").content("{\"title\":\"T\",\"description\":\"D\"}")
                         .with(authentication(principal(UserRole.ADMIN, Permission.ADMIN.getBit()))))
                 .andExpect(status().isOk());
-        verify(adminVideoService).updateDetails(5L, "T", "D");
+        verify(adminVideoService).updateDetails(5L, "T", "D", null);
     }
 
     // ── 403: ROLE_ADMIN present but ADMIN bit missing (@HasPermission blocks) ─

@@ -103,7 +103,10 @@ public class AdminVideoController {
         Object description = body == null ? null : body.get("description");
         Contract.require(title instanceof String, "title is required");
         Contract.require(description == null || description instanceof String, "description must be a string");
-        adminVideoService.updateDetails(id, (String) title, (String) description);
+        // story: key absent = keep, null or blank = clear
+        Object story = body.containsKey("story") ? (body.get("story") == null ? "" : body.get("story")) : null;
+        Contract.require(story == null || story instanceof String, "story must be a string");
+        adminVideoService.updateDetails(id, (String) title, (String) description, (String) story);
         return ResponseEntity.ok(ResultObjectInfo.<String>builder()
                 .status(ResultStatus.SUCCESS)
                 .message("Details updated")
