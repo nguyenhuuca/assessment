@@ -451,6 +451,10 @@ body {
   background: #000;
 }
 .video-card:fullscreen .video-player { border-radius: 0 !important; }
+/* No back button in fullscreen: the control row starts at the left edge (overrides the mobile offsets) */
+.video-card:fullscreen .video-mute-btn { right: auto !important; left: 12px !important; }
+.video-card:fullscreen .video-info-btn { left: 60px !important; }
+.video-card:fullscreen .video-fs-btn { left: 108px !important; }
 
 /* Desktop reel (Home feed, Library player): the video runs up behind a transparent header (mobile hides the header) */
 @media (min-width: 769px) {
