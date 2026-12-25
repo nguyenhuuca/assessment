@@ -1,7 +1,7 @@
-task: Fix black bars above/below 9:16 videos on tall phones
-status: done
-progress: 100
-done: FIT-1 videoFit cover for portrait near 9:16, contain otherwise; deployed 0eec9829
-next: ADR-0046 maintenance mode still waits for approval
+task: Fix eye (info) button sliding with the video
+status: in_progress
+progress: 80
+done: EYE-1 eye button outside the slide layer, state in VideoSwiper
+next: push (approved), wait for Deploy Frontend, check on prod
 plan: -
-updated: 2026-12-25 19:37
+updated: 2026-12-25 19:43

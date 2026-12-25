@@ -8,6 +8,7 @@ import { buildStreamUrl } from '../../utils/videoModel.js'
 import SearchModal from '../modals/SearchModal.jsx'
 import AddToCollectionModal from '../library/AddToCollectionModal.jsx'
 import StoryModal from '../modals/StoryModal.jsx'
+import { readInfoHidden, writeInfoHidden } from '../../utils/videoInfoPref.js'
 
 const DIALOG_SELECTOR = '.mobile-search-modal, .app-modal-backdrop'
 /** True while a modal dialog is on screen (the feed's own or any other one). */
@@ -19,6 +20,12 @@ export default function VideoSwiper({ videos = [], searchVideos = videos, initia
   const [direction, setDirection] = useState('next')
   const [saveVideo, setSaveVideo] = useState(null)
   const [storyVideo, setStoryVideo] = useState(null)
+  // Owned here (not in VideoPlayer) so the eye button stays put while the video slides, like mute
+  const [infoHidden, setInfoHidden] = useState(readInfoHidden)
+  const toggleInfo = e => {
+    e.stopPropagation()
+    setInfoHidden(prev => { writeInfoHidden(!prev); return !prev })
+  }
   const total = videos.length
   // Resume point applies to the deep-linked video only, and is dropped once the user moves to another slide
   const [resumePoint, setResumePoint] = useState(resume)
@@ -148,6 +155,8 @@ export default function VideoSwiper({ videos = [], searchVideos = videos, initia
             muted={muted}
             onMutedChange={onMutedChange}
             showMuteButton={false}
+            showInfoButton={false}
+            infoHidden={infoHidden}
             startAt={resumePoint && String(video?.id) === resumePoint.videoId ? resumePoint.startAt : undefined}
           />
         </div>
@@ -160,6 +169,20 @@ export default function VideoSwiper({ videos = [], searchVideos = videos, initia
         >
           <span className="material-symbols-outlined" style={{ fontSize: 22, fontVariationSettings: "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24" }}>
             {muted ? 'volume_off' : 'volume_up'}
+          </span>
+        </button>
+        {/* Hide / show the info overlay so it does not cover subtitles; remembered across videos */}
+        <button
+          type="button"
+          className="video-mute-btn video-info-btn"
+          data-no-toggle
+          onClick={toggleInfo}
+          title={infoHidden ? t('showInfo') : t('hideInfo')}
+          aria-label={infoHidden ? t('showInfo') : t('hideInfo')}
+          aria-pressed={infoHidden}
+        >
+          <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: 22, fontVariationSettings: "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24" }}>
+            {infoHidden ? 'visibility' : 'visibility_off'}
           </span>
         </button>
       </div>

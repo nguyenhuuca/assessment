@@ -959,3 +959,7 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 ## Fix: black bars above/below 9:16 videos on tall phones (2026-12-25, lite, no plan file)
 
 - [x] **FIT-1** `videoFit()` in `utils/videoModel.js`: portrait clips with width/height 0.5–0.625 use `object-fit: cover` once their size is known (fills a 9:19.5 phone, trims ~6% per side); landscape and other ratios keep `contain` (1d90577f); tests in `VideoPlayer.class.test.jsx`
+
+## Fix: eye (info) button slid with the video (2026-12-25, lite, no plan file)
+
+- [x] **EYE-1** Info-overlay state moved to `VideoSwiper` (`utils/videoInfoPref.js`); the eye button renders outside `.video-card-inner` like mute, `VideoPlayer` takes `showInfoButton={false}` + controlled `infoHidden`; tests in `VideoSwiper.actions` and `VideoPlayer.info`

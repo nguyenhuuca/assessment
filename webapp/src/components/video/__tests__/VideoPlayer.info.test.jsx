@@ -1,6 +1,6 @@
 import React from 'react'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render as rtlRender, fireEvent } from '@testing-library/react'
+import { render as rtlRender, fireEvent, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import VideoPlayer, { INFO_HIDDEN_KEY } from '../VideoPlayer.jsx'
 
@@ -62,5 +62,15 @@ describe('VideoPlayer info overlay toggle', () => {
     fireEvent.click(infoBtn(second.container))
     expect(scrim(second.container).textContent).toContain('Tiêu đề video')
     expect(localStorage.getItem(INFO_HIDDEN_KEY)).toBe('0')
+  })
+})
+
+describe('VideoPlayer info toggle, controlled by the swiper', () => {
+  it('renders no eye button of its own and follows the infoHidden prop', () => {
+    const { container, rerender } = render(<VideoPlayer video={video} active showInfoButton={false} infoHidden={false} />)
+    expect(container.querySelector('.video-info-btn')).toBeNull()
+    expect(screen.getByText('Tiêu đề video')).toBeInTheDocument()
+    rerender(<VideoPlayer video={video} active showInfoButton={false} infoHidden />)
+    expect(screen.queryByText('Tiêu đề video')).toBeNull()
   })
 })

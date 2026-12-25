@@ -7,6 +7,7 @@ import { watchHistoryApi } from '../../api/watchHistory.js'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useHlsSource } from '../../hooks/useHlsSource.js'
 import WatchedBadge from './WatchedBadge.jsx'
+import { readInfoHidden, writeInfoHidden } from '../../utils/videoInfoPref.js'
 import { formatClock } from '../history/watchHistoryUtils.js'
 
 /** Seconds actually played (not seeked) while visible before a view counts; server dedupes per viewer per video for 30 min. */
@@ -19,14 +20,14 @@ const PROGRESS_TICK_MS = 30_000
 /** startAt is only honoured when it is worth resuming and not at the very end. */
 const MIN_RESUME_SEC = 5
 const END_MARGIN_SEC = 10
-/** localStorage key: '1' = the creator/title/description overlay is hidden (it can cover burned-in subtitles). */
-export const INFO_HIDDEN_KEY = 'videoInfoHidden'
 
-function readInfoHidden() {
-  try { return localStorage.getItem(INFO_HIDDEN_KEY) === '1' } catch { return false }
-}
+export { INFO_HIDDEN_KEY } from '../../utils/videoInfoPref.js'
 
-export default function VideoPlayer({ video, onEnded, active, muted = true, onMutedChange, showMuteButton = true, startAt }) {
+/**
+ * showMuteButton / showInfoButton = false: the parent renders that control outside the slide layer, so it
+ * does not slide with the video; it then passes infoHidden (controlled) instead of letting the player own it.
+ */
+export default function VideoPlayer({ video, onEnded, active, muted = true, onMutedChange, showMuteButton = true, showInfoButton = true, infoHidden: infoHiddenProp, startAt }) {
   const { t } = useTranslation('feed')
   const videoRef = useRef(null)
   const trackRef = useRef(null)
@@ -35,7 +36,8 @@ export default function VideoPlayer({ video, onEnded, active, muted = true, onMu
   const [progress,     setProgress]     = useState(0)
   const [descExpanded, setDescExpanded] = useState(false)
   const [time,         setTime]         = useState({ cur: 0, dur: 0 })
-  const [infoHidden,   setInfoHidden]   = useState(readInfoHidden)
+  const [ownInfoHidden, setInfoHidden]  = useState(readInfoHidden)
+  const infoHidden = infoHiddenProp ?? ownInfoHidden
   // object-fit per video: { id, fit }; 'contain' until the frame size is known
   const [fitFor,       setFitFor]       = useState({ id: video?.id, fit: 'contain' })
   const fit = fitFor.id === video?.id ? fitFor.fit : 'contain'
@@ -190,7 +192,7 @@ export default function VideoPlayer({ video, onEnded, active, muted = true, onMu
     e.stopPropagation()
     setInfoHidden(prev => {
       const next = !prev
-      try { localStorage.setItem(INFO_HIDDEN_KEY, next ? '1' : '0') } catch { /* private mode: not remembered */ }
+      writeInfoHidden(next)
       return next
     })
   }
@@ -267,6 +269,7 @@ export default function VideoPlayer({ video, onEnded, active, muted = true, onMu
       )}
 
       {/* ── Hide / show the info overlay so it does not cover subtitles; remembered across videos ── */}
+      {showInfoButton && (
       <button
         type="button"
         className="video-mute-btn video-info-btn"
@@ -280,6 +283,7 @@ export default function VideoPlayer({ video, onEnded, active, muted = true, onMu
           {infoHidden ? 'visibility' : 'visibility_off'}
         </span>
       </button>
+      )}
 
       {/* ── Loading spinner ── */}
       {loading && (

@@ -4,7 +4,11 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import VideoSwiper from '../VideoSwiper.jsx'
 
-vi.mock('../VideoPlayer.jsx', () => ({ default: () => <div data-testid="player" /> }))
+vi.mock('../VideoPlayer.jsx', () => ({
+  default: ({ infoHidden, showInfoButton }) => (
+    <div data-testid="player" data-info-hidden={String(infoHidden)} data-own-info-button={String(showInfoButton)} />
+  ),
+}))
 vi.mock('../VoteButtons.jsx', () => ({ default: () => null }))
 vi.mock('../../modals/SearchModal.jsx', () => ({ default: () => null }))
 vi.mock('../../library/AddToCollectionModal.jsx', () => ({ default: () => null }))
@@ -56,5 +60,23 @@ describe('VideoSwiper action bar', () => {
     fireEvent.keyDown(window, { key: 'Escape' })
     fireEvent.keyDown(window, { key: 'ArrowDown' })
     expect(prevBtn()).toBeEnabled()            // navigation works again once it is closed
+  })
+
+  it('keeps the eye (info) button outside the sliding layer, like mute, and drives the player from there', () => {
+    localStorage.removeItem('videoInfoHidden')
+    const { container } = render(<VideoSwiper videos={videos} />)
+    const eye = screen.getByRole('button', { name: 'Ẩn thông tin video' })
+    expect(eye.closest('.video-card-inner')).toBeNull()
+    expect(eye.closest('.video-card')).not.toBeNull()
+    const player = screen.getByTestId('player')
+    expect(player.dataset.ownInfoButton).toBe('false')
+    expect(player.dataset.infoHidden).toBe('false')
+
+    fireEvent.click(eye)
+    expect(screen.getByRole('button', { name: 'Hiện thông tin video' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByTestId('player').dataset.infoHidden).toBe('true')
+    expect(localStorage.getItem('videoInfoHidden')).toBe('1')
+    expect(container.querySelectorAll('.video-card-inner .video-info-btn')).toHaveLength(0)
+    localStorage.removeItem('videoInfoHidden')
   })
 })
