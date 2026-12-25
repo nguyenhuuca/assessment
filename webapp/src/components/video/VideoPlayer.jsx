@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { buildStreamUrl, thumbnailUrl } from '../../utils/videoModel.js'
+import { buildStreamUrl, thumbnailUrl, videoFit } from '../../utils/videoModel.js'
 import { useQueryClient } from '@tanstack/react-query'
 import { viewsApi } from '../../api/views.js'
 import { watchHistoryApi } from '../../api/watchHistory.js'
@@ -36,6 +36,9 @@ export default function VideoPlayer({ video, onEnded, active, muted = true, onMu
   const [descExpanded, setDescExpanded] = useState(false)
   const [time,         setTime]         = useState({ cur: 0, dur: 0 })
   const [infoHidden,   setInfoHidden]   = useState(readInfoHidden)
+  // object-fit per video: { id, fit }; 'contain' until the frame size is known
+  const [fitFor,       setFitFor]       = useState({ id: video?.id, fit: 'contain' })
+  const fit = fitFor.id === video?.id ? fitFor.fit : 'contain'
   const viewSentRef = useRef(false)
   const watchedRef  = useRef(0)
   const lastTimeRef = useRef(0)
@@ -139,6 +142,7 @@ export default function VideoPlayer({ video, onEnded, active, muted = true, onMu
     const v = videoRef.current
     if (!v) return
     syncTime(v.currentTime, v.duration)
+    setFitFor({ id: video?.id, fit: videoFit(v.videoWidth, v.videoHeight) })
     if (startAppliedRef.current) return
     startAppliedRef.current = true
     const dur = v.duration
@@ -236,7 +240,7 @@ export default function VideoPlayer({ video, onEnded, active, muted = true, onMu
         playsInline
         preload="auto"
         muted={muted}
-        style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
+        style={{ width: '100%', height: '100%', objectFit: fit, display: 'block' }}
         onLoadStart={handleLoadStart}
         onCanPlay={handleCanPlay}
         onWaiting={handleWaiting}

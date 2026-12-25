@@ -40,3 +40,16 @@ export function mapApiVideo(raw) {
     poster: thumbnailUrl(raw.fileId),
   }
 }
+
+// Portrait clips close to 9:16 (width/height 0.5–0.625) fill the frame: on a phone taller than 9:16
+// 'contain' left black bars above and below, and 'cover' only trims a few percent off the sides.
+// Landscape and other ratios stay letterboxed so nothing important is cropped (1d90577f).
+const FILL_MIN_RATIO = 0.5
+const FILL_MAX_RATIO = 0.625
+
+/** 'cover' for portrait clips near 9:16, 'contain' otherwise (and while the size is unknown). */
+export function videoFit(width, height) {
+  if (!width || !height) return 'contain'
+  const ratio = width / height
+  return ratio >= FILL_MIN_RATIO && ratio <= FILL_MAX_RATIO ? 'cover' : 'contain'
+}

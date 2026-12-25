@@ -1,7 +1,7 @@
-task: Fix modal Save button hidden + story dialog not scrolling
-status: done
-progress: 100
-done: MODAL-1 form flex column CSS; MODAL-2 wheel/keys ignored while a dialog is open; deployed 9aa3ed51
-next: ADR-0046 maintenance mode still waits for approval
+task: Fix black bars above/below 9:16 videos on tall phones
+status: in_progress
+progress: 80
+done: FIT-1 videoFit cover for portrait near 9:16, contain otherwise
+next: push (approved), wait for Deploy Frontend, check the collection player on a phone
 plan: -
-updated: 2026-12-25 16:57
+updated: 2026-12-25 19:36
