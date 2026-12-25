@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Status:** In Progress
+**Status:** Complete
 **Date:** 2026-12-25
 **Tracking:** `docs/tracking.md` row "Video categories"
 **Related PRD:** N/A (medium feature, owner request)

@@ -1,8 +1,7 @@
 task: Video categories, admin-managed (ADR-0048)
-status: blocked
-progress: 85
-done: CAT-0 ADR-0048 + plan; CAT-1..4 backend (table, CRUD, assign, public API); CAT-5..8 frontend (admin tab, column, bulk, Explore); CAT-9 tests (mvn verify green); CAT-10 docs
-next: owner approves git push; after deploy check Liquibase ran (video_categories seeded) and smoke-test admin tab + Explore
+status: done
+progress: 100
+done: CAT-1..4 backend; CAT-5..8 frontend; CAT-9 tests; CAT-10 docs; deployed e2379a1b
+next: owner assigns categories to videos in admin (KHO VIDEO, cột DANH MỤC); ADR-0046 maintenance mode still waits for approval
 plan: docs/plans/plan-video-categories.md
-updated: 2026-12-25 13:43
-blocker: owner approval to push (CI deploys from main)
+updated: 2026-12-25 13:52
