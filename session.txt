@@ -1,7 +1,8 @@
-task: Video story (creator's notes) shown from a player button
-status: done
-progress: 100
-done: STORY-1..3 story column, admin field, player button + modal, tests; deployed 72bcf021
-next: owner adds stories in admin (Sửa video); ADR-0046 maintenance mode still waits for approval
+task: Fix modal Save button hidden + story dialog not scrolling
+status: blocked
+progress: 90
+done: MODAL-1 form flex column CSS; MODAL-2 wheel/keys ignored while a dialog is open
+next: owner approves git push (also carries ad4a5dc6); then check edit modal Save and story scroll on prod
 plan: -
-updated: 2026-12-25 16:34
+updated: 2026-12-25 16:54
+blocker: owner approval to push (CI deploys from main)

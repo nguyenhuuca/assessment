@@ -50,7 +50,7 @@ export default function VideoEditModal({ video, pending, error, onCancel, onSave
             <span className="admin-cell-muted">{t('editVideo.descHint')}</span>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               {t('editVideo.storyLabel')}
-              <textarea className="app-input" rows={8} maxLength={STORY_MAX} value={story}
+              <textarea className="app-input" rows={6} maxLength={STORY_MAX} value={story}
                 aria-label={t('editVideo.storyLabel')} onChange={e => setStory(e.target.value)} />
             </label>
             <span className="admin-cell-muted">{t('editVideo.storyHint', { count: story.length, max: STORY_MAX })}</span>

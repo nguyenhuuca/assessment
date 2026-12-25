@@ -9,6 +9,10 @@ import SearchModal from '../modals/SearchModal.jsx'
 import AddToCollectionModal from '../library/AddToCollectionModal.jsx'
 import StoryModal from '../modals/StoryModal.jsx'
 
+const DIALOG_SELECTOR = '.mobile-search-modal, .app-modal-backdrop'
+/** True while a modal dialog is on screen (the feed's own or any other one). */
+const dialogOpen = () => document.querySelector('.app-modal-backdrop') !== null
+
 export default function VideoSwiper({ videos = [], searchVideos = videos, initialIndex = 0, resume = null, muted = true, onMutedChange, mobileSearchOpen = false, onCloseMobileSearch, onShowComments, onDeleteVideo, currentUser, onActiveVideoChange }) {
   const { t } = useTranslation('feed')
   const [index, setIndex] = useState(() => Math.min(initialIndex, Math.max(0, videos.length - 1)))
@@ -38,9 +42,10 @@ export default function VideoSwiper({ videos = [], searchVideos = videos, initia
     setIndex(i => Math.max(i - 1, 0))
   }, [])
 
-  // Keyboard navigation
+  // Keyboard navigation (not while a dialog is open: its own content must get the keys)
   useEffect(() => {
     function onKey(e) {
+      if (dialogOpen()) return
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next()
       if (e.key === 'ArrowUp'   || e.key === 'ArrowLeft')  prev()
     }
@@ -54,7 +59,8 @@ export default function VideoSwiper({ videos = [], searchVideos = videos, initia
         const isScrolling = { current: false }
 
         function onWheel(e) {
-            if (e.target.closest('.mobile-search-modal')) return
+            // Inside a dialog (story, save, search) the wheel scrolls the dialog, never switches videos
+            if (dialogOpen() || e.target.closest?.(DIALOG_SELECTOR)) return
             e.preventDefault()
             if (isScrolling.current) return
             isScrolling.current = true

@@ -2,6 +2,8 @@ import React from 'react'
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import VideoEditModal from '../VideoEditModal.jsx'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 
 const video = { id: 4, title: 'Old title', description: 'Old desc' }
 
@@ -90,5 +92,18 @@ describe('VideoEditModal', () => {
     expect(screen.getByText(/18\/5000 ký tự/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Lưu' }))
     expect(onSave).toHaveBeenCalledWith({ title: 'Old title', description: 'Old desc', story: 'Dòng 1\n\nDòng 2' })
+  })
+})
+
+describe('modal layout (CSS)', () => {
+  // jsdom does no layout: check the rule that keeps Save/Cancel on screen when the form is taller than the modal
+  const css = readFileSync(resolve(__dirname, '../../../styles/index.css'), 'utf8')
+
+  it('makes a form inside .app-modal a shrinkable flex column, so the body scrolls and the footer stays', () => {
+    const rule = css.match(/\.app-modal > form\s*\{([^}]*)\}/)?.[1] ?? ''
+    expect(rule).toMatch(/display:\s*flex/)
+    expect(rule).toMatch(/flex-direction:\s*column/)
+    expect(rule).toMatch(/min-height:\s*0/)
+    expect(rule).toMatch(/flex:\s*1/)
   })
 })

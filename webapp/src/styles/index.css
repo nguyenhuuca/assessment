@@ -911,6 +911,15 @@ body {
 
 .app-modal.lg { width: 560px; }
 
+/* A <form> wrapping body + footer must pass the flex column on, or a tall body pushes the footer
+   (Save / Cancel) out of the clipped modal instead of scrolling */
+.app-modal > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
 .app-modal-header {
   display: flex;
   align-items: center;

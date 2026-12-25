@@ -39,4 +39,22 @@ describe('VideoSwiper action bar', () => {
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()
   })
+
+  it('while the story dialog is open, the wheel and arrow keys do not switch videos', () => {
+    render(<VideoSwiper videos={[{ id: 3, title: 'Mai Hoa', story: 'x' }, { id: 4, title: 'Next' }]} />)
+    const prevBtn = () => screen.getByRole('button', { name: 'Video trước' })
+    fireEvent.click(screen.getByRole('button', { name: 'Câu chuyện' }))
+    const body = screen.getByRole('dialog').querySelector('.story-text')
+
+    const wheel = new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true })
+    body.dispatchEvent(wheel)
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+
+    expect(wheel.defaultPrevented).toBe(false) // the dialog scrolls natively
+    expect(prevBtn()).toBeDisabled()           // still on the first video
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    expect(prevBtn()).toBeEnabled()            // navigation works again once it is closed
+  })
 })

@@ -950,3 +950,8 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 - [x] **STORY-1** `video_sources.story` (TEXT, max 5000), `VideoDto.story`, `AdminVideoDto.story`; admin `PATCH /videos/{id}/details` accepts `story` (absent = unchanged, blank = cleared)
 - [x] **STORY-2** Admin edit modal: "Câu chuyện" textarea; player: "Câu chuyện" button (auto_stories) in the action column, only when a story exists, opens a reading modal
 - [x] **STORY-3** Tests (backend + Vitest), contract fixtures, help doc
+
+## Fix: modal Save hidden and story not scrollable (2026-12-25, lite, no plan file)
+
+- [x] **MODAL-1** `.app-modal > form` is a shrinkable flex column: a tall edit form now scrolls its body and keeps Save/Cancel on screen (was clipped by the modal's `overflow: hidden`); CSS regression test
+- [x] **MODAL-2** `VideoSwiper`: the window-level wheel and arrow-key handlers skip while a dialog is open, so the story dialog scrolls instead of switching videos; regression test fails without the fix
