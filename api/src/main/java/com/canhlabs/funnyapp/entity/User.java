@@ -1,8 +1,10 @@
 package com.canhlabs.funnyapp.entity;
 
+import com.canhlabs.funnyapp.crypto.MfaSecretConverter;
 import com.canhlabs.funnyapp.enums.UserRole;
 import com.canhlabs.funnyapp.enums.UserStatus;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -50,7 +52,9 @@ public class User extends BaseDomain {
     @Builder.Default
     private boolean mfaEnabled = false;
 
+    /** TOTP secret; AES-GCM encrypted at rest by the converter, plain in memory (ADR-0049). */
     @Column(name = "mfa_secret")
+    @Convert(converter = MfaSecretConverter.class)
     private String mfaSecret;
 
     @Enumerated(EnumType.STRING)

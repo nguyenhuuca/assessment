@@ -13,6 +13,22 @@ import java.time.Instant;
 
 @Repository
 public interface UserRepo extends JpaRepository<User, Long> {
+    /** Raw (not yet encrypted) TOTP secrets, read past the converter (ADR-0049). */
+    interface PlainMfaSecret {
+        Long getId();
+        String getMfaSecret();
+    }
+
+    @Query(value = "select id as id, mfa_secret as mfaSecret from users where mfa_secret is not null and mfa_secret not like 'v1:%'",
+            nativeQuery = true)
+    java.util.List<PlainMfaSecret> findPlainMfaSecrets();
+
+    /** Stores the encrypted form only if the row still holds the plain value that was read (no lost update). */
+    @org.springframework.transaction.annotation.Transactional
+    @Modifying
+    @Query(value = "update users set mfa_secret = :encrypted where id = :id and mfa_secret = :plain", nativeQuery = true)
+    int replaceMfaSecret(@Param("id") Long id, @Param("plain") String plain, @Param("encrypted") String encrypted);
+
     User findAllByUserName(String email);
     User findAllById(Long id);
 

@@ -968,3 +968,12 @@ Plan: `docs/plans/plan-ai-help-docs.md` Â· PRD: `docs/prd/PRD-ai-help-docs.md` Â
 
 - [x] **FS-1** `VideoPlayer` reports the clip size (`onFrameSize`); `VideoSwiper` shows a fullscreen button next to mute/eye (outside the slide layer) only for landscape clips
 - [x] **FS-2** `utils/fullscreen.js`: element fullscreen + landscape orientation lock (Android/desktop), native iOS player fallback (`webkitEnterFullscreen`); `.video-card:fullscreen` CSS; tests in `fullscreen.test.js` and `VideoSwiper.actions`
+
+## Security: encrypt TOTP (MFA) secrets at rest (2026-12-26, ADR-0049)
+
+- [x] **MFA-0** Audit: `users.mfa_secret` held plain Base32 (CWE-312); not exposed by DTOs or logs
+- [x] **MFA-1** ADR-0049 (Accepted by owner)
+- [x] **MFA-2** `crypto/MfaSecretCipher` (AES-256-GCM, `v1:` prefix, key `MFA_ENC_KEY`) + `MfaSecretConverter` on `User.mfaSecret`
+- [x] **MFA-3** `startup/MfaSecretEncryptionOnStartup` re-encrypts plaintext rows (`UserRepo.findPlainMfaSecrets` / `replaceMfaSecret`)
+- [x] **MFA-4** Tests: `MfaSecretCipherTest`, `MfaSecretEncryptionOnStartupTest`; `mvn verify` green
+- [ ] **MFA-5** Generate `MFA_ENC_KEY` into prod `/opt/funnyapp/.env` (backup first), then push; verify log "Encrypted N plaintext MFA secret(s)" and `v1:` rows

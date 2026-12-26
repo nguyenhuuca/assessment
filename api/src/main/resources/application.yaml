@@ -159,6 +159,9 @@ app:
   gpt-key: ${GPT_KEY}
   auth:
     password-login-enabled: ${PASSWORD_LOGIN_ENABLED:true}
+  mfa:
+    # Base64 of 32 random bytes; encrypts TOTP secrets at rest (ADR-0049). Blank = plaintext + WARN
+    enc-key: ${MFA_ENC_KEY:}
   domain: 'https://funnyapp.canh-labs.com'
   invite-template: 'templates/email/invite'
   chatgpt-url: 'https://api.openai.com/v1/chat/completions'
