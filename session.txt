@@ -1,8 +1,7 @@
 task: Encrypt TOTP (MFA) secrets at rest (ADR-0049)
-status: blocked
-progress: 75
-done: MFA-1 ADR-0049; MFA-2 AES-GCM cipher + converter; MFA-3 startup re-encrypt; MFA-4 tests, mvn verify green
-next: MFA-5 add MFA_ENC_KEY to prod env, then push and verify v1: rows
-blocker: owner OK to write the prod key and to push
+status: done
+progress: 100
+done: MFA-1..4 cipher, converter, startup pass, tests; MFA-5 prod key + deploy 17504c5c, 1 secret encrypted
+next: owner tests an OTP login; keep a copy of MFA_ENC_KEY in the password manager
 plan: docs/adr/0049-mfa-secret-encryption.md
-updated: 2026-12-26 16:20
+updated: 2026-12-26 16:29

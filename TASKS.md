@@ -976,4 +976,4 @@ Plan: `docs/plans/plan-ai-help-docs.md` Â· PRD: `docs/prd/PRD-ai-help-docs.md` Â
 - [x] **MFA-2** `crypto/MfaSecretCipher` (AES-256-GCM, `v1:` prefix, key `MFA_ENC_KEY`) + `MfaSecretConverter` on `User.mfaSecret`
 - [x] **MFA-3** `startup/MfaSecretEncryptionOnStartup` re-encrypts plaintext rows (`UserRepo.findPlainMfaSecrets` / `replaceMfaSecret`)
 - [x] **MFA-4** Tests: `MfaSecretCipherTest`, `MfaSecretEncryptionOnStartupTest`; `mvn verify` green
-- [ ] **MFA-5** Generate `MFA_ENC_KEY` into prod `/opt/funnyapp/.env` (backup first), then push; verify log "Encrypted N plaintext MFA secret(s)" and `v1:` rows
+- [x] **MFA-5** `MFA_ENC_KEY` added to prod env (backup kept), pushed 17504c5c; prod: health UP, log "Encrypted 1 plaintext MFA secret(s)", DB 1 `v1:` / 0 plaintext, no errors
