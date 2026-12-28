@@ -1091,6 +1091,8 @@
       
         
       
+        
+      
     
     
     
@@ -1894,6 +1896,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adr/0050-distributed-job-lock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    0050 - Distributed Job Lock
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1909,6 +1939,8 @@
   
     
     
+      
+        
       
         
       
@@ -2587,6 +2619,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../prd/PRD-distributed-job-lock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distributed Job Lock
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2605,6 +2665,8 @@
       
         
           
+        
+      
         
       
         
@@ -3023,6 +3085,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../specs/spec-distributed-job-lock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distributed Job Lock
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3041,6 +3131,8 @@
       
         
           
+        
+      
         
       
         
@@ -3759,6 +3851,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sequence/sequence-distributed-job-lock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distributed Job Lock
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3774,6 +3894,8 @@
   
     
     
+      
+        
       
         
       
@@ -4949,6 +5071,34 @@
     
   
     Agent Evolve Loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../plans/plan-distributed-job-lock/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Distributed Job Lock
   
 
     
@@ -11492,6 +11642,17 @@
 <td>✅</td>
 <td>2026-12-26: live (17504c5c); <code>users.mfa_secret</code> AES-256-GCM via <code>MfaSecretConverter</code>, key <code>MFA_ENC_KEY</code> in prod env, startup pass encrypted the existing secret (0 plaintext rows left)</td>
 </tr>
+<tr>
+<td><strong>Distributed Job Lock</strong></td>
+<td><a href="../prd/PRD-distributed-job-lock/">PRD ✅</a></td>
+<td><a href="../adr/0050-distributed-job-lock/">0050 ✅</a></td>
+<td><a href="../specs/spec-distributed-job-lock/">Spec ✅</a></td>
+<td><a href="../sequence/sequence-distributed-job-lock/">Seq ✅</a></td>
+<td><a href="../plans/plan-distributed-job-lock/">Plan ✅</a></td>
+<td>—</td>
+<td>🔄</td>
+<td>Cluster-wide lease lock in Postgres <code>job_lock</code> so each <code>DynamicJobScheduler</code> cron fire runs on one pod only (fire-slot dedupe, 5 min lease + 100 s renewal, owner-checked release). Lock losers log WARN, no <code>job_run</code> row. No new dependency. JL-1..JL-6 built 2026-12-28 (mvn verify green, LINE 96.5%; two local instances on one DB: 1 run per fire). Prod check pending</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -11739,6 +11900,11 @@
 <tr>
 <td>0049</td>
 <td>Encrypt TOTP (MFA) Secrets at Rest (AES-256-GCM converter)</td>
+<td>✅ Accepted</td>
+</tr>
+<tr>
+<td>0050</td>
+<td>Distributed Job Lock (Postgres lease table)</td>
 <td>✅ Accepted</td>
 </tr>
 </tbody>
