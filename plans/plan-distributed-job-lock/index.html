@@ -11351,7 +11351,7 @@
 
 <h1 id="plan-distributed-job-lock">Plan: Distributed Job Lock<a class="headerlink" href="#plan-distributed-job-lock" title="Permanent link">&para;</a></h1>
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p><strong>Status:</strong> Done (prod check pending)
+<p><strong>Status:</strong> Done
 <strong>Author:</strong> nguyenhuuca
 <strong>Date:</strong> 2026-12-28
 <strong>Tracking:</strong> <code>docs/tracking.md</code> row "Distributed Job Lock"; tasks in <code>TASKS.md</code> → "Feature: distributed job lock"
@@ -11779,6 +11779,10 @@
 <tr>
 <td>2026-12-28</td>
 <td>Local boot check (owner-approved prod <code>pg_dump --schema-only</code> + <code>databasechangelog</code> rows loaded into a throwaway pgvector pg17 container): app boots, Liquibase runs only <code>202612280001-job-lock</code> (32 ms). Seeded <code>log-stats</code> (<code>0 * * * * *</code>) + a local SUPER_ADMIN. "Run now" (<code>fireAt = null</code>) → SUCCESS, so Hibernate binds the null <code>Instant</code> fine; lock held by a fake other holder → POST 409 <code>error.job.running</code> and <code>running=true</code>; cron <code>last_fire_at</code> on whole minutes. <strong>Two app instances on one DB, 3 fires (10:48–10:50): each fire ran on exactly one instance (winner alternated), the other logged the WARN, 1 SUCCESS row per minute.</strong> Note: the API expects the raw JWT in <code>Authorization</code> (no <code>Bearer</code> prefix)</td>
+</tr>
+<tr>
+<td>2026-12-28</td>
+<td>JL-7: pushed <code>7c726f41</code>, CI green (build, tests, docker, deploy). Prod: health UP, changeset <code>202612280001-job-lock</code> EXECUTED. <code>log-stats</code> is disabled in prod, so the check used the 04:15 UTC fire: <code>expire-payment-orders</code>, <code>notification-digest</code>, <code>sync-drive-videos</code> each took the lock (<code>locked_by</code> <code>my-app-&lt;hex&gt;</code>, <code>last_fire_at</code> 04:15:00, released after the run), 1 SUCCESS row each, 0 ERROR lines since start</td>
 </tr>
 </tbody>
 </table>

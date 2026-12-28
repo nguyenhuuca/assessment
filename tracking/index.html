@@ -11310,7 +11310,7 @@
 <td><a href="../plans/plan-dynamic-cron-jobs/">Plan ✅</a></td>
 <td>—</td>
 <td>✅</td>
-<td><code>985ba5b5</code> BE + <code>e7b53b4f</code> FE (autopilot). Schedules of the 6 AppScheduler jobs in <code>scheduled_job</code>; Admin → Scheduled jobs: ADMIN views, SUPER_ADMIN edits cron/zone/enabled or runs now. Cron editor modal + tooltip (ADR-0024). Prod check pending</td>
+<td><code>985ba5b5</code> BE + <code>e7b53b4f</code> FE (autopilot). Schedules of the 6 AppScheduler jobs in <code>scheduled_job</code>; Admin → Scheduled jobs: ADMIN views, SUPER_ADMIN edits cron/zone/enabled or runs now. Cron editor modal + tooltip (ADR-0024). Pushed <code>7c726f41</code>; prod 2026-12-28: 04:15 fires took the lock, 1 run each, 0 errors</td>
 </tr>
 <tr>
 <td><strong>Path-based URLs</strong></td>
@@ -11650,7 +11650,7 @@
 <td><a href="../sequence/sequence-distributed-job-lock/">Seq ✅</a></td>
 <td><a href="../plans/plan-distributed-job-lock/">Plan ✅</a></td>
 <td>—</td>
-<td>🔄</td>
+<td>✅</td>
 <td>Cluster-wide lease lock in Postgres <code>job_lock</code> so each <code>DynamicJobScheduler</code> cron fire runs on one pod only (fire-slot dedupe, 5 min lease + 100 s renewal, owner-checked release). Lock losers log WARN, no <code>job_run</code> row. No new dependency. JL-1..JL-6 built 2026-12-28 (mvn verify green, LINE 96.5%; two local instances on one DB: 1 run per fire). Prod check pending</td>
 </tr>
 </tbody>
