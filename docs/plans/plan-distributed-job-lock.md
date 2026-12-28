@@ -189,3 +189,4 @@ JL-1 and JL-2 can run in parallel; JL-5 can run in parallel with JL-3/JL-4.
 | Date | Update |
 |------|--------|
 | 2026-12-28 | Plan drafted from spec + ADR-0050; 7 tasks JL-1..JL-7 |
+| 2026-12-28 | JL-2: fallback variant. A real `SimpleAsyncTaskScheduler` computes the next fire while the job runs, so there is no `plannedFire()`; use `SlotCronTrigger.currentSlot(cron, zone, start)` (30 s look-back, 1 s early-timer tolerance) |
