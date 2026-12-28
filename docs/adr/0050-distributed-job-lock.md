@@ -2,7 +2,7 @@
 
 ## Metadata
 
-**Status:** Proposed · **Date:** 2026-12-28 · **Deciders:** nguyenhuuca · **Tags:** scheduling, concurrency, data-model, scalability
+**Status:** Accepted (2026-12-28) · **Date:** 2026-12-28 · **Deciders:** nguyenhuuca · **Tags:** scheduling, concurrency, data-model, scalability
 **Related PRD:** [PRD-distributed-job-lock](../prd/PRD-distributed-job-lock.md) · **Supersedes:** N/A · **Superseded By:** N/A
 **Amends:** [ADR-0023](./0023-dynamic-cron-jobs.md) D3 (the in-memory overlap guard becomes cluster-wide)
 
@@ -200,3 +200,4 @@ Only the pod with the flag set schedules jobs. All other pods skip `scheduleAll`
 |------|--------|--------|
 | 2026-12-28 | nguyenhuuca | Initial draft |
 | 2026-12-28 | nguyenhuuca | D7: losers log WARN, no SKIPPED row; link spec |
+| 2026-12-28 | nguyenhuuca | Accepted; built as JL-1..JL-4 (slot rule per spec FR-3 as built) |

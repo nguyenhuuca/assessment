@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Status:** Draft
+**Status:** Done (prod check pending)
 **Author:** nguyenhuuca
 **Date:** 2026-12-28
 **Tracking:** `docs/tracking.md` row "Distributed Job Lock"; tasks in `TASKS.md` → "Feature: distributed job lock"

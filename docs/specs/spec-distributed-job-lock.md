@@ -9,7 +9,7 @@ Handoff to: Builder (/builder), QA Engineer (/qa-engineer)
 
 ## Metadata
 
-**Status:** Draft
+**Status:** Implemented
 **Author:** nguyenhuuca
 **Date:** 2026-12-28
 **Related PRD:** [PRD-distributed-job-lock](../prd/PRD-distributed-job-lock.md)
