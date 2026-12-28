@@ -1,9 +1,7 @@
 task: Distributed job lock (ADR-0050)
-status: blocked
-progress: 80
-done: JL-1 lock store 0baa0f79; JL-2 slot rule be8dbb5e; JL-3 scheduler 895168f1; JL-4 cluster test 91a5416e; JL-5 SQL check PG17; JL-6 docs d9e371d9
-doing: JL-6 statuses (ADR/PRD/spec Accepted)
-next: owner accepts ADR-0050 + approves push of 8 commits; then JL-7 CI + prod check
+status: done
+progress: 100
+done: JL-1 lock store 0baa0f79; JL-2 slot rule be8dbb5e; JL-3 scheduler 895168f1; JL-4 cluster test 91a5416e; JL-5 SQL + 2-instance check; JL-6 docs; JL-7 deploy 7c726f41, prod lock OK
+next: separate task: fix migration order (video_sources) + stale dump.sql note in api/CLAUDE.md
 plan: docs/plans/plan-distributed-job-lock.md
-blocker: owner approval: accept ADR-0050 and push main (CI deploys)
-updated: 2026-12-28 10:46
+updated: 2026-12-28 11:16

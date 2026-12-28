@@ -2,7 +2,7 @@
 
 ## Overview
 
-**Status:** Done (prod check pending)
+**Status:** Done
 **Author:** nguyenhuuca
 **Date:** 2026-12-28
 **Tracking:** `docs/tracking.md` row "Distributed Job Lock"; tasks in `TASKS.md` → "Feature: distributed job lock"
@@ -193,3 +193,4 @@ JL-1 and JL-2 can run in parallel; JL-5 can run in parallel with JL-3/JL-4.
 | 2026-12-28 | JL-5: spec SQL run on a throwaway `pgvector/pgvector:pg17-bookworm` (PostgreSQL 17.12) in two `psql` sessions. All match: EC-1 missing row and expired row, concurrent → the second session blocks until the first commits (~2.5 s), then 0 rows; EC-2 same slot after release → 0; next slot after release → taken; live lease + new slot → 0; EC-6 expired lease + same or older slot → 0; manual (`CAST(NULL AS timestamptz)`) while held → 0, after release → taken and `last_fire_at` kept; renew/release by a non-owner → 0 rows; renew by owner → 1; `releaseAll` frees only the holder's live rows; `findLocked` lists live leases only. Hibernate binding of a null `Instant` still to be seen in the app run (JL-7 local boot) |
 | 2026-12-28 | JL-3 `895168f1`, JL-4 `91a5416e` merged; `mvn verify` green (2761 tests), LINE 96.53%. Local boot against an empty Postgres stopped before Spring started: the changelog cannot build a DB from scratch, because `users` and `video_sources` were created before Liquibase. This is not caused by this feature; the `job_lock` changeset itself was read and is plain DDL already run in JL-5. Hibernate null-`Instant` binding is therefore checked in prod (JL-7, first "Run now") |
 | 2026-12-28 | Local boot check (owner-approved prod `pg_dump --schema-only` + `databasechangelog` rows loaded into a throwaway pgvector pg17 container): app boots, Liquibase runs only `202612280001-job-lock` (32 ms). Seeded `log-stats` (`0 * * * * *`) + a local SUPER_ADMIN. "Run now" (`fireAt = null`) → SUCCESS, so Hibernate binds the null `Instant` fine; lock held by a fake other holder → POST 409 `error.job.running` and `running=true`; cron `last_fire_at` on whole minutes. **Two app instances on one DB, 3 fires (10:48–10:50): each fire ran on exactly one instance (winner alternated), the other logged the WARN, 1 SUCCESS row per minute.** Note: the API expects the raw JWT in `Authorization` (no `Bearer ` prefix) |
+| 2026-12-28 | JL-7: pushed `7c726f41`, CI green (build, tests, docker, deploy). Prod: health UP, changeset `202612280001-job-lock` EXECUTED. `log-stats` is disabled in prod, so the check used the 04:15 UTC fire: `expire-payment-orders`, `notification-digest`, `sync-drive-videos` each took the lock (`locked_by` `my-app-<hex>`, `last_fire_at` 04:15:00, released after the run), 1 SUCCESS row each, 0 ERROR lines since start |
