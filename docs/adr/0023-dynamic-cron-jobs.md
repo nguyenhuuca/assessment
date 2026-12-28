@@ -4,6 +4,7 @@
 
 **Status:** Accepted (2026-10-19) · **Date:** 2026-10-19 · **Deciders:** nguyenhuuca · **Tags:** scheduling, admin, api-contract, data-model
 **Related:** [plan-dynamic-cron-jobs](../plans/plan-dynamic-cron-jobs.md)
+**Amended by:** [ADR-0050](./0050-distributed-job-lock.md) (2026-12-28): the D3 in-memory overlap guard is now backed by a cluster-wide Postgres lease lock (`job_lock`), so a cron fire runs on one pod only
 
 ## Context
 

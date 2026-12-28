@@ -94,11 +94,11 @@ A `runNow` run uses `fireAt = null`. It needs only a free lease, and it must not
 
 ### FR-3: Fire slot capture
 
-- Every cron schedule must hand the planned execution instant of the current fire to `execute` as `fireAt`. The planned instant is the value the `CronTrigger` returned, not the actual start time and not the completion time.
-- The value must be truncated to whole seconds.
+- Every cron run must pass the planned instant of its own fire to `execute` as `fireAt`, in whole seconds, and every pod must compute the same value for the same fire.
 - Manual runs pass `null`.
-
-> **Assumption:** this is done with a small delegating `Trigger` that wraps `CronTrigger` and remembers its last `nextExecution` result per job. The plan decides the exact class.
+- As built (JL-2): `fireAt = SlotCronTrigger.currentSlot(cron, zone, start)` with `start` taken when the run begins. It returns `cron.next(start - 30s)` when that value is ≤ `start + 1s`, else `start` in whole seconds. The 1 s tolerance covers a timer that fires a few ms before the boundary.
+- Why not the trigger's own value: with virtual threads Boot uses `SimpleAsyncTaskScheduler`, which computes the next fire while the job is still running, so a remembered `nextExecution` value read inside the job is usually already the following fire (measured in JL-2).
+- Limits: needs a cron period above 31 s (the admin API allows at most one run per minute). A run that starts more than 30 s late gets its own start second, which other pods do not share.
 
 ### FR-4: Lease renewal
 

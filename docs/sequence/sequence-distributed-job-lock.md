@@ -3,7 +3,7 @@
 - **PRD:** [PRD-distributed-job-lock](../prd/PRD-distributed-job-lock.md)
 - **ADR:** [0050-distributed-job-lock](../adr/0050-distributed-job-lock.md)
 - **Spec:** [spec-distributed-job-lock](../specs/spec-distributed-job-lock.md)
-- **Status:** Draft
+- **Status:** As-built (2026-12-28)
 
 ## 1. Cron fire on two pods (happy path)
 

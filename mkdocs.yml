@@ -102,6 +102,7 @@ nav:
       - 0043 - JDK 25 LTS: adr/0043-jdk-25-lts.md
       - 0044 - AI Video Chat (pgvector): adr/0044-ai-video-chat-pgvector.md
       - 0045 - AI Analytics via Read-Only Tools: adr/0045-ai-analytics-read-only-tools.md
+      - 0050 - Distributed Job Lock: adr/0050-distributed-job-lock.md
 
   - PRD:
       - Hot Video Priority: prd/PRD-hot-video-priority.md
@@ -125,6 +126,7 @@ nav:
       - AI Video Chat: prd/PRD-ai-video-chat.md
       - AI Admin Analytics: prd/PRD-ai-admin-analytics.md
       - AI Help Docs: prd/PRD-ai-help-docs.md
+      - Distributed Job Lock: prd/PRD-distributed-job-lock.md
 
   - Specs:
       - Overview: specs/index.md
@@ -140,6 +142,7 @@ nav:
       - DB Backup to Google Drive: specs/spec-db-backup-google-drive.md
       - AI Video Chat: specs/spec-ai-video-chat.md
       - AI Admin Analytics: specs/spec-ai-admin-analytics.md
+      - Distributed Job Lock: specs/spec-distributed-job-lock.md
 
   - Sequence Diagrams:
       - Overview: sequence/index.md
@@ -165,6 +168,7 @@ nav:
       - AI Video Chat: sequence/sequence-ai-video-chat.md
       - AI Admin Analytics: sequence/sequence-ai-admin-analytics.md
       - AI Help Docs: sequence/sequence-ai-help-docs.md
+      - Distributed Job Lock: sequence/sequence-distributed-job-lock.md
 
   - Plans:
       - AI Video Chat: plans/plan-ai-video-chat.md
@@ -205,6 +209,7 @@ nav:
       - Report Webhook State: plans/plan-report-webhook-state.md
       - Report Closed Notification: plans/plan-report-closed-notify.md
       - Agent Evolve Loop: plans/plan-agent-evolve.md
+      - Distributed Job Lock: plans/plan-distributed-job-lock.md
 
   - Presentations:
       - presentations/index.md
