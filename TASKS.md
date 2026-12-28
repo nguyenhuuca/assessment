@@ -984,5 +984,5 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 - [x] **JL-3** Wire `DynamicJobScheduler` (acquire/renew/release, WARN/ERROR, cluster `isRunning`/`runNow`/`runningNames`) + `ScheduledJobServiceImpl.list()`; tests updated (after JL-1, JL-2) — `895168f1`
 - [x] **JL-4** `DynamicJobSchedulerClusterTest` with `InMemoryClusterJobLock`: EC-1/2/3/4/6/8/9/10/15 (after JL-3) — `91a5416e` (seeded bug: 26/27 fail)
 - [x] **JL-5** Spec SQL checked in two psql sessions on local Postgres; result in plan Progress Log (after JL-1) — all checks match on PG 17.12 (throwaway container)
-- [~] **JL-6** Docs: ADR-0050 Accepted, ADR-0023 note, PRD/spec Approved, mkdocs nav, tracking ✅ (after JL-3..5)
+- [~] **JL-6** Docs: ADR-0050 Accepted, ADR-0023 note, PRD/spec Approved, mkdocs nav, tracking ✅ (after JL-3..5) — nav + as-built docs `d9e371d9`; statuses wait for owner
 - [ ] **JL-7** Ship: gates, commit, ask before push, CI, prod check `job_lock` row (after JL-6)
