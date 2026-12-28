@@ -55,6 +55,7 @@ public class AppProperties {
     private Backup backup = new Backup();
     private AiChat aiChat = new AiChat();
     private Warmup warmup = new Warmup();
+    private Jobs jobs = new Jobs();
 
     @PostConstruct
     void warnDeprecatedKeys() {
@@ -82,6 +83,23 @@ public class AppProperties {
         private long minFreeDiskBytes = 2L * 1024 * 1024 * 1024;
         private String cookiesPath = "";
         private int bulkMax = 20;
+    }
+
+    /** Scheduled jobs: {@code app.jobs.*}. */
+    @Getter
+    @Setter
+    public static class Jobs {
+        private Lock lock = new Lock();
+
+        /** Cluster-wide job lock (ADR-0050): {@code app.jobs.lock.*}. */
+        @Getter
+        @Setter
+        public static class Lock {
+            /** How long a taken lock stays valid without renewal; at least 30 seconds. */
+            private Duration lease = Duration.ofMinutes(5);
+            /** How often a running job renews its lease; shorter than the lease. */
+            private Duration renewInterval = Duration.ofSeconds(100);
+        }
     }
 
     /** Database backup to Google Drive: {@code app.backup.*}. */
