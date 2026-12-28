@@ -7,6 +7,7 @@ import ch.qos.logback.core.read.ListAppender;
 import com.canhlabs.funnyapp.entity.ScheduledJob;
 import com.canhlabs.funnyapp.enums.JobRunResult;
 import com.canhlabs.funnyapp.enums.JobTrigger;
+import com.canhlabs.funnyapp.jobs.lock.ClusterJobLock;
 import com.canhlabs.funnyapp.repo.ScheduledJobRepository;
 import com.canhlabs.funnyapp.service.JobRunService;
 import com.canhlabs.funnyapp.service.notification.NotificationDigestService;
@@ -22,7 +23,9 @@ import org.mockito.quality.Strictness;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.Trigger;
+import org.springframework.transaction.CannotCreateTransactionException;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
@@ -32,6 +35,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
@@ -51,6 +55,8 @@ class DynamicJobSchedulerTest {
     @Mock JobRegistry registry;
     @Mock ScheduledFuture<?> future;
     @Mock JobRunService runService;
+    @Mock ClusterJobLock lock;
+    @Mock ScheduledFuture<?> renewalFuture;
 
     DynamicJobScheduler scheduler;
     ListAppender<ILoggingEvent> logs;
@@ -58,8 +64,15 @@ class DynamicJobSchedulerTest {
 
     @BeforeEach
     void setUp() {
-        scheduler = new DynamicJobScheduler(taskScheduler, repository, registry, runService);
+        scheduler = new DynamicJobScheduler(taskScheduler, repository, registry, runService, lock);
         doReturn(future).when(taskScheduler).schedule(any(Runnable.class), any(Trigger.class));
+        doReturn(renewalFuture).when(taskScheduler)
+                .scheduleAtFixedRate(any(Runnable.class), any(Instant.class), any(Duration.class));
+        when(lock.tryAcquire(anyString(), any())).thenReturn(true);
+        when(lock.renew(anyString())).thenReturn(true);
+        when(lock.holderId()).thenReturn("pod-a");
+        when(lock.renewInterval()).thenReturn(Duration.ofSeconds(100));
+        when(lock.lockedNames()).thenReturn(Set.of());
         logger = (Logger) LoggerFactory.getLogger(DynamicJobScheduler.class);
         logs = new ListAppender<>();
         logs.start();
@@ -308,5 +321,189 @@ class DynamicJobSchedulerTest {
         assertThat(scheduler.hasCode("nope")).isFalse();
         assertThat(scheduler.isRunning("nope")).isFalse();
         verify(taskScheduler, never()).schedule(any(Runnable.class), any(Instant.class));
+    }
+
+    // ── cluster lock (ADR-0050) ───────────────────────────────────────────────
+
+    /** Schedules job "a" with the given body and returns the cron Runnable. */
+    private Runnable cronRunOf(Runnable body) {
+        when(registry.get("a")).thenReturn(body);
+        scheduler.reschedule(job("a", true));
+        return scheduledTask();
+    }
+
+    private Runnable renewalTask() {
+        ArgumentCaptor<Runnable> captor = ArgumentCaptor.forClass(Runnable.class);
+        verify(taskScheduler).scheduleAtFixedRate(captor.capture(), any(Instant.class), eq(Duration.ofSeconds(100)));
+        return captor.getValue();
+    }
+
+    @Test
+    void cronRun_passesWholeSecondFireAtAndLogsStart() {
+        Instant before = Instant.now();
+        cronRunOf(() -> { }).run();
+
+        ArgumentCaptor<Instant> fireAt = ArgumentCaptor.forClass(Instant.class);
+        verify(lock).tryAcquire(eq("a"), fireAt.capture());
+        assertThat(fireAt.getValue().getNano()).isZero();
+        assertThat(fireAt.getValue()).isBetween(before.minusSeconds(31), Instant.now().plusSeconds(1));
+        assertThat(logged(Level.INFO, "Job 'a' started on pod-a trigger=SCHEDULE")).isTrue();
+        verify(lock).release("a");
+        verify(renewalFuture).cancel(false);
+    }
+
+    @Test
+    void manualRun_passesNoFireAt() {
+        when(registry.get("a")).thenReturn(() -> { });
+        ArgumentCaptor<Runnable> captor = ArgumentCaptor.forClass(Runnable.class);
+        scheduler.runNow("a");
+        verify(taskScheduler).schedule(captor.capture(), any(Instant.class));
+
+        captor.getValue().run();
+
+        verify(lock).tryAcquire("a", null);
+    }
+
+    @Test
+    void run_lockNotAcquired_doesNotRunOrRecord() {
+        when(lock.tryAcquire(anyString(), any())).thenReturn(false);
+        AtomicInteger runs = new AtomicInteger();
+
+        cronRunOf(runs::incrementAndGet).run();
+
+        assertThat(runs).hasValue(0);
+        assertThat(logged(Level.WARN, "not run: locked by another instance or slot already run")).isTrue();
+        assertThat(scheduler.isRunning("a")).isFalse();
+        verify(runService, never()).record(anyString(), any(), any(), any(), any(), any());
+        verify(lock, never()).release(anyString());
+        verify(taskScheduler, never())
+                .scheduleAtFixedRate(any(Runnable.class), any(Instant.class), any(Duration.class));
+    }
+
+    @Test
+    void run_acquireThrows_failsClosedAndNextFireTriesAgain() {
+        when(lock.tryAcquire(anyString(), any()))
+                .thenThrow(new CannotCreateTransactionException("db down"))
+                .thenReturn(true);
+        AtomicInteger runs = new AtomicInteger();
+        Runnable task = cronRunOf(runs::incrementAndGet);
+
+        task.run();
+
+        assertThat(runs).hasValue(0);
+        assertThat(logged(Level.ERROR, "cannot take the lock")).isTrue();
+        assertThat(scheduler.isRunning("a")).isFalse();
+        verify(runService, never()).record(anyString(), any(), any(), any(), any(), any());
+
+        task.run();
+
+        assertThat(runs).hasValue(1);
+    }
+
+    @Test
+    void run_releaseThrows_stillRecordsSuccess() {
+        doThrow(new IllegalStateException("db down")).when(lock).release("a");
+
+        cronRunOf(() -> { }).run();
+
+        verify(runService).record(eq("a"), eq(JobTrigger.SCHEDULE), eq(JobRunResult.SUCCESS), any(), any(), isNull());
+        assertThat(logged(Level.WARN, "Cannot release the lock of job 'a'")).isTrue();
+        assertThat(scheduler.isRunning("a")).isFalse();
+    }
+
+    @Test
+    void run_renewalScheduleRejected_releasesAndRecordsFailed() {
+        doThrow(new IllegalStateException("shutting down")).when(taskScheduler)
+                .scheduleAtFixedRate(any(Runnable.class), any(Instant.class), any(Duration.class));
+        AtomicInteger runs = new AtomicInteger();
+
+        cronRunOf(runs::incrementAndGet).run();
+
+        assertThat(runs).hasValue(0);
+        verify(lock).release("a");
+        verify(runService).record(eq("a"), eq(JobTrigger.SCHEDULE), eq(JobRunResult.FAILED),
+                any(), any(), any(IllegalStateException.class));
+    }
+
+    @Test
+    void renewal_extendsTheLeaseWhileRunning() {
+        cronRunOf(() -> {
+            Runnable renew = renewalTask();
+            renew.run();
+            renew.run();
+            verify(renewalFuture, never()).cancel(anyBoolean());
+        }).run();
+
+        verify(lock, times(2)).renew("a");
+        verify(renewalFuture).cancel(false);
+    }
+
+    @Test
+    void renewal_lostLock_logsErrorAndStopsButBodyFinishes() {
+        when(lock.renew("a")).thenReturn(false);
+
+        cronRunOf(() -> {
+            Runnable renew = renewalTask();
+            renew.run();
+            renew.run();
+            verify(renewalFuture).cancel(false);
+        }).run();
+
+        verify(lock, times(1)).renew("a");
+        assertThat(logged(Level.ERROR, "Job 'a' lost its lock on pod-a; another instance may run it")).isTrue();
+        verify(runService).record(eq("a"), eq(JobTrigger.SCHEDULE), eq(JobRunResult.SUCCESS), any(), any(), isNull());
+    }
+
+    @Test
+    void renewal_error_logsWarnAndKeepsGoing() {
+        when(lock.renew("a")).thenThrow(new IllegalStateException("db down")).thenReturn(true);
+
+        cronRunOf(() -> {
+            Runnable renew = renewalTask();
+            renew.run();
+            renew.run();
+            verify(renewalFuture, never()).cancel(anyBoolean());
+        }).run();
+
+        verify(lock, times(2)).renew("a");
+        assertThat(logged(Level.WARN, "Cannot renew the lock of job 'a'")).isTrue();
+    }
+
+    @Test
+    void renewal_tickAfterTheRunEndedDoesNothing() {
+        cronRunOf(() -> { }).run();
+
+        renewalTask().run();
+
+        verify(lock, never()).renew(anyString());
+    }
+
+    @Test
+    void runNow_lockedByAnotherInstanceIsRejected() {
+        when(registry.get("a")).thenReturn(() -> { });
+        when(lock.lockedNames()).thenReturn(Set.of("a"));
+
+        assertThat(scheduler.isRunning("a")).isTrue();
+        assertThat(scheduler.runNow("a")).isFalse();
+        verify(taskScheduler, never()).schedule(any(Runnable.class), any(Instant.class));
+    }
+
+    @Test
+    void runningNames_joinsLocalAndClusterRuns() {
+        when(lock.lockedNames()).thenReturn(Set.of("remote"));
+
+        cronRunOf(() -> assertThat(scheduler.runningNames()).containsExactlyInAnyOrder("a", "remote")).run();
+
+        assertThat(scheduler.runningNames()).containsExactly("remote");
+        verify(runService).record(eq("a"), eq(JobTrigger.SCHEDULE), eq(JobRunResult.SUCCESS), any(), any(), isNull());
+    }
+
+    @Test
+    void isRunning_lockReadFails_reportsLocalStateOnly() {
+        when(lock.lockedNames()).thenThrow(new CannotCreateTransactionException("db down"));
+
+        assertThat(scheduler.isRunning("a")).isFalse();
+        assertThat(scheduler.runningNames()).isEmpty();
+        assertThat(logged(Level.WARN, "Cannot read the job locks")).isTrue();
     }
 }

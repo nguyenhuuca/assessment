@@ -24,6 +24,7 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -235,7 +236,7 @@ class ScheduledJobServiceImplTest {
         Instant at = Instant.parse("2026-10-19T00:00:00Z");
         when(jobRuns.latestByJob()).thenReturn(Map.of("notification-digest",
                 JobRunDto.builder().jobName("notification-digest").startedAt(at).result("FAILED").build()));
-        when(scheduler.isRunning("notification-digest")).thenReturn(true);
+        when(scheduler.runningNames()).thenReturn(Set.of("notification-digest"));
 
         List<ScheduledJobDto> dtos = service.list();
 
@@ -244,7 +245,10 @@ class ScheduledJobServiceImplTest {
         assertThat(dtos.get(1).getNextRunAt()).isNotNull();
         assertThat(dtos.get(1).getLastRunAt()).isEqualTo(at);
         assertThat(dtos.get(1).getLastResult()).isEqualTo("FAILED");
+        assertThat(dtos.get(0).isRunning()).isFalse();
         assertThat(dtos.get(1).isRunning()).isTrue();
+        verify(scheduler).runningNames();
+        verify(scheduler, never()).isRunning(any());
     }
 
     @Test
@@ -286,8 +290,11 @@ class ScheduledJobServiceImplTest {
         when(jobRuns.recent("notification-digest", 1))
                 .thenReturn(List.of(JobRunDto.builder().startedAt(at).result("SUCCESS").build()));
 
+        when(scheduler.isRunning("notification-digest")).thenReturn(true);
+
         ScheduledJobDto dto = service.runNow("notification-digest");
 
+        assertThat(dto.isRunning()).isTrue();
         assertThat(dto.getLastRunAt()).isEqualTo(at);
         assertThat(dto.getLastResult()).isEqualTo("SUCCESS");
     }

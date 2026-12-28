@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 @Service
@@ -47,9 +48,10 @@ public class ScheduledJobServiceImpl implements ScheduledJobService {
     @Transactional(readOnly = true)
     public List<ScheduledJobDto> list() {
         Map<String, JobRunDto> latest = jobRuns.latestByJob();
+        Set<String> running = scheduler.runningNames();
         return repository.findAll().stream()
                 .sorted(Comparator.comparing(ScheduledJob::getName))
-                .map(job -> toDto(job, latest.get(job.getName())))
+                .map(job -> toDto(job, latest.get(job.getName()), running.contains(job.getName())))
                 .toList();
     }
 
@@ -73,7 +75,7 @@ public class ScheduledJobServiceImpl implements ScheduledJobService {
         ScheduledJob saved = repository.saveAndFlush(job);
         // a throw here rolls the row back, so the DB and the live schedule stay the same
         scheduler.reschedule(saved);
-        return toDto(saved, latest(saved.getName()));
+        return toDto(saved, latest(saved.getName()), scheduler.isRunning(saved.getName()));
     }
 
     @Override
@@ -99,7 +101,7 @@ public class ScheduledJobServiceImpl implements ScheduledJobService {
         if (!scheduler.runNow(name)) {
             throw CustomException.of(HttpStatus.CONFLICT, 409, "error.job.running");
         }
-        return toDto(job, latest(name));
+        return toDto(job, latest(name), scheduler.isRunning(name));
     }
 
     @Override
@@ -142,7 +144,7 @@ public class ScheduledJobServiceImpl implements ScheduledJobService {
         }
     }
 
-    private ScheduledJobDto toDto(ScheduledJob job, JobRunDto last) {
+    private ScheduledJobDto toDto(ScheduledJob job, JobRunDto last, boolean running) {
         return ScheduledJobDto.builder()
                 .name(job.getName())
                 .description(job.getDescription())
@@ -152,7 +154,7 @@ public class ScheduledJobServiceImpl implements ScheduledJobService {
                 .nextRunAt(job.isEnabled() ? nextRun(job) : null)
                 .lastRunAt(last == null ? null : last.getStartedAt())
                 .lastResult(last == null ? null : last.getResult())
-                .running(scheduler.isRunning(job.getName()))
+                .running(running)
                 .build();
     }
 
