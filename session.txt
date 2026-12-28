@@ -1,7 +1,8 @@
-task: Encrypt TOTP (MFA) secrets at rest (ADR-0049)
-status: done
-progress: 100
-done: MFA-1..4 cipher, converter, startup pass, tests; MFA-5 prod key + deploy 17504c5c, 1 secret encrypted
-next: owner tests an OTP login; keep a copy of MFA_ENC_KEY in the password manager
-plan: docs/adr/0049-mfa-secret-encryption.md
-updated: 2026-12-26 16:29
+task: Distributed job lock (ADR-0050)
+status: blocked
+progress: 15
+done: PRD, ADR-0050, spec, sequence, plan JL-1..JL-7 written (not committed)
+next: owner reviews docs; then JL-1 lock store + JL-2 SlotCronTrigger
+plan: docs/plans/plan-distributed-job-lock.md
+blocker: owner review of PRD/ADR-0050/spec/plan before JL-1 starts
+updated: 2026-12-28 10:15

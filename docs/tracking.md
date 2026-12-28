@@ -80,6 +80,7 @@ Status tracker for all PRDs, ADRs, Specs, and Plans in the project.
 | **Link Preview (Open Graph)** | — | [0047 ✅](adr/0047-link-preview-open-graph.md) | — | — | — | — | ✅ | 2026-12-22: live (97c0bdde + nginx); `GET /v1/funny-app/link-preview/v/{id}` (OG HTML, escaped, 404 for hidden); nginx routes crawler UAs of `/v/{id}` to it (server-only, block in ADR) |
 | **Video Categories** | — | [0048 ✅](adr/0048-video-categories.md) | — | — | [Plan ✅](plans/plan-video-categories.md) | — | ✅ | 2026-12-25: live (e2379a1b); table `video_categories` + `video_sources.category_id` (SET NULL), admin tab DANH MỤC + per-row/bulk category, Explore cards from `GET /video-stream/categories` |
 | **MFA Secret Encryption** | — | [0049 ✅](adr/0049-mfa-secret-encryption.md) | — | — | — | — | ✅ | 2026-12-26: live (17504c5c); `users.mfa_secret` AES-256-GCM via `MfaSecretConverter`, key `MFA_ENC_KEY` in prod env, startup pass encrypted the existing secret (0 plaintext rows left) |
+| **Distributed Job Lock** | [PRD 📝](prd/PRD-distributed-job-lock.md) | [0050 💡](adr/0050-distributed-job-lock.md) | [Spec 📋](specs/spec-distributed-job-lock.md) | [Seq 📋](sequence/sequence-distributed-job-lock.md) | [Plan 📝](plans/plan-distributed-job-lock.md) | — | — | Cluster-wide lease lock in Postgres `job_lock` so each `DynamicJobScheduler` cron fire runs on one pod only (fire-slot dedupe, 5 min lease + 100 s renewal, owner-checked release). Lock losers log WARN, no `job_run` row. No new dependency. ADR Proposed; plan JL-1..JL-7 drafted |
 
 ---
 
@@ -173,6 +174,7 @@ Status tracker for all PRDs, ADRs, Specs, and Plans in the project.
 | 0041 | Path-Based URLs for Every Page and Video (React Router) | ✅ Accepted |
 | 0042 | nginx Serves HLS Segments Straight From Disk | ✅ Accepted |
 | 0049 | Encrypt TOTP (MFA) Secrets at Rest (AES-256-GCM converter) | ✅ Accepted |
+| 0050 | Distributed Job Lock (Postgres lease table) | 💡 Proposed |
 
 ---
 

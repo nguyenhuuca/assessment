@@ -977,3 +977,12 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 - [x] **MFA-3** `startup/MfaSecretEncryptionOnStartup` re-encrypts plaintext rows (`UserRepo.findPlainMfaSecrets` / `replaceMfaSecret`)
 - [x] **MFA-4** Tests: `MfaSecretCipherTest`, `MfaSecretEncryptionOnStartupTest`; `mvn verify` green
 - [x] **MFA-5** `MFA_ENC_KEY` added to prod env (backup kept), pushed 17504c5c; prod: health UP, log "Encrypted 1 plaintext MFA secret(s)", DB 1 `v1:` / 0 plaintext, no errors
+
+## Feature: distributed job lock (2026-12-28, plan `docs/plans/plan-distributed-job-lock.md`, ADR-0050)
+- [ ] **JL-1** Lock store: migration `202612280001-job-lock.sql`, `JobLock` entity, `JobLockRepository` (acquire/renew/release/releaseAll/findLocked), `ClusterJobLock` port + `PostgresClusterJobLock` (holder id, `@PreDestroy`), `AppProperties.Jobs.Lock` + validation; unit tests; app boots
+- [ ] **JL-2** `SlotCronTrigger`: planned fire instant proven with real `SimpleAsyncTaskScheduler` (fallback `cron.next(start-30s)` if not)
+- [ ] **JL-3** Wire `DynamicJobScheduler` (acquire/renew/release, WARN/ERROR, cluster `isRunning`/`runNow`/`runningNames`) + `ScheduledJobServiceImpl.list()`; tests updated (after JL-1, JL-2)
+- [ ] **JL-4** `DynamicJobSchedulerClusterTest` with `InMemoryClusterJobLock`: EC-1/2/3/4/6/8/9/10/15 (after JL-3)
+- [ ] **JL-5** Spec SQL checked in two psql sessions on local Postgres; result in plan Progress Log (after JL-1)
+- [ ] **JL-6** Docs: ADR-0050 Accepted, ADR-0023 note, PRD/spec Approved, mkdocs nav, tracking ✅ (after JL-3..5)
+- [ ] **JL-7** Ship: gates, commit, ask before push, CI, prod check `job_lock` row (after JL-6)
