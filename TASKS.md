@@ -986,3 +986,7 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 - [x] **JL-5** Spec SQL checked in two psql sessions on local Postgres; result in plan Progress Log (after JL-1) — all checks match on PG 17.12 (throwaway container)
 - [x] **JL-6** Docs: ADR-0050 Accepted, ADR-0023 note, PRD/spec Approved, mkdocs nav, tracking ✅ (after JL-3..5) — `d9e371d9` + statuses (ADR Accepted, PRD Approved)
 - [x] **JL-7** Ship: gates, commit, ask before push, CI, prod check `job_lock` row (after JL-6) — pushed `7c726f41`, CI green; prod 04:15 fires locked + 1 run each, 0 errors
+
+## Fix: fresh-DB Liquibase bootstrap (2026-12-28, lite, no plan file)
+- [~] **MIG-1** `00-pre-liquibase-baseline.sql` (users, share_links; precondition MARK_RAN on existing DBs) + rename misnamed `202504300001/2-*` → `202604300001/2-*` (ran 2026-04-30); `api/CLAUDE.md` DB setup. Checked: empty DB boots (60 changesets, schema = prod); prod copy with renamed `databasechangelog.filename` boots (baseline MARK_RAN); without it boot fails
+- [ ] **MIG-2** Prod: `UPDATE databasechangelog SET filename` for the 2 renamed files BEFORE push; then push, CI, prod boot check
