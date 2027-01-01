@@ -1,19 +1,17 @@
 package com.canhlabs.funnyapp.service.impl;
 
+import com.canhlabs.funnyapp.cache.AppCache;
+import com.canhlabs.funnyapp.cache.AppCacheFactory;
 import com.canhlabs.funnyapp.enums.Permission;
 import com.canhlabs.funnyapp.service.FeatureFlagService;
 import com.canhlabs.funnyapp.service.PermissionService;
 import com.canhlabs.funnyapp.utils.AppConstant;
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
-import com.google.common.util.concurrent.UncheckedExecutionException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.util.Arrays;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Service
@@ -22,12 +20,13 @@ public class PermissionServiceImpl implements PermissionService {
 
     private static final String ENFORCED_KEY = "enforced";
 
-    private final Cache<String, Boolean> enforcedCache = CacheBuilder.newBuilder()
-            .maximumSize(1)
-            .expireAfterWrite(15, TimeUnit.SECONDS)
-            .build();
+    private final AppCache<String, Boolean> enforcedCache;
 
     private FeatureFlagService featureFlagService;
+
+    public PermissionServiceImpl(AppCacheFactory cacheFactory) {
+        this.enforcedCache = cacheFactory.createCache(Duration.ofSeconds(15), 1);
+    }
 
     @Autowired
     public void injectFeatureFlagService(FeatureFlagService featureFlagService) {
@@ -87,7 +86,7 @@ public class PermissionServiceImpl implements PermissionService {
     private boolean isEnforced() {
         try {
             return enforcedCache.get(ENFORCED_KEY, this::loadEnforced);
-        } catch (ExecutionException | UncheckedExecutionException e) {
+        } catch (RuntimeException e) {
             return loadEnforced();
         }
     }

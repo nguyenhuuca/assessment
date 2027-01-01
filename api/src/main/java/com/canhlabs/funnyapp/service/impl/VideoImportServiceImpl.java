@@ -16,7 +16,6 @@ import com.canhlabs.funnyapp.exception.ImportException;
 import com.canhlabs.funnyapp.repo.VideoImportJobRepository;
 import com.canhlabs.funnyapp.repo.VideoSourceRepository;
 import com.canhlabs.funnyapp.service.VideoImportService;
-import com.canhlabs.funnyapp.utils.ImportUrlResolver;
 import com.canhlabs.funnyapp.utils.ImportUrlValidator;
 import com.canhlabs.funnyapp.utils.TitleSanitizer;
 import lombok.RequiredArgsConstructor;

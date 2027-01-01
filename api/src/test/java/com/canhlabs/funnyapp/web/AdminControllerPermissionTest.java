@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.web;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.dto.admin.AdminHlsStatusDto;
 import com.canhlabs.funnyapp.dto.admin.AdminStatsDto;
 import com.canhlabs.funnyapp.enums.HlsStatus;
@@ -117,7 +118,7 @@ class AdminControllerPermissionTest {
         // so SpEL @permissionServiceImpl resolves to the actual production code — not a mock.
         @Bean
         PermissionService permissionServiceImpl(FeatureFlagService featureFlagService) {
-            PermissionServiceImpl svc = new PermissionServiceImpl();
+            PermissionServiceImpl svc = new PermissionServiceImpl(TestCaches.factory());
             svc.injectFeatureFlagService(featureFlagService);
             return svc;
         }

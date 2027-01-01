@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.impl;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.enums.Permission;
 import com.canhlabs.funnyapp.service.FeatureFlagService;
 import com.canhlabs.funnyapp.utils.AppConstant;
@@ -25,7 +26,7 @@ class PermissionServiceImplTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        service = new PermissionServiceImpl();
+        service = new PermissionServiceImpl(TestCaches.factory());
         service.injectFeatureFlagService(featureFlagService);
         // default: flag ON so existing tests exercise the bitwise logic
         when(featureFlagService.isEnabled(eq(AppConstant.Flags.PERMISSION_ENFORCEMENT), anyBoolean()))
@@ -160,7 +161,7 @@ class PermissionServiceImplTest {
     void flagOff_cachedAndEverythingAllowed() {
         when(featureFlagService.isEnabled(eq(AppConstant.Flags.PERMISSION_ENFORCEMENT), anyBoolean()))
                 .thenReturn(false);
-        PermissionServiceImpl off = new PermissionServiceImpl();
+        PermissionServiceImpl off = new PermissionServiceImpl(TestCaches.factory());
         off.injectFeatureFlagService(featureFlagService);
 
         assertThat(off.hasPermission(0, Permission.ADMIN)).isTrue();

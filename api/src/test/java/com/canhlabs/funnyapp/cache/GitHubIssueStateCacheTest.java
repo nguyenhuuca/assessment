@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class GitHubIssueStateCacheTest {
 
-    private final GitHubIssueStateCache cache = new GitHubIssueStateCache();
+    private final GitHubIssueStateCache cache = new GitHubIssueStateCache(TestCaches.factory());
 
     @Test
     void storesOpenAndClosed() {

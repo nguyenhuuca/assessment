@@ -1,6 +1,9 @@
-package com.canhlabs.funnyapp.utils;
+package com.canhlabs.funnyapp.service.impl;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.enums.ImportPlatform;
+import com.canhlabs.funnyapp.utils.ImportUrlValidator;
+import com.canhlabs.funnyapp.utils.RedirectProbe;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -25,7 +28,7 @@ class ImportUrlResolverTest {
             probed.add(url);
             return Optional.ofNullable(redirects.get(url));
         };
-        return new ImportUrlResolver(new ImportUrlValidator(), probe);
+        return new ImportUrlResolver(new ImportUrlValidator(), probe, TestCaches.factory());
     }
 
     @Test
@@ -113,7 +116,7 @@ class ImportUrlResolverTest {
             }
             return Optional.of(REEL_REDIRECT);
         };
-        ImportUrlResolver r = new ImportUrlResolver(new ImportUrlValidator(), flaky);
+        ImportUrlResolver r = new ImportUrlResolver(new ImportUrlValidator(), flaky, TestCaches.factory());
 
         assertThat(r.resolve(SHARE)).isEmpty();
         assertThat(r.resolve(SHARE)).isPresent();
@@ -124,7 +127,7 @@ class ImportUrlResolverTest {
     void unavailableProbe_onFbWatch_keepsTheShortLink() {
         ImportUrlResolver r = new ImportUrlResolver(new ImportUrlValidator(), url -> {
             throw new RedirectProbe.Unavailable("io");
-        });
+        }, TestCaches.factory());
 
         assertThat(r.resolve("https://fb.watch/abcDEF_12").orElseThrow().normalizedUrl()).isEqualTo("https://fb.watch/abcDEF_12");
     }

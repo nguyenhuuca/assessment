@@ -2,11 +2,10 @@ package com.canhlabs.funnyapp.cache;
 
 import com.canhlabs.funnyapp.entity.User;
 import com.canhlabs.funnyapp.repo.UserRepo;
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
 import org.springframework.stereotype.Component;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
+import java.util.Optional;
 
 /**
  * Short-lived cache of {@code users.credentials_version} (userId -> version), used by the JWT filter to reject
@@ -20,13 +19,11 @@ public class CredentialsVersionCache {
     private static final int MAX_SIZE = 50_000;
 
     private final UserRepo userRepo;
-    private final Cache<Long, Integer> cache = CacheBuilder.newBuilder()
-            .expireAfterWrite(TTL_SECONDS, TimeUnit.SECONDS)
-            .maximumSize(MAX_SIZE)
-            .build();
+    private final AppCache<Long, Integer> cache;
 
-    public CredentialsVersionCache(UserRepo userRepo) {
+    public CredentialsVersionCache(UserRepo userRepo, AppCacheFactory cacheFactory) {
         this.userRepo = userRepo;
+        this.cache = cacheFactory.createCache(Duration.ofSeconds(TTL_SECONDS), MAX_SIZE);
     }
 
     /**
@@ -36,9 +33,9 @@ public class CredentialsVersionCache {
         if (userId == null) {
             return 0;
         }
-        Integer cached = cache.getIfPresent(userId);
-        if (cached != null) {
-            return cached;
+        Optional<Integer> cached = cache.get(userId);
+        if (cached.isPresent()) {
+            return cached.get();
         }
         User user = userRepo.findAllById(userId);
         int version = user != null ? user.getCredentialsVersion() : 0;

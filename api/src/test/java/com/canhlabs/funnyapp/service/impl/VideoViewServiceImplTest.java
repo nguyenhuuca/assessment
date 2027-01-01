@@ -52,6 +52,11 @@ class VideoViewServiceImplTest {
 
     /** Minimal AppCache over a ConcurrentHashMap (the Guava impl is package-private). */
     private static final class MapCache implements AppCache<String, Boolean> {
+        @Override
+        public long size() {
+            return asMap().size();
+        }
+
         private final ConcurrentHashMap<String, Boolean> map = new ConcurrentHashMap<>();
         @Override public void put(String k, Boolean v) { map.put(k, v); }
         @Override public Optional<Boolean> get(String k) { return Optional.ofNullable(map.get(k)); }

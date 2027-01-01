@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.aop;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +24,7 @@ class SlidingWindowRateLimiterTest {
 
     @BeforeEach
     void setUp() {
-        rateLimiter = new SlidingWindowRateLimiter();
+        rateLimiter = new SlidingWindowRateLimiter(TestCaches.factory());
     }
 
     @Test

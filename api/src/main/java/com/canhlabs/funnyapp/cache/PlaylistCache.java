@@ -1,15 +1,11 @@
 package com.canhlabs.funnyapp.cache;
 
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
-import com.google.common.util.concurrent.UncheckedExecutionException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Optional;
-import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
 
 /**
@@ -22,27 +18,17 @@ public class PlaylistCache {
 
     private static final int MAX_SIZE = 2000;
 
-    private final Cache<String, Optional<Path>> cache;
+    private final AppCache<String, Optional<Path>> cache;
 
-    public PlaylistCache(@Value("${app.cache.playlist-ttl:10m}") Duration ttl) {
-        this.cache = CacheBuilder.newBuilder()
-                .expireAfterWrite(ttl)
-                .maximumSize(MAX_SIZE)
-                .build();
+    public PlaylistCache(@Value("${app.cache.playlist-ttl:10m}") Duration ttl, AppCacheFactory cacheFactory) {
+        this.cache = cacheFactory.createCache(ttl, MAX_SIZE);
     }
 
     /**
      * @return the cached answer for the file id; concurrent misses load once. A throwing loader is not cached.
      */
     public Optional<Path> get(String fileId, Supplier<Optional<Path>> loader) {
-        try {
-            return cache.get(fileId, loader::get);
-        } catch (UncheckedExecutionException | ExecutionException e) {
-            if (e.getCause() instanceof RuntimeException re) {
-                throw re;
-            }
-            throw new IllegalStateException(e.getCause());
-        }
+        return cache.get(fileId, loader::get);
     }
 
     /** Drops every entry, after commit when a transaction is active. */

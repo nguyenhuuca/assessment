@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.impl;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.cache.PlaylistCache;
 import com.canhlabs.funnyapp.streaming.HlsStorage;
 import com.canhlabs.funnyapp.entity.VideoSource;
@@ -43,7 +44,7 @@ class HlsPlaybackServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new HlsPlaybackServiceImpl(repo, new HlsStorage(temp.resolve("hls")), flags,
-                new PlaylistCache(java.time.Duration.ofMinutes(10)));
+                new PlaylistCache(java.time.Duration.ofMinutes(10), TestCaches.factory()));
     }
 
     private void file(String fileId, String name) throws IOException {
@@ -131,7 +132,7 @@ class HlsPlaybackServiceImplTest {
 
     @Test
     void findPlaylist_afterInvalidateAll_reloads() throws IOException {
-        PlaylistCache cache = new PlaylistCache(java.time.Duration.ofMinutes(10));
+        PlaylistCache cache = new PlaylistCache(java.time.Duration.ofMinutes(10), TestCaches.factory());
         service = new HlsPlaybackServiceImpl(repo, new HlsStorage(temp.resolve("hls")), flags, cache);
         file("v1", "playlist.m3u8");
         video(HlsStatus.READY, VideoStatus.PUBLISHED, VideoVisibility.FEED);

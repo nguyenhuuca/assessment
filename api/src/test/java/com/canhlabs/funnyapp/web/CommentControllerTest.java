@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.web;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import org.springframework.http.HttpStatus;
 import com.canhlabs.funnyapp.exception.CustomException;
 import com.canhlabs.funnyapp.aop.RateLimitAspect;
@@ -62,7 +63,7 @@ class CommentControllerTest {
 
         @Bean
         SlidingWindowRateLimiter slidingWindowRateLimiter() {
-            return new SlidingWindowRateLimiter();
+            return new SlidingWindowRateLimiter(TestCaches.factory());
         }
 
         @Bean

@@ -1,16 +1,14 @@
 package com.canhlabs.funnyapp.cache;
 
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.Callable;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 
@@ -22,15 +20,14 @@ public class VideoCacheImpl implements VideoCache {
     private static final int CACHE_THRESHOLD = 5;
     static final long COUNTER_MAX_SIZE = 10_000;
     // keys are client-chosen (fileId_start_end), so the counter must be bounded
-    private final Cache<String, AtomicInteger> accessCounter = CacheBuilder.newBuilder()
-            .maximumSize(COUNTER_MAX_SIZE)
-            .expireAfterAccess(1, TimeUnit.HOURS)
-            .build();
+    private final AppCache<String, AtomicInteger> accessCounter;
     private final StatsCache statsCache;
 
-    public VideoCacheImpl(@Qualifier("videoCache") AppCache<String, byte[]> chunkCache, StatsCache statsCache) {
+    public VideoCacheImpl(@Qualifier("videoCache") AppCache<String, byte[]> chunkCache, StatsCache statsCache,
+                          AppCacheFactory cacheFactory) {
         this.chunkCache = chunkCache;
         this.statsCache = statsCache;
+        this.accessCounter = cacheFactory.createAccessExpiringCache(Duration.ofHours(1), COUNTER_MAX_SIZE);
     }
 
     private String makeKey(String fileId, long start, long end) {

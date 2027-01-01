@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.impl;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.utils.RedirectProbe;
 import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.admin.CreateVideoImportResultDto;
@@ -20,7 +21,6 @@ import com.canhlabs.funnyapp.repo.UserRepo;
 import com.canhlabs.funnyapp.repo.VideoImportJobRepository;
 import com.canhlabs.funnyapp.repo.VideoSuggestionRepository;
 import com.canhlabs.funnyapp.service.VideoImportService;
-import com.canhlabs.funnyapp.utils.ImportUrlResolver;
 import com.canhlabs.funnyapp.utils.ImportUrlValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -82,7 +82,7 @@ class VideoSuggestionServiceImplTest {
         props = new AppProperties();
         props.getVideoImport().setEnabled(true);
         service = new VideoSuggestionServiceImpl(repository, jobRepository, importService, importWorker,
-                new ImportUrlResolver(new ImportUrlValidator(), url -> Optional.empty()), userRepo, props, eventPublisher, transactionManager);
+                new ImportUrlResolver(new ImportUrlValidator(), url -> Optional.empty(), TestCaches.factory()), userRepo, props, eventPublisher, transactionManager);
         when(repository.saveAndFlush(any(VideoSuggestion.class))).thenAnswer(inv -> {
             VideoSuggestion s = inv.getArgument(0);
             s.setId(55L);
@@ -93,7 +93,7 @@ class VideoSuggestionServiceImplTest {
 
     private VideoSuggestionServiceImpl serviceWithProbe(RedirectProbe probe) {
         return new VideoSuggestionServiceImpl(repository, jobRepository, importService, importWorker,
-                new ImportUrlResolver(new ImportUrlValidator(), probe), userRepo, props, eventPublisher, transactionManager);
+                new ImportUrlResolver(new ImportUrlValidator(), probe, TestCaches.factory()), userRepo, props, eventPublisher, transactionManager);
     }
 
     private static VideoSuggestion pending(long id) {

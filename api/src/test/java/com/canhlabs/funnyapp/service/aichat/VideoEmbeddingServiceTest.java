@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.aichat;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.cache.FeedCache;
 import com.canhlabs.funnyapp.client.OpenAiClient;
 import com.canhlabs.funnyapp.config.AppProperties;
@@ -34,7 +35,7 @@ class VideoEmbeddingServiceTest {
     AiChatUsageRepository usage = mock(AiChatUsageRepository.class);
     OpenAiClient openAi = mock(OpenAiClient.class);
     AppProperties props = new AppProperties();
-    FeedCache feedCache = new FeedCache();
+    FeedCache feedCache = new FeedCache(TestCaches.factory());
     VideoSummaryService summaries = mock(VideoSummaryService.class);
     VideoEmbeddingService service;
 

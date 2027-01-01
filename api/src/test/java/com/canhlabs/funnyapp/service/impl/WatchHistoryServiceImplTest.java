@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.impl;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.cache.IncognitoCache;
 import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.watchhistory.WatchHistoryItemDto;
@@ -57,7 +58,7 @@ class WatchHistoryServiceImplTest {
     @BeforeEach
     void setUp() {
         props.getWatchHistory().setMaxEntries(500);
-        incognitoCache = new IncognitoCache();
+        incognitoCache = new IncognitoCache(TestCaches.factory());
         service = new WatchHistoryServiceImpl(repo, settingsRepo, props, incognitoCache);
     }
 

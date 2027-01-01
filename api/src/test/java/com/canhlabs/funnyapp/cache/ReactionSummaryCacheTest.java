@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ReactionSummaryCacheTest {
 
-    private final ReactionSummaryCache cache = new ReactionSummaryCache(Duration.ofSeconds(60));
+    private final ReactionSummaryCache cache = new ReactionSummaryCache(Duration.ofSeconds(60), TestCaches.factory());
 
     @Test
     void get_loadsOnceThenServesFromCache() {

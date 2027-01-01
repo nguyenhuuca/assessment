@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class PlaylistCacheTest {
 
-    private final PlaylistCache cache = new PlaylistCache(Duration.ofMinutes(10));
+    private final PlaylistCache cache = new PlaylistCache(Duration.ofMinutes(10), TestCaches.factory());
     private final AtomicInteger loads = new AtomicInteger();
 
     @Test

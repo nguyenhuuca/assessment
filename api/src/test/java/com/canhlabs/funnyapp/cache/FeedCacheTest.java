@@ -21,7 +21,7 @@ class FeedCacheTest {
 
     @BeforeEach
     void setUp() {
-        cache = new FeedCache();
+        cache = new FeedCache(TestCaches.factory());
         loads = new AtomicInteger();
     }
 
@@ -100,7 +100,7 @@ class FeedCacheTest {
 
     @org.junit.jupiter.api.Test
     void invalidate_runsRegisteredListeners() {
-        FeedCache feed = new FeedCache();
+        FeedCache feed = new FeedCache(TestCaches.factory());
         java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
         feed.onInvalidate(calls::incrementAndGet);
 

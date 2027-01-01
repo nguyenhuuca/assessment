@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.impl;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.cache.GitHubIssueStateCache;
 import com.canhlabs.funnyapp.client.GitHubIssueClient;
 import com.canhlabs.funnyapp.client.GitHubIssueClient.CreatedIssue;
@@ -63,7 +64,7 @@ class ReportServiceImplTest {
     @Mock UserRepo userRepo;
     @Mock GitHubIssueClient client;
 
-    GitHubIssueStateCache cache = new GitHubIssueStateCache();
+    GitHubIssueStateCache cache = new GitHubIssueStateCache(TestCaches.factory());
     ReportServiceImpl service;
     User admin;
     User superAdmin;

@@ -1,14 +1,13 @@
 package com.canhlabs.funnyapp.aop;
 
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
+import com.canhlabs.funnyapp.cache.AppCache;
+import com.canhlabs.funnyapp.cache.AppCacheFactory;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 
 @Component
@@ -22,15 +21,12 @@ public class SlidingWindowRateLimiter {
         final Deque<Long> timestamps = new ArrayDeque<>();
     }
 
-    private final Cache<String, Window> requestCache;
+    private final AppCache<String, Window> requestCache;
 
-    public SlidingWindowRateLimiter() {
+    public SlidingWindowRateLimiter(AppCacheFactory cacheFactory) {
         // The 1 h idle expiry must stay >= the largest windowInSeconds of any @RateLimited
         // (today 3600 s in AdminReportController), or a window could be forgotten mid-way.
-        this.requestCache = CacheBuilder.newBuilder()
-                .maximumSize(MAX_KEYS)
-                .expireAfterAccess(1, TimeUnit.HOURS)
-                .build();
+        this.requestCache = cacheFactory.createAccessExpiringCache(Duration.ofHours(1), MAX_KEYS);
     }
 
     long cacheSize() {
@@ -61,12 +57,7 @@ public class SlidingWindowRateLimiter {
         String key = buildKey(clientKey, apiKey);
         long now = Instant.now().toEpochMilli();
 
-        Window window;
-        try {
-            window = requestCache.get(key, Window::new);
-        } catch (ExecutionException e) {
-            throw new IllegalStateException("Rate limiter cache failure", e);
-        }
+        Window window = requestCache.get(key, Window::new);
 
         window.lock.lock();
         try {

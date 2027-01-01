@@ -35,7 +35,7 @@ class VideoCacheImplTest {
 
     @BeforeEach
     void setUp() {
-        videoCache = new VideoCacheImpl(chunkCache, statsCache);
+        videoCache = new VideoCacheImpl(chunkCache, statsCache, TestCaches.factory());
     }
 
     // ── key format ────────────────────────────────────────────────────────────

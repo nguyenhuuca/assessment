@@ -2,8 +2,6 @@ package com.canhlabs.funnyapp.cache;
 
 import com.canhlabs.funnyapp.dto.collection.CollectionDto;
 import com.canhlabs.funnyapp.dto.video.VideoDto;
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
@@ -25,18 +23,19 @@ public class CollectionCache {
     private static final String PUBLIC_KEY = "public";
     private static final int MAX_VIDEO_PAGES = 2000;
 
-    private final Cache<String, List<CollectionDto>> publicList;
-    private final Cache<String, Page<VideoDto>> videoPages;
+    private final AppCache<String, List<CollectionDto>> publicList;
+    private final AppCache<String, Page<VideoDto>> videoPages;
 
-    public CollectionCache(@Value("${app.cache.collections-ttl:10m}") Duration ttl, FeedCache feedCache) {
-        this.publicList = CacheBuilder.newBuilder().expireAfterWrite(ttl).maximumSize(1).build();
-        this.videoPages = CacheBuilder.newBuilder().expireAfterWrite(ttl).maximumSize(MAX_VIDEO_PAGES).build();
+    public CollectionCache(@Value("${app.cache.collections-ttl:10m}") Duration ttl, FeedCache feedCache,
+                           AppCacheFactory cacheFactory) {
+        this.publicList = cacheFactory.createCache(ttl, 1);
+        this.videoPages = cacheFactory.createCache(ttl, MAX_VIDEO_PAGES);
         // FeedCache already runs its listeners after commit
         feedCache.onInvalidate(this::clear);
     }
 
     public Optional<List<CollectionDto>> publicList() {
-        return Optional.ofNullable(publicList.getIfPresent(PUBLIC_KEY));
+        return publicList.get(PUBLIC_KEY);
     }
 
     public void putPublicList(List<CollectionDto> list) {
@@ -44,7 +43,7 @@ public class CollectionCache {
     }
 
     public Optional<Page<VideoDto>> videoPage(String key) {
-        return Optional.ofNullable(videoPages.getIfPresent(key));
+        return videoPages.get(key);
     }
 
     /** Only call for a PUBLIC collection: the page is served to anyone. */

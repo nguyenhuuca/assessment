@@ -1,13 +1,9 @@
 package com.canhlabs.funnyapp.cache;
 
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
-import com.google.common.util.concurrent.UncheckedExecutionException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
-import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
 
 /**
@@ -24,27 +20,17 @@ public class ReactionSummaryCache {
     public record Summary(boolean exists, long likeCount, long dislikeCount) {
     }
 
-    private final Cache<Long, Summary> cache;
+    private final AppCache<Long, Summary> cache;
 
-    public ReactionSummaryCache(@Value("${app.cache.reaction-ttl:60s}") Duration ttl) {
-        this.cache = CacheBuilder.newBuilder()
-                .expireAfterWrite(ttl)
-                .maximumSize(MAX_SIZE)
-                .build();
+    public ReactionSummaryCache(@Value("${app.cache.reaction-ttl:60s}") Duration ttl, AppCacheFactory cacheFactory) {
+        this.cache = cacheFactory.createCache(ttl, MAX_SIZE);
     }
 
     /**
      * @return the cached summary; concurrent misses load once. A throwing loader is not cached.
      */
     public Summary get(Long videoId, Supplier<Summary> loader) {
-        try {
-            return cache.get(videoId, loader::get);
-        } catch (UncheckedExecutionException | ExecutionException e) {
-            if (e.getCause() instanceof RuntimeException re) {
-                throw re;
-            }
-            throw new IllegalStateException(e.getCause());
-        }
+        return cache.get(videoId, loader::get);
     }
 
     /** Drops one video, after commit when a transaction is active. */

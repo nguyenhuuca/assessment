@@ -191,6 +191,22 @@ class GuavaAppCacheTest {
         assertThrows(RuntimeException.class, () -> cache.get("rteKey", failingLoader));
     }
 
+    @Test
+    void getWithLoader_runtimeExceptionPropagatesAsIs_checkedIsWrappedOnce() {
+        GuavaAppCache<String, String> cache = new GuavaAppCache<>(10, 100);
+        IllegalArgumentException unchecked = new IllegalArgumentException("boom");
+        Exception checked = new Exception("disk");
+
+        assertSame(unchecked, assertThrows(RuntimeException.class, () -> cache.get("a", () -> {
+            throw unchecked;
+        })));
+        RuntimeException wrapped = assertThrows(IllegalStateException.class, () -> cache.get("b", () -> {
+            throw checked;
+        }));
+        assertSame(checked, wrapped.getCause());
+        assertEquals(0, cache.size());
+    }
+
     // ---- TTL expiry ----
 
     @Test

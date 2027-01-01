@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.web;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.dto.admin.CreateVideoImportRequest;
 import com.canhlabs.funnyapp.dto.admin.CreateVideoImportResultDto;
 import com.canhlabs.funnyapp.dto.admin.ImportPreviewDto;
@@ -94,7 +95,7 @@ class AdminVideoImportControllerTest {
 
         @Bean
         PermissionService permissionServiceImpl(FeatureFlagService featureFlagService) {
-            PermissionServiceImpl svc = new PermissionServiceImpl();
+            PermissionServiceImpl svc = new PermissionServiceImpl(TestCaches.factory());
             svc.injectFeatureFlagService(featureFlagService);
             return svc;
         }

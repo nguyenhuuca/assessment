@@ -18,7 +18,7 @@ class IncognitoCacheTest {
 
     @BeforeEach
     void setUp() {
-        cache = new IncognitoCache();
+        cache = new IncognitoCache(TestCaches.factory());
         loads = new AtomicInteger();
     }
 

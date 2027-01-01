@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.web;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
 import com.canhlabs.funnyapp.enums.Permission;
 import com.canhlabs.funnyapp.enums.UserRole;
@@ -80,7 +81,7 @@ class AdminAiChatControllerPermissionTest {
 
         @Bean
         PermissionService permissionServiceImpl(FeatureFlagService featureFlagService) {
-            PermissionServiceImpl svc = new PermissionServiceImpl();
+            PermissionServiceImpl svc = new PermissionServiceImpl(TestCaches.factory());
             svc.injectFeatureFlagService(featureFlagService);
             return svc;
         }

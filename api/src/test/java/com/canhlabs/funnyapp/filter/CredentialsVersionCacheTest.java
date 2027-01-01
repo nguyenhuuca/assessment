@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.filter;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.cache.CredentialsVersionCache;
 import com.canhlabs.funnyapp.entity.User;
 import com.canhlabs.funnyapp.repo.UserRepo;
@@ -23,7 +24,7 @@ class CredentialsVersionCacheTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        cache = new CredentialsVersionCache(userRepo);
+        cache = new CredentialsVersionCache(userRepo, TestCaches.factory());
     }
 
     @Test

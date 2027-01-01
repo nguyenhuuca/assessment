@@ -1,9 +1,11 @@
 package com.canhlabs.funnyapp.cache;
 
+import com.google.common.base.Ticker;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
-import lombok.extern.slf4j.Slf4j;
+import com.google.common.util.concurrent.UncheckedExecutionException;
 
+import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.Callable;
@@ -17,16 +19,34 @@ import java.util.concurrent.TimeUnit;
  * @param <K> Type of keys maintained by this cache
  * @param <V> Type of mapped values
  */
-@Slf4j
 class GuavaAppCache<K, V> implements AppCache<K, V> {
 
     private final Cache<K, V> cache;
 
     public GuavaAppCache(long ttlMinutes, long maxSize) {
-        this.cache = CacheBuilder.newBuilder()
-                .expireAfterWrite(ttlMinutes, TimeUnit.MINUTES)
+        this(Duration.ofMinutes(ttlMinutes), maxSize, Ticker.systemTicker());
+    }
+
+    /** Entries expire {@code ttl} after write. */
+    GuavaAppCache(Duration ttl, long maxSize, Ticker ticker) {
+        this(CacheBuilder.newBuilder()
+                .expireAfterWrite(ttl)
                 .maximumSize(maxSize)
-                .build();
+                .ticker(ticker)
+                .build());
+    }
+
+    private GuavaAppCache(Cache<K, V> cache) {
+        this.cache = cache;
+    }
+
+    /** Entries expire {@code idle} after the last read or write. */
+    static <K, V> GuavaAppCache<K, V> accessExpiring(Duration idle, long maxSize, Ticker ticker) {
+        return new GuavaAppCache<>(CacheBuilder.newBuilder()
+                .expireAfterAccess(idle)
+                .maximumSize(maxSize)
+                .ticker(ticker)
+                .<K, V>build());
     }
 
     // ✅ Constructor theo RAM (maximumWeight, bytes)
@@ -81,10 +101,17 @@ class GuavaAppCache<K, V> implements AppCache<K, V> {
     public V get(K key, Callable<? extends V> loader) {
         try {
             return cache.get(key, loader);
-        } catch (ExecutionException e) {
-            log.error("Error getting value from cache for key: {}", key, e);
-            throw new RuntimeException(e);
+        } catch (UncheckedExecutionException | ExecutionException e) {
+            if (e.getCause() instanceof RuntimeException re) {
+                throw re;
+            }
+            throw new IllegalStateException(e.getCause());
         }
+    }
+
+    @Override
+    public long size() {
+        return cache.size();
     }
 
     @Override

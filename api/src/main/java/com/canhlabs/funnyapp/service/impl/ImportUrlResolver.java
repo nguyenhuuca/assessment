@@ -1,16 +1,15 @@
-package com.canhlabs.funnyapp.utils;
+package com.canhlabs.funnyapp.service.impl;
 
+import com.canhlabs.funnyapp.cache.AppCache;
+import com.canhlabs.funnyapp.cache.AppCacheFactory;
 import com.canhlabs.funnyapp.enums.ImportPlatform;
+import com.canhlabs.funnyapp.utils.ImportUrlValidator;
 import com.canhlabs.funnyapp.utils.ImportUrlValidator.ImportUrl;
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
-import com.google.common.util.concurrent.UncheckedExecutionException;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.canhlabs.funnyapp.utils.RedirectProbe;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 import java.util.Optional;
-import java.util.concurrent.ExecutionException;
 
 /**
  * {@link ImportUrlValidator#parse} plus Facebook short links: {@code facebook.com/share/v|r/<token>} and
@@ -27,20 +26,12 @@ public class ImportUrlResolver {
     private final ImportUrlValidator validator;
     private final RedirectProbe redirectProbe;
     /** short link → expanded URL; empty = Facebook did not redirect to an allowed video. */
-    private final Cache<String, Optional<ImportUrl>> expansions;
+    private final AppCache<String, Optional<ImportUrl>> expansions;
 
-    @Autowired
-    public ImportUrlResolver(ImportUrlValidator validator, RedirectProbe redirectProbe) {
-        this(validator, redirectProbe, CacheBuilder.newBuilder()
-                .expireAfterWrite(CACHE_TTL)
-                .maximumSize(CACHE_SIZE)
-                .build());
-    }
-
-    ImportUrlResolver(ImportUrlValidator validator, RedirectProbe redirectProbe, Cache<String, Optional<ImportUrl>> expansions) {
+    public ImportUrlResolver(ImportUrlValidator validator, RedirectProbe redirectProbe, AppCacheFactory cacheFactory) {
         this.validator = validator;
         this.redirectProbe = redirectProbe;
-        this.expansions = expansions;
+        this.expansions = cacheFactory.createCache(CACHE_TTL, CACHE_SIZE);
     }
 
     public Optional<ImportUrl> resolve(String raw) {
@@ -56,12 +47,12 @@ public class ImportUrlResolver {
 
     private Optional<ImportUrl> expand(String shortLink) {
         try {
-            // Guava loads a key once even under concurrent submits of the same link
+            // the cache loads a key once even under concurrent submits of the same link
             return expansions.get(shortLink, () -> redirectProbe.location(shortLink)
                     .flatMap(validator::parse)
                     .filter(u -> u.platform() == ImportPlatform.FACEBOOK
                             && validator.expandableShortLink(u.normalizedUrl()).isEmpty()));
-        } catch (ExecutionException | UncheckedExecutionException e) {
+        } catch (RuntimeException e) {
             // RedirectProbe.Unavailable (busy / timeout): not cached, the next submit probes again
             return Optional.empty();
         }

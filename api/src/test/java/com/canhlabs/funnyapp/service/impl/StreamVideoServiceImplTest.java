@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.impl;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.enums.VideoStatus;
 import com.canhlabs.funnyapp.enums.VideoVisibility;
 import com.canhlabs.funnyapp.cache.FeedCache;
@@ -61,7 +62,7 @@ class StreamVideoServiceImplTest {
         streamVideoService.injectChatGptService(chatGptService);
         streamVideoService.injectVideoCacheStore(videoCache);
         streamVideoService.injectHlsPlaybackService(hlsPlaybackService);
-        streamVideoService.injectFeedCache(new FeedCache());
+        streamVideoService.injectFeedCache(new FeedCache(TestCaches.factory()));
         streamVideoService.injectVideoCategoryService(videoCategoryService);
     }
 

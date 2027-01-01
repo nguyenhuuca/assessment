@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.web;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.dto.admin.DriveSyncListingDto;
 import com.canhlabs.funnyapp.dto.admin.DriveSyncRunDto;
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
@@ -85,7 +86,7 @@ class AdminDriveSyncControllerPermissionTest {
 
         @Bean
         PermissionService permissionServiceImpl(FeatureFlagService featureFlagService) {
-            PermissionServiceImpl svc = new PermissionServiceImpl();
+            PermissionServiceImpl svc = new PermissionServiceImpl(TestCaches.factory());
             svc.injectFeatureFlagService(featureFlagService);
             return svc;
         }

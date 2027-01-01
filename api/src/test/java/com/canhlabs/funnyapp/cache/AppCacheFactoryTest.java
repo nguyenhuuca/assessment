@@ -1,10 +1,13 @@
 package com.canhlabs.funnyapp.cache;
 
+import com.google.common.base.Ticker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -91,6 +94,72 @@ class AppCacheFactoryTest {
         assertThatThrownBy(() -> factory.createCacheByWeight(10L, 150_000_000L))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("hazelcast");
+    }
+
+    // ── Duration-based expiry (fake clock) ───────────────────────────────────
+
+    private static final class FakeTicker extends Ticker {
+        private long nanos;
+
+        @Override
+        public long read() {
+            return nanos;
+        }
+
+        void advance(Duration by) {
+            nanos += by.toNanos();
+        }
+    }
+
+    private final FakeTicker ticker = new FakeTicker();
+
+    private AppCacheFactory tickingFactory() {
+        when(cacheProperties.getType()).thenReturn("guava");
+        return new AppCacheFactory(cacheProperties, ticker);
+    }
+
+    @Test
+    void createCacheWithDuration_expiresAfterWriteEvenWhenRead() {
+        AppCache<String, String> cache = tickingFactory().createCache(Duration.ofSeconds(15), 10L);
+        cache.put("k", "v");
+
+        ticker.advance(Duration.ofSeconds(14));
+        assertThat(cache.get("k")).contains("v");
+
+        ticker.advance(Duration.ofSeconds(1));
+        assertThat(cache.get("k")).isEmpty();
+    }
+
+    @Test
+    void createAccessExpiringCache_readRefreshesTheIdleTime() {
+        AppCache<String, String> cache = tickingFactory().createAccessExpiringCache(Duration.ofHours(1), 10L);
+        cache.put("k", "v");
+
+        ticker.advance(Duration.ofMinutes(59));
+        assertThat(cache.get("k")).contains("v");
+        ticker.advance(Duration.ofMinutes(59));
+        assertThat(cache.get("k")).contains("v");
+
+        ticker.advance(Duration.ofHours(1));
+        assertThat(cache.get("k")).isEmpty();
+    }
+
+    @Test
+    void createCacheWithDuration_boundsTheNumberOfEntries() {
+        AppCache<Integer, Integer> cache = tickingFactory().createCache(Duration.ofMinutes(1), 1L);
+        cache.put(1, 1);
+        cache.put(2, 2);
+
+        assertThat(cache.size()).isEqualTo(1);
+    }
+
+    @Test
+    void createAccessExpiringCache_unknownType_throwsIllegalArgumentException() {
+        when(cacheProperties.getType()).thenReturn("redis");
+
+        assertThatThrownBy(() -> factory.createAccessExpiringCache(Duration.ofHours(1), 10L))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("redis");
     }
 
     // ── functional smoke – returned cache is actually usable ─────────────────

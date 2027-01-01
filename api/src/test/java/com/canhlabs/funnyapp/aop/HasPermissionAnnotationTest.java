@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.aop;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.config.AppUserDetails;
 import com.canhlabs.funnyapp.entity.User;
 import com.canhlabs.funnyapp.enums.Permission;
@@ -31,7 +32,7 @@ class HasPermissionAnnotationTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        permissionService = new PermissionServiceImpl();
+        permissionService = new PermissionServiceImpl(TestCaches.factory());
         permissionService.injectFeatureFlagService(featureFlagService);
         // flag ON so all tests exercise real bitwise logic
         when(featureFlagService.isEnabled(eq(AppConstant.Flags.PERMISSION_ENFORCEMENT), anyBoolean()))

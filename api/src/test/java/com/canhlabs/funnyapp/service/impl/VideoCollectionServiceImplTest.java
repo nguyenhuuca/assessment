@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.impl;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.dto.collection.CollectionDto;
 import com.canhlabs.funnyapp.dto.collection.CollectionRequest;
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
@@ -71,8 +72,8 @@ class VideoCollectionServiceImplTest {
     @Mock UserRepo userRepo;
     @Mock HlsPlaybackService hlsPlaybackService;
     @Mock PlatformTransactionManager transactionManager;
-    final FeedCache feedCache = new FeedCache();
-    @Spy CollectionCache collectionCache = new CollectionCache(Duration.ofMinutes(10), feedCache);
+    final FeedCache feedCache = new FeedCache(TestCaches.factory());
+    @Spy CollectionCache collectionCache = new CollectionCache(Duration.ofMinutes(10), feedCache, TestCaches.factory());
     @InjectMocks VideoCollectionServiceImpl service;
 
     @BeforeEach

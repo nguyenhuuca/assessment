@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.web;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.aop.RateLimitAspect;
 import com.canhlabs.funnyapp.aop.SlidingWindowRateLimiter;
 import com.canhlabs.funnyapp.config.I18nConfig;
@@ -60,7 +61,7 @@ class I18nErrorWebMvcTest {
 
         @Bean
         SlidingWindowRateLimiter slidingWindowRateLimiter() {
-            return new SlidingWindowRateLimiter();
+            return new SlidingWindowRateLimiter(TestCaches.factory());
         }
 
         @Bean

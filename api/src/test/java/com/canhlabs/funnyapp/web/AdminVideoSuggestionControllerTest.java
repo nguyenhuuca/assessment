@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.web;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.config.I18nConfig;
 import com.canhlabs.funnyapp.dto.suggestion.SuggestionDto;
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
@@ -96,7 +97,7 @@ class AdminVideoSuggestionControllerTest {
 
         @Bean
         PermissionService permissionServiceImpl(FeatureFlagService featureFlagService) {
-            PermissionServiceImpl svc = new PermissionServiceImpl();
+            PermissionServiceImpl svc = new PermissionServiceImpl(TestCaches.factory());
             svc.injectFeatureFlagService(featureFlagService);
             return svc;
         }

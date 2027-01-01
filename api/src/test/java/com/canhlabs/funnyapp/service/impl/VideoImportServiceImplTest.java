@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.impl;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.client.VideoMetadata;
 import com.canhlabs.funnyapp.client.YtDlpClient;
 import com.canhlabs.funnyapp.config.AppProperties;
@@ -16,7 +17,6 @@ import com.canhlabs.funnyapp.exception.ImportErrorCode;
 import com.canhlabs.funnyapp.exception.ImportException;
 import com.canhlabs.funnyapp.repo.VideoImportJobRepository;
 import com.canhlabs.funnyapp.repo.VideoSourceRepository;
-import com.canhlabs.funnyapp.utils.ImportUrlResolver;
 import com.canhlabs.funnyapp.utils.ImportUrlValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -72,7 +72,7 @@ class VideoImportServiceImplTest {
     void setUp() {
         props = new AppProperties();
         props.getVideoImport().setEnabled(true);
-        service = new VideoImportServiceImpl(jobRepository, videoSourceRepository, new ImportUrlResolver(new ImportUrlValidator(), url -> Optional.empty()),
+        service = new VideoImportServiceImpl(jobRepository, videoSourceRepository, new ImportUrlResolver(new ImportUrlValidator(), url -> Optional.empty(), TestCaches.factory()),
                 ytDlpClient, worker, props);
         when(jobRepository.save(any(VideoImportJob.class))).thenAnswer(inv -> {
             VideoImportJob j = inv.getArgument(0);
@@ -143,7 +143,8 @@ class VideoImportServiceImplTest {
     private VideoImportServiceImpl serviceResolvingShareLinks() {
         return new VideoImportServiceImpl(jobRepository, videoSourceRepository,
                 new ImportUrlResolver(new ImportUrlValidator(),
-                        url -> FB_SHARE.equals(url) ? Optional.of(FB_REEL + "/?rdid=x") : Optional.empty()),
+                        url -> FB_SHARE.equals(url) ? Optional.of(FB_REEL + "/?rdid=x") : Optional.empty(),
+                        TestCaches.factory()),
                 ytDlpClient, worker, props);
     }
 

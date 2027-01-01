@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.web;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.aop.RateLimitAspect;
 import com.canhlabs.funnyapp.aop.SlidingWindowRateLimiter;
 import com.canhlabs.funnyapp.dto.auth.JwtVerificationResultDto;
@@ -68,7 +69,7 @@ class VideoReactionControllerTest {
 
         @Bean
         SlidingWindowRateLimiter slidingWindowRateLimiter() {
-            return new SlidingWindowRateLimiter();
+            return new SlidingWindowRateLimiter(TestCaches.factory());
         }
 
         @Bean

@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.impl;
 
+import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.enums.VideoStatus;
 import com.canhlabs.funnyapp.enums.VideoVisibility;
 import com.canhlabs.funnyapp.dto.reaction.ReactionSummaryDto;
@@ -52,7 +53,7 @@ class VideoReactionServiceImplTest {
     @Mock
     private PlatformTransactionManager txManager;
 
-    private final ReactionSummaryCache cache = new ReactionSummaryCache(Duration.ofSeconds(60));
+    private final ReactionSummaryCache cache = new ReactionSummaryCache(Duration.ofSeconds(60), TestCaches.factory());
     private VideoReactionServiceImpl service;
 
     @BeforeEach
