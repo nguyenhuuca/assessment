@@ -990,3 +990,7 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 ## Fix: fresh-DB Liquibase bootstrap (2026-12-28, lite, no plan file)
 - [x] **MIG-1** `00-pre-liquibase-baseline.sql` (users, share_links; precondition MARK_RAN on existing DBs) + rename misnamed `202504300001/2-*` → `202604300001/2-*` (ran 2026-04-30); `api/CLAUDE.md` DB setup. Checked: empty DB boots (60 changesets, schema = prod); prod copy with renamed `databasechangelog.filename` boots (baseline MARK_RAN); without it boot fails — `2ac3744c`
 - [x] **MIG-2** Prod: `UPDATE databasechangelog SET filename` for the 2 renamed files BEFORE push; then push, CI, prod boot check — done 2026-12-28: 2 rows renamed, CI green after a SonarCloud 502 rerun, prod UP, baseline MARK_RAN, 0 errors
+
+## Refactor: all caches through AppCacheFactory (2027-01-01, lite, no plan file)
+- [~] **CF-1** `AppCacheFactory`: `Duration` TTL + expire-after-access variants; move 10 direct Guava caches (Collection, CredentialsVersion, Feed, GitHubIssueState, Incognito, Playlist, ReactionSummary, SlidingWindowRateLimiter, PermissionService, ImportUrlResolver) to `AppCache`; behavior unchanged
+- [ ] **CF-2** Guard test: no `CacheBuilder` outside `GuavaAppCache`; `tech-strategy.md` rule "new caches via AppCacheFactory"
