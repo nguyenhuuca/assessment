@@ -992,5 +992,5 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 - [x] **MIG-2** Prod: `UPDATE databasechangelog SET filename` for the 2 renamed files BEFORE push; then push, CI, prod boot check — done 2026-12-28: 2 rows renamed, CI green after a SonarCloud 502 rerun, prod UP, baseline MARK_RAN, 0 errors
 
 ## Refactor: all caches through AppCacheFactory (2027-01-01, lite, no plan file)
-- [~] **CF-1** `AppCacheFactory`: `Duration` TTL + expire-after-access variants; move 10 direct Guava caches (Collection, CredentialsVersion, Feed, GitHubIssueState, Incognito, Playlist, ReactionSummary, SlidingWindowRateLimiter, PermissionService, ImportUrlResolver) to `AppCache`; behavior unchanged
-- [ ] **CF-2** Guard test: no `CacheBuilder` outside `GuavaAppCache`; `tech-strategy.md` rule "new caches via AppCacheFactory"
+- [x] **CF-1** `AppCacheFactory`: `Duration` TTL + expire-after-access variants; move 10 direct Guava caches (Collection, CredentialsVersion, Feed, GitHubIssueState, Incognito, Playlist, ReactionSummary, SlidingWindowRateLimiter, PermissionService, ImportUrlResolver) to `AppCache`; behavior unchanged — `55470fa6` (+ VideoCacheImpl.accessCounter; ImportUrlResolver moved to service/impl to avoid a package cycle; `AppCache.size()`)
+- [x] **CF-2** Guard test: no `CacheBuilder` outside `GuavaAppCache`; `tech-strategy.md` rule "new caches via AppCacheFactory" — `c8128bb7`; clean verify 2767 tests, LINE 96.58%; app boots on empty DB
