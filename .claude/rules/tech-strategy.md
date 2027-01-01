@@ -70,6 +70,8 @@ This is the **SINGLE SOURCE OF TRUTH** for technology choices.
 | Future Cache | Redis (for horizontal scaling) |
 | Vector Search | pgvector extension in the same PostgreSQL (image `pgvector/pgvector:pg17-bookworm`), side table + HNSW cosine (ADR-0044); no separate vector database |
 
+New caches are created through `AppCacheFactory` (`AppCache` interface); no direct Guava `CacheBuilder` outside `GuavaAppCache` (guard test).
+
 **Cache Types:**
 - `VideoCacheImpl`: Video chunk caching
 - `ChunkIndexCacheImpl`: Chunk metadata caching
