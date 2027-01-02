@@ -10889,12 +10889,12 @@ Handoff to: Builder
 </tr>
 </tbody>
 </table>
-<div class="highlight"><pre><span></span><code>- only fields that are sent change;
-- `zone: ""` clears it to NULL;
-- an empty body gives 400 `error.job.emptyUpdate`;
-- `cron` longer than 64 characters gives 400 `error.job.invalidCron`.
-
-Run-now goes through `TaskScheduler.schedule(task, Instant.now())` and returns 202 when started. It works on a disabled job (a manual run), and returns 409 `error.job.running` when the guard is held; `nextRunAt` is null when disabled. `@WebMvcTest` permission test: an ADMIN gets 200 on GET and 403 on PATCH/POST, and a SUPER_ADMIN gets 200/202. `mvn verify` is green with coverage ≥ `api/.coverage-threshold` | DJ-2 |
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>- only fields that are sent change;
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>- `zone: ""` clears it to NULL;
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>- an empty body gives 400 `error.job.emptyUpdate`;
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>- `cron` longer than 64 characters gives 400 `error.job.invalidCron`.
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>Run-now goes through `TaskScheduler.schedule(task, Instant.now())` and returns 202 when started. It works on a disabled job (a manual run), and returns 409 `error.job.running` when the guard is held; `nextRunAt` is null when disabled. `@WebMvcTest` permission test: an ADMIN gets 200 on GET and 403 on PATCH/POST, and a SUPER_ADMIN gets 200/202. `mvn verify` is green with coverage ≥ `api/.coverage-threshold` | DJ-2 |
 </code></pre></div>
 <p>| <strong>DJ-4</strong> | FE <code>api/admin.js</code> (<code>getJobs</code>, <code>updateJob</code>, <code>runJob</code>) + hooks <code>useAdminJobs</code>, <code>useUpdateJob</code>, <code>useRunJob</code> (key <code>['admin','jobs']</code>, mutations invalidate it) | <code>admin.test.js</code>: correct URL/method/body for each call. The hook test shows a mutation success invalidates <code>['admin','jobs']</code> | DJ-3 (API contract) |
 | <strong>DJ-5</strong> | FE <code>components/admin/AdminJobsTab.jsx</code> + <code>SCHEDULED_JOBS</code> in <code>TABS</code>/<code>TAB_QUERY</code>/switch of <code>AdminView.jsx</code> + <code>tabs.SCHEDULED_JOBS</code> and <code>jobs.*</code> keys in en/vi <code>admin.json</code> | Tests (vi + en): the table shows name, description, cron, zone, enabled, next run, last run/result. ADMIN sees read-only (no input or buttons). SUPER_ADMIN can toggle enabled, edit cron (save → <code>updateJob</code> with the new value) and click "Run now" (button disabled while running/pending). A server error key is shown translated. <code>npm run test</code> and <code>npm run lint</code> are green | DJ-4 |</p>
