@@ -996,6 +996,6 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 - [x] **CF-2** Guard test: no `CacheBuilder` outside `GuavaAppCache`; `tech-strategy.md` rule "new caches via AppCacheFactory" — `c8128bb7`; clean verify 2767 tests, LINE 96.58%; app boots on empty DB
 
 ## Refactor: maintainability follow-ups (2027-01-02, from the BE architecture review, lite)
-- [~] **MT-1** Package-by-feature: split `service/impl` (60 files) and the flat `service/*.java` interfaces into `service/<feature>/` (interface + impl together, like `service/aichat`); update CLAUDE.md/tech-strategy convention
-- [ ] **MT-2** Split `AiChatServiceImpl` (18 dependencies) and `AppProperties` (308 lines) into per-feature config classes (after MT-1)
+- [x] **MT-1** Package-by-feature: split `service/impl` (60 files) and the flat `service/*.java` interfaces into `service/<feature>/` (interface + impl together, like `service/aichat`); update CLAUDE.md/tech-strategy convention — `06a819d7` (13 feature packages; cycle-forced moves to `support`: Converter, BulkResultCollector, ChatGptService, VideoAccessService)
+- [~] **MT-2** Split `AiChatServiceImpl` (18 dependencies) and `AppProperties` (308 lines) into per-feature config classes (after MT-1)
 - [~] **MT-3** Server-only config into repo `infra/` (nginx, startServer/stopServer, JVM flags), sensitive values masked; systemd unit so app + DB start after reboot

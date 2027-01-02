@@ -203,8 +203,8 @@ public void doSomething() {
 | File | Vai trò |
 |---|---|
 | `service/FeatureFlagService.java` | Service interface |
-| `service/impl/FeatureFlagServiceImpl.java` | Tích hợp Harness CfClient |
-| `service/impl/PermissionServiceImpl.java` | Consumer: permission enforcement gate |
+| `service/user/FeatureFlagServiceImpl.java` | Tích hợp Harness CfClient |
+| `service/user/PermissionServiceImpl.java` | Consumer: permission enforcement gate |
 | `utils/AppConstant.java` → inner class `Flags` | Tập trung khai báo tên flag |
 | `aop/HasPermission.java` | Annotation `@HasPermission` cho endpoints |
 | `filter/WebSecurityConfig.java` | Spring Security + SpEL expression handler |

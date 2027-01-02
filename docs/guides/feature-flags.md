@@ -203,8 +203,8 @@ public void doSomething() {
 | File | Role |
 |---|---|
 | `service/FeatureFlagService.java` | Service interface |
-| `service/impl/FeatureFlagServiceImpl.java` | Harness CfClient integration |
-| `service/impl/PermissionServiceImpl.java` | Consumer: permission enforcement gate |
+| `service/user/FeatureFlagServiceImpl.java` | Harness CfClient integration |
+| `service/user/PermissionServiceImpl.java` | Consumer: permission enforcement gate |
 | `utils/AppConstant.java` → inner class `Flags` | Centralized flag name constants |
 | `aop/HasPermission.java` | `@HasPermission` annotation for endpoints |
 | `filter/WebSecurityConfig.java` | Spring Security + SpEL expression handler |
