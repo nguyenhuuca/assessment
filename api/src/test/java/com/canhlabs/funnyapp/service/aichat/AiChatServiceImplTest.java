@@ -762,13 +762,13 @@ class AiChatServiceImplTest {
     }
 
     @Test
-    void help_adminGetsSearchHelpPlusTenAnalyticsTools() {
+    void help_adminGetsSearchHelpPlusElevenAnalyticsTools() {
         aiChatProps.setHelpEnabled(true);
         rounds(new Object[]{"hi\n<<VIDEOS>>[]", List.of()});
 
         service.stream(admin, request("q"));
 
-        assertThat(toolsSent.get(0)).hasSize(11);
+        assertThat(toolsSent.get(0)).hasSize(12);
         assertThat(toolNames(toolsSent.get(0))).contains("search_help", "revenue");
     }
 
@@ -799,7 +799,7 @@ class AiChatServiceImplTest {
 
         service.stream(admin, request("q"));
 
-        assertThat(toolsSent.get(0)).hasSize(10);
+        assertThat(toolsSent.get(0)).hasSize(11);
         assertThat(toolNames(toolsSent.get(0))).doesNotContain("search_help");
     }
 

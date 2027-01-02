@@ -21,6 +21,15 @@ public final class AnalyticsResults {
     public record VideoValue(long videoId, String title, long value) {
     }
 
+    /** {@code createdAt} is Vietnam time, {@code yyyy-MM-dd HH:mm}; null when unknown. */
+    public record RecentVideo(long videoId, String title, String createdAt, String status, String visibility,
+                              String hlsStatus) {
+    }
+
+    /** {@code period} is "all time" or "<from> to <to>". */
+    public record RecentVideos(String period, String zone, int limit, List<RecentVideo> videos) {
+    }
+
     public record JobSummary(String jobName, Map<String, Long> runsByResult, String lastFailureAt, String lastError) {
     }
 

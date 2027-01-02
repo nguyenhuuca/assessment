@@ -73,7 +73,7 @@ sequenceDiagram
     participant OA as OpenAI
 
     A->>S: "Đối soát SePay chạy thế nào, tháng này có giao dịch chưa khớp không?"
-    S->>OA: round 1 (tools: search_help + 10 analytics)
+    S->>OA: round 1 (tools: search_help + 11 analytics)
     OA-->>S: search_help {"query":"đối soát SePay"}, order_stats {"from":"2026-12-01","to":"2026-12-10"}
     S->>HT: run (audience all + admin)
     S->>T: run (role re-check)

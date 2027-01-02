@@ -43,10 +43,10 @@ class AnalyticsSafetyTest {
     }
 
     @Test
-    void catalogHasTenToolsWithValidSchemas() {
+    void catalogHasElevenToolsWithValidSchemas() {
         List<Map<String, Object>> tools = AnalyticsToolCatalog.tools();
 
-        assertThat(tools).hasSize(10);
+        assertThat(tools).hasSize(11);
         List<String> names = new ArrayList<>();
         for (Map<String, Object> tool : tools) {
             assertThat(tool.get("type")).isEqualTo("function");
@@ -78,6 +78,33 @@ class AnalyticsSafetyTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void recentVideosToolTargetsNewestUploadsWithOptionalDatesAndLimit() {
+        Map<String, Object> function = AnalyticsToolCatalog.tools().stream()
+                .map(t -> (Map<String, Object>) t.get("function"))
+                .filter(f -> f.get("name").equals("recent_videos")).findFirst().orElseThrow();
+        assertThat((String) function.get("description"))
+                .contains("newest", "video m\u1edbi upload g\u1ea7n nh\u1ea5t", "NOT limited to the last 30 days");
+        Map<String, Object> parameters = (Map<String, Object>) function.get("parameters");
+        Map<String, Object> props = (Map<String, Object>) parameters.get("properties");
+        assertThat(props).containsOnlyKeys("from", "to", "limit");
+        assertThat(parameters).doesNotContainKey("required");
+        assertThat((Map<String, Object>) props.get("limit")).containsEntry("minimum", 1).containsEntry("maximum", 20);
+    }
+
+    @Test
+    void recentVideosQueriesListAllVideosNewestFirstInVietnamTime() throws NoSuchMethodException {
+        for (Method method : List.of(AdminAnalyticsRepository.class.getDeclaredMethod("recentVideos", int.class),
+                AdminAnalyticsRepository.class.getDeclaredMethod("recentVideosBetween",
+                        java.time.OffsetDateTime.class, java.time.OffsetDateTime.class, int.class))) {
+            String sql = method.getAnnotation(Query.class).value();
+            assertThat(sql).contains("AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD HH24:MI'")
+                    .contains("ORDER BY v.created_at DESC NULLS LAST, v.id DESC")
+                    .doesNotContain("v.status =").doesNotContain("v.visibility <>");
+        }
+    }
+
+    @Test
     void everyNativeQueryHasItsRangeFilterAndListsAreLimited() {
         int checked = 0;
         for (Method method : AdminAnalyticsRepository.class.getDeclaredMethods()) {
@@ -93,18 +120,18 @@ class AnalyticsSafetyTest {
                 assertThat(sql).contains("statement_timeout").contains("true)");
             } else if (name.equals("aiChatUsage")) {
                 assertThat(sql).contains(":fromDate").contains(":toDate");
-            } else if (name.equals("topVideosByViewsAllTime")) {
+            } else if (name.equals("topVideosByViewsAllTime") || name.equals("recentVideos")) {
                 assertThat(sql).doesNotContain(":from");
             } else {
                 assertThat(sql).as(name).contains(":from").contains(":to");
             }
-            if (name.startsWith("topVideos")) {
+            if (name.startsWith("topVideos") || name.startsWith("recentVideos")) {
                 assertThat(sql).as(name).contains("LIMIT :limit");
             }
             assertThat(sql.toLowerCase()).as(name).doesNotContain("user_name").doesNotContain("donor_name")
                     .doesNotContain("password").doesNotContain("mfa_secret").doesNotContain("guest_token")
                     .doesNotContain(" message").doesNotContain("content");
         }
-        assertThat(checked).isEqualTo(15);
+        assertThat(checked).isEqualTo(17);
     }
 }

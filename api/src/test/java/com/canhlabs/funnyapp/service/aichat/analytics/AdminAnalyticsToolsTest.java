@@ -4,6 +4,7 @@ import com.canhlabs.funnyapp.dto.user.UserDetailDto;
 import com.canhlabs.funnyapp.repo.AdminAnalyticsRepository;
 import com.canhlabs.funnyapp.repo.AdminAnalyticsRepository.AggRow;
 import com.canhlabs.funnyapp.repo.AdminAnalyticsRepository.JobRunRow;
+import com.canhlabs.funnyapp.repo.AdminAnalyticsRepository.RecentVideoRow;
 import com.canhlabs.funnyapp.repo.AdminAnalyticsRepository.UsageRow;
 import com.canhlabs.funnyapp.repo.AdminAnalyticsRepository.VideoValueRow;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -207,6 +208,71 @@ class AdminAnalyticsToolsTest {
         verify(repo).topVideosByViewsAllTime(10);
     }
 
+    private record Recent(Long videoId, String title, String createdAt, String status, String visibility,
+                          String hlsStatus) implements RecentVideoRow {
+        public Long getVideoId() {
+            return videoId;
+        }
+
+        public String getTitle() {
+            return title;
+        }
+
+        public String getCreatedAt() {
+            return createdAt;
+        }
+
+        public String getStatus() {
+            return status;
+        }
+
+        public String getVisibility() {
+            return visibility;
+        }
+
+        public String getHlsStatus() {
+            return hlsStatus;
+        }
+    }
+
+    @Test
+    void recentVideosWithoutDatesListsNewestOfAllTime() {
+        when(repo.recentVideos(10)).thenReturn(List.of(
+                new Recent(5L, "x".repeat(300), "2026-03-01 23:15", "PUBLISHED", "HIDDEN", "READY"),
+                new Recent(4L, null, null, "PROCESSING", "FEED", "NONE")));
+
+        JsonNode json = run("recent_videos", "{}");
+
+        assertThat(json.get("period").asString()).isEqualTo("all time");
+        assertThat(json.get("zone").asString()).isEqualTo("Asia/Ho_Chi_Minh");
+        assertThat(json.get("limit").asInt()).isEqualTo(10);
+        JsonNode first = json.get("videos").get(0);
+        assertThat(first.get("videoId").asInt()).isEqualTo(5);
+        assertThat(first.get("title").asString()).hasSize(200);
+        assertThat(first.get("createdAt").asString()).isEqualTo("2026-03-01 23:15");
+        assertThat(first.get("status").asString()).isEqualTo("PUBLISHED");
+        assertThat(first.get("visibility").asString()).isEqualTo("HIDDEN");
+        assertThat(first.get("hlsStatus").asString()).isEqualTo("READY");
+        assertThat(json.get("videos").get(1).get("title").asString()).isEmpty();
+        assertThat(json.get("videos").get(1).get("createdAt").isNull()).isTrue();
+        verify(repo).applyStatementTimeout();
+        verify(repo).recentVideos(10);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "{\"from\":\"2026-12-01\",\"to\":\"2026-12-07\",\"limit\":20}|2026-12-01|2026-12-07|20",
+            "{\"from\":\"2026-12-10\",\"limit\":1}|2026-12-10|2026-12-10|1",
+            "{\"to\":\"2026-12-07\"}|2026-11-08|2026-12-07|10"})
+    void recentVideosFiltersWhenADateIsPassed(String args, String from, String to, int limit) {
+        JsonNode json = run("recent_videos", args);
+
+        assertThat(json.get("period").asString()).isEqualTo(from + " to " + to);
+        assertThat(json.get("videos")).isEmpty();
+        verify(repo).recentVideosBetween(OffsetDateTime.parse(from + "T00:00:00+07:00"),
+                LocalDate.parse(to).plusDays(1).atStartOfDay(AdminAnalyticsTools.VN).toOffsetDateTime(), limit);
+    }
+
     @Test
     void videoStatsBuildsTotals() {
         when(repo.videoStats(any(), any())).thenReturn(List.of(agg("new", "all", 4, 0), agg("status", "PUBLISHED", 10, 0),
@@ -367,6 +433,9 @@ class AdminAnalyticsToolsTest {
             "top_videos|{\"limit\":21}|invalid_argument",
             "top_videos|{\"limit\":\"5\"}|invalid_argument",
             "top_videos|{\"limit\":2.5}|invalid_argument",
+            "recent_videos|{\"limit\":0}|invalid_argument",
+            "recent_videos|{\"limit\":21}|invalid_argument",
+            "recent_videos|{\"from\":\"today\"}|invalid_date",
             "job_runs|{\"result\":\"BROKEN\"}|invalid_argument",
             "job_runs|not json|invalid_argument",
             "job_runs|[1,2]|invalid_argument",

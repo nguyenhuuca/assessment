@@ -5,6 +5,7 @@ import com.canhlabs.funnyapp.repo.AdminAnalyticsRepository;
 import com.canhlabs.funnyapp.utils.AdminRoles;
 import com.canhlabs.funnyapp.repo.AdminAnalyticsRepository.AggRow;
 import com.canhlabs.funnyapp.repo.AdminAnalyticsRepository.JobRunRow;
+import com.canhlabs.funnyapp.repo.AdminAnalyticsRepository.RecentVideoRow;
 import com.canhlabs.funnyapp.repo.AdminAnalyticsRepository.UsageRow;
 import com.canhlabs.funnyapp.repo.AdminAnalyticsRepository.VideoValueRow;
 import com.canhlabs.funnyapp.service.aichat.analytics.AnalyticsResults.ActiveUsers;
@@ -13,6 +14,8 @@ import com.canhlabs.funnyapp.service.aichat.analytics.AnalyticsResults.Bucket;
 import com.canhlabs.funnyapp.service.aichat.analytics.AnalyticsResults.CommentModeration;
 import com.canhlabs.funnyapp.service.aichat.analytics.AnalyticsResults.JobRuns;
 import com.canhlabs.funnyapp.service.aichat.analytics.AnalyticsResults.JobSummary;
+import com.canhlabs.funnyapp.service.aichat.analytics.AnalyticsResults.RecentVideo;
+import com.canhlabs.funnyapp.service.aichat.analytics.AnalyticsResults.RecentVideos;
 import com.canhlabs.funnyapp.service.aichat.analytics.AnalyticsResults.OrderStats;
 import com.canhlabs.funnyapp.service.aichat.analytics.AnalyticsResults.ReportStats;
 import com.canhlabs.funnyapp.service.aichat.analytics.AnalyticsResults.Revenue;
@@ -55,7 +58,7 @@ public class AdminAnalyticsTools {
 
     public static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
     static final Set<String> TOOL_NAMES = Set.of("user_stats", "active_users", "revenue", "order_stats", "top_videos",
-            "video_stats", "job_runs", "report_stats", "comment_moderation", "ai_chat_usage");
+            "video_stats", "recent_videos", "job_runs", "report_stats", "comment_moderation", "ai_chat_usage");
     static final int MAX_RANGE_DAYS = 366;
     static final int DEFAULT_RANGE_DAYS = 30;
     static final int DEFAULT_LIMIT = 10;
@@ -133,6 +136,9 @@ public class AdminAnalyticsTools {
             case "order_stats" -> orderStats(range);
             case "top_videos" -> topVideos(range, enumArg(args, "metric", METRICS, "viewers", false), limit(args));
             case "video_stats" -> videoStats(range);
+            // No date filter unless the model asked for one: the default window would hide older uploads.
+            case "recent_videos" -> recentVideos(args.get("from") == null && args.get("to") == null ? null : range,
+                    limit(args));
             case "job_runs" -> jobRuns(range, jobResult(args));
             case "report_stats" -> reportStats(range);
             case "comment_moderation" -> commentModeration(range);
@@ -220,6 +226,21 @@ public class AdminAnalyticsTools {
         return new Outcome(new VideoStats(r.fromText(), r.toText(), r.zone(), single(rows, "new"),
                 map(rows, "status"), map(rows, "visibility"), map(rows, "hls_status"), size), rows.size(),
                 r.describe(null));
+    }
+
+    /** {@code r} is null for "newest of all time". */
+    private Outcome recentVideos(Range r, int limit) {
+        List<RecentVideoRow> rows = read(() -> r == null
+                ? repo.recentVideos(limit)
+                : repo.recentVideosBetween(r.start(), r.end(), limit));
+        List<RecentVideo> videos = new ArrayList<>();
+        for (RecentVideoRow row : rows) {
+            videos.add(new RecentVideo(n(row.getVideoId()), cut(row.getTitle()), row.getCreatedAt(), row.getStatus(),
+                    row.getVisibility(), row.getHlsStatus()));
+        }
+        String period = r == null ? "all time" : r.fromText() + " to " + r.toText();
+        return new Outcome(new RecentVideos(period, VN.getId(), limit, videos), videos.size(),
+                r == null ? "limit=" + limit : r.describe("limit=" + limit));
     }
 
     private Outcome jobRuns(Range r, String result) {

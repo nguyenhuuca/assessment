@@ -32,7 +32,7 @@ Admins (ADMIN, SUPER_ADMIN) ask the existing video assistant about users, revenu
 Tools are sent to OpenAI only when the JWT user's role is ADMIN or SUPER_ADMIN (`AiChatQuotaService.isExempt` logic, moved to one shared helper). Every tool call is checked again against the same user before running; a tool call on a non-admin turn is rejected and never queried (defence in depth, ADR-0045).
 
 ### Rule 2 — Aggregates only
-A tool result never contains emails (`users.user_name`), names, donor names or messages, IPs, tokens, MFA data, report titles or descriptions, comment text, or per-user rows. Videos may appear by id and title (public catalog data). A test scans every result record type for forbidden field names.
+A tool result never contains emails (`users.user_name`), names, donor names or messages, IPs, tokens, MFA data, report titles or descriptions, comment text, or per-user rows. Videos may appear by id and title (public catalog data; `recent_videos` also lists hidden and unpublished videos, to admins only). A test scans every result record type for forbidden field names.
 
 ### Rule 3 — Bounded queries
 Each tool runs at most one SQL query per call (two for `active_users`, unioned in one statement), bounded by a date range of at most 366 days, with `LIMIT` ≤ 20 for lists and a 2 s statement timeout. Defaults: last 30 days ending today.
@@ -72,6 +72,7 @@ For an admin, `AiChatServiceImpl` builds the same messages as today (system prom
 | `order_stats` | from, to | orders by status and type (by `created_at`); unmatched transactions received in range | `payment_orders`, `payment_transactions` |
 | `top_videos` | from, to, metric (viewers/watch_time/likes/comments/views_all_time), limit ≤ 20 | id, title, value | `watch_history` (distinct users, sum `position_sec`), `video_reactions` LIKE, `video_comments` VISIBLE, `video_sources.view_count` (all time, range ignored) |
 | `video_stats` | from, to | new videos in range; totals by status, visibility, HLS status; total file size | `video_sources` |
+| `recent_videos` | from, to (optional), limit ≤ 20 | newest first: id, title, upload time (VN), status, visibility, HLS status; every status and visibility; without from/to: all time, no 30-day default | `video_sources.created_at` |
 | `job_runs` | from, to, result (optional) | per job: runs by result, last failure time, last error cut to 200 chars | `job_run` |
 | `report_stats` | from, to | reports by type, status and auto label (counts only, no titles) | `app_report` |
 | `comment_moderation` | from, to | comments by status; removed by reason | `video_comments` |

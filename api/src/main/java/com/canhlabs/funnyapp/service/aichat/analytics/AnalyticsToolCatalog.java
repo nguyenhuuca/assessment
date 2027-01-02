@@ -14,7 +14,7 @@ public final class AnalyticsToolCatalog {
     private AnalyticsToolCatalog() {
     }
 
-    /** The ten tools, in a stable order. */
+    /** The eleven tools, in a stable order. */
     public static List<Map<String, Object>> tools() {
         List<Map<String, Object>> tools = new ArrayList<>();
         tools.add(tool("user_stats", "New sign-ups per day/week/month in the period, plus current totals of users by "
@@ -52,6 +52,13 @@ public final class AnalyticsToolCatalog {
         tools.add(tool("video_stats", "Videos added in the period, and current totals by status, visibility, HLS "
                 + "status and total file size in bytes. Use for: \"how many videos were uploaded\", \"tong dung luong "
                 + "video\"." + DATES, props(dateProp("from"), dateProp("to"))));
+        tools.add(tool("recent_videos", "The list of the newest (latest, most recently uploaded or added) videos, newest "
+                + "first: id, title, upload date and time in Vietnam time, status, visibility and HLS status. Includes "
+                + "hidden and unpublished videos. Use for: \"video m\u1edbi upload g\u1ea7n nh\u1ea5t\", \"video n\u00e0o v\u1eeba th\u00eam\", "
+                + "\"video upload h\u00f4m nay\", \"what did I upload last\". Without from and to it returns the newest videos "
+                + "of all time (it is NOT limited to the last 30 days), so leave both out unless the question names a day "
+                + "or period. Dates are yyyy-MM-dd in Vietnam time (Asia/Ho_Chi_Minh), inclusive; a filtered range is at "
+                + "most 366 days.", props(dateProp("from"), dateProp("to"), entry("limit", limit))));
         tools.add(tool("job_runs", "Scheduled job runs in the period per job: runs by result (SUCCESS, FAILED, "
                 + "SKIPPED), time of the last failure and its error text. Use for: \"which jobs failed in the last "
                 + "24h\", \"job loi\"." + DATES,

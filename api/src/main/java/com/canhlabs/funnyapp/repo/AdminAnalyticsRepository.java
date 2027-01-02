@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * Aggregate-only queries behind the AI admin analytics tools (ADR-0045, spec-ai-admin-analytics FR-4). One native query
  * per tool, bounded by {@code [from, to)} timestamps computed from Vietnam dates. No query selects an email, a name, a
- * donor message, an IP or a token. Buckets are cut in Asia/Ho_Chi_Minh time. Naive {@code timestamp} columns are cast
+ * donor message, an IP or a token. The one non-aggregate list is {@code recent_videos} (video rows, no person). Buckets are cut in Asia/Ho_Chi_Minh time. Naive {@code timestamp} columns are cast
  * to {@code timestamptz} with the session zone before bucketing, so both column types give the same buckets.
  * Native SQL: most tables have no entity.
  */
@@ -36,6 +36,21 @@ public interface AdminAnalyticsRepository extends Repository<VideoSource, Long> 
         String getTitle();
 
         Long getValue();
+    }
+
+    /** One video in upload order; {@code createdAt} is already Vietnam-time text. */
+    interface RecentVideoRow {
+        Long getVideoId();
+
+        String getTitle();
+
+        String getCreatedAt();
+
+        String getStatus();
+
+        String getVisibility();
+
+        String getHlsStatus();
     }
 
     /** Runs of one job with one result inside the range. */
@@ -208,6 +223,29 @@ public interface AdminAnalyticsRepository extends Repository<VideoSource, Long> 
             ORDER BY 1, 2
             """, nativeQuery = true)
     List<AggRow> videoStats(@Param("from") OffsetDateTime from, @Param("to") OffsetDateTime to);
+
+    /** Newest videos of all time, every status and visibility (admin view): no range, only a limit. */
+    @Query(value = """
+            SELECT v.id AS "videoId", v.title AS "title",
+                   to_char(CAST(v.created_at AS timestamptz) AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD HH24:MI') AS "createdAt",
+                   v.status AS "status", v.visibility AS "visibility", v.hls_status AS "hlsStatus"
+              FROM video_sources v
+             ORDER BY v.created_at DESC NULLS LAST, v.id DESC
+             LIMIT :limit
+            """, nativeQuery = true)
+    List<RecentVideoRow> recentVideos(@Param("limit") int limit);
+
+    @Query(value = """
+            SELECT v.id AS "videoId", v.title AS "title",
+                   to_char(CAST(v.created_at AS timestamptz) AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD HH24:MI') AS "createdAt",
+                   v.status AS "status", v.visibility AS "visibility", v.hls_status AS "hlsStatus"
+              FROM video_sources v
+             WHERE v.created_at >= :from AND v.created_at < :to
+             ORDER BY v.created_at DESC NULLS LAST, v.id DESC
+             LIMIT :limit
+            """, nativeQuery = true)
+    List<RecentVideoRow> recentVideosBetween(@Param("from") OffsetDateTime from, @Param("to") OffsetDateTime to,
+                                             @Param("limit") int limit);
 
     @Query(value = """
             SELECT j.job_name AS "jobName", j.result AS "result", count(*) AS "runs",
