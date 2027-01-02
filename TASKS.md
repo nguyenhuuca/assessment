@@ -1001,4 +1001,4 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 - [x] **MT-3** Server-only config into repo `infra/` (nginx, startServer/stopServer, JVM flags), sensitive values masked; systemd unit so app + DB start after reboot — `infra/` (nginx, alloy, deploy script, systemd unit, README; secrets masked), api/startServer.sh + stopServer.sh synced with VM (OTEL secrets from .env); unit enabled on the VM 2027-01-02
 
 ## Feature: AI chat `recent_videos` analytics tool (2027-01-02, lite)
-- [~] **RV-1** Admin analytics tool `recent_videos`: newest N videos (id, title, created date VN, status, visibility, HLS status), optional from/to; fixes "AI says no videos uploaded" (only `video_stats` counts existed)
+- [x] **RV-1** Admin analytics tool `recent_videos`: newest N videos (id, title, created date VN, status, visibility, HLS status), optional from/to; fixes "AI says no videos uploaded" (only `video_stats` counts existed) — `4cd2c6f0` tool + SQL (checked on prod DB, VN time), prompt line `368c792d`; clean verify LINE 96.61%
