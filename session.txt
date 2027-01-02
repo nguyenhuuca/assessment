@@ -1,8 +1,7 @@
 task: BE maintainability follow-ups (MT-1..MT-3)
-status: blocked
-progress: 90
-done: MT-1 package by feature 06a819d7; MT-2a aichat split 3ae38220; MT-2b properties split 24fee7be; MT-1/2 deployed 6df9592b, prod OK; MT-3 infra/ config 1484dd4b
-next: push; install + enable infra/systemd/funnyapp.service on the VM
-blocker: owner OK for push and for installing the systemd unit on prod
+status: done
+progress: 100
+done: MT-1 package by feature 06a819d7; MT-2a aichat split 3ae38220; MT-2b properties split 24fee7be; MT-1/2 deployed, prod OK; MT-3 infra/ config 1484dd4b; MT-3 boot unit enabled on VM
+next: optional: move OTEL secrets into VM .env, then swap VM startServer.sh for the repo copy
 plan: -
-updated: 2027-01-02 11:54
+updated: 2027-01-02 12:04
