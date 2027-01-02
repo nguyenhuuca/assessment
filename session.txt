@@ -1,7 +1,8 @@
-task: Distributed job lock (ADR-0050)
-status: done
-progress: 100
-done: JL-1 lock store 0baa0f79; JL-2 slot rule be8dbb5e; JL-3 scheduler 895168f1; JL-4 cluster test 91a5416e; JL-5 SQL + 2-instance check; JL-6 docs; JL-7 deploy 7c726f41, prod lock OK
-next: separate task: fix migration order (video_sources) + stale dump.sql note in api/CLAUDE.md
-plan: docs/plans/plan-distributed-job-lock.md
-updated: 2026-12-28 11:16
+task: BE maintainability follow-ups (MT-1..MT-3)
+status: blocked
+progress: 70
+done: MT-1 package by feature 06a819d7; MT-2a aichat split 3ae38220; MT-2b properties split 24fee7be
+next: MT-3 fetch server config (nginx, start/stopServer, fail2ban, alloy), mask, infra/ + systemd unit
+blocker: auto mode blocks SSH reads of server config; owner must allow
+plan: -
+updated: 2027-01-02 11:14
