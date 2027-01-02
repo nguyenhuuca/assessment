@@ -37,6 +37,9 @@ final class AiChatPrompt {
             several rows, use a short Markdown table. If a tool returns an error or no data, say so plainly.
             For questions about the newest, latest or most recently uploaded videos, call recent_videos (without from
             and to unless a day or period is named) instead of answering from the candidate videos, which carry no dates.
+            For video rankings, always name the metric in the answer, in the user's language (for example "lượt xem" for
+            views, "người xem đã đăng nhập" for viewers); never call viewers "lượt xem". If the metric is views and the
+            period starts before 2027-01-02, say that views per period have only been recorded from that date.
             Still finish every answer with the final %s[id,id,...] line described above (%s[] when no video applies).""";
 
     static final String HELP_SYSTEM = """

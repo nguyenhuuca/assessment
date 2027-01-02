@@ -22,7 +22,7 @@ Handoff to: Builder (/builder), QA Engineer (/qa-engineer)
 
 Admins (ADMIN, SUPER_ADMIN) ask the existing video assistant about users, revenue, videos and operations. For an admin, the chat request offers the model a fixed catalogue of read-only analytics tools (OpenAI function calling, streamed). The model picks a tool and its parameters; the server checks the role again, validates the parameters, runs one aggregate query, audit-logs the call and returns a small JSON result; the model then answers with numbers and, when useful, a short Markdown table. Video search keeps working in the same turn: the admin path still retrieves video candidates first. Non-admin requests run exactly as today (no tools).
 
-> **Assumption:** decisions taken while writing this spec without a separate review (owner asked to proceed): non-admins keep the current RAG path unchanged instead of a `search_videos` tool (lower risk, no extra latency); "views in a period" is measured from `watch_history` because no time-series view table exists; Markdown tables are rendered by a tiny safe parser in the chat panel.
+> **Assumption:** decisions taken while writing this spec without a separate review (owner asked to proceed): non-admins keep the current RAG path unchanged instead of a `search_videos` tool (lower risk, no extra latency); "views in a period" is measured from `video_view_daily` (added by VS-2; data from 2027-01-02, earlier days show nothing); Markdown tables are rendered by a tiny safe parser in the chat panel.
 
 ---
 
@@ -42,6 +42,9 @@ At most 4 tool calls per message across at most 3 model rounds. When the cap is 
 
 ### Rule 5 — Dates in Vietnam time
 `from` and `to` are calendar dates (`YYYY-MM-DD`), inclusive, interpreted in `Asia/Ho_Chi_Minh`. The system prompt states today's date so "tuần này", "tháng trước", "hôm qua" resolve correctly.
+
+### Rule 5a — Name the metric
+A video ranking answer names its metric in the user's language. `viewers` (distinct signed-in users) is never called "lượt xem". For metric `views`, when the period starts before 2027-01-02 the answer says per-period views were only recorded from that date.
 
 ### Rule 6 — Same quota and cost cap
 Analytics turns count like any chat message (admins are exempt from the daily quota but not from the monthly cap). Token cost of every round is added to `ai_chat_usage`.
@@ -70,7 +73,7 @@ For an admin, `AiChatServiceImpl` builds the same messages as today (system prom
 | `active_users` | from, to | distinct signed-in users with any watch, reaction or comment in the range | `watch_history.watched_at`, `video_reactions.updated_at`, `video_comments.created_at` |
 | `revenue` | from, to, type (DONATION/PREMIUM/all), granularity | sum of `paid_amount` (VND) and paid-order count per bucket and type, by `paid_at` | `payment_orders` |
 | `order_stats` | from, to | orders by status and type (by `created_at`); unmatched transactions received in range | `payment_orders`, `payment_transactions` |
-| `top_videos` | from, to, metric (viewers/watch_time/likes/comments/views_all_time), limit ≤ 20 | id, title, value | `watch_history` (distinct users, sum `position_sec`), `video_reactions` LIKE, `video_comments` VISIBLE, `video_sources.view_count` (all time, range ignored) |
+| `top_videos` | from, to, metric (views default/viewers/watch_time/likes/comments/views_all_time), limit ≤ 20 | id, title, value (per metric below) | see the metric table |
 | `video_stats` | from, to | new videos in range; totals by status, visibility, HLS status; total file size | `video_sources` |
 | `recent_videos` | from, to (optional), limit ≤ 20 | newest first: id, title, upload time (VN), status, visibility, HLS status; every status and visibility; without from/to: all time, no 30-day default | `video_sources.created_at` |
 | `job_runs` | from, to, result (optional) | per job: runs by result, last failure time, last error cut to 200 chars | `job_run` |
@@ -79,6 +82,17 @@ For an admin, `AiChatServiceImpl` builds the same messages as today (system prom
 | `ai_chat_usage` | from, to | messages, tokens, cost USD, distinct users, system (embedding/summary) cost | `ai_chat_usage` |
 
 Each result includes the resolved `from`, `to` and zone, so the answer can cite the exact period.
+
+`top_videos` metrics (all list only PUBLISHED, not HIDDEN videos; ties by video id):
+
+| Metric | Meaning | Source |
+|--------|---------|--------|
+| `views` (default) | real views in the period, all visitors including anonymous; recorded from 2027-01-02 | sum of `video_view_daily.views`, `day` between `from` and `to` inclusive |
+| `views_all_time` | all-time view counter; range ignored | `video_sources.view_count` |
+| `viewers` | distinct signed-in users who watched (not views) | `watch_history` |
+| `watch_time` | watched seconds of signed-in users | sum of `watch_history.position_sec` |
+| `likes` | likes received in the period | `video_reactions` LIKE |
+| `comments` | comments received in the period | `video_comments` VISIBLE |
 
 ### FR-5: Audit log
 Every tool call writes one structured INFO line: `ai.analytics tool=<name> user=<id> args=<validated args> rows=<n> ms=<t> ok=<bool>` (user id, never email). A Micrometer counter `ai.analytics.tool.calls{tool,ok}` counts calls.
@@ -104,7 +118,7 @@ None. Analytics uses `POST /v1/funny-app/ai-chat/messages`.
 ## Database Changes
 
 ### New Tables
-None.
+`video_view_daily` (VS-2, migration `202701020001-video-view-daily.sql`): `video_id BIGINT` → `video_sources(id)` ON DELETE CASCADE, `day DATE` (Vietnam calendar day of the view), `views BIGINT`; primary key `(video_id, day)`, index on `day`. `ViewCountWriter` updates it and `video_sources.view_count` in one transaction on each flush of the view buffer. No backfill.
 
 ### Modified Tables
 None. Indexes: existing ones cover `payment_orders` (`created_at`, `type, created_at`, `status`), `job_run (job_name, started_at)`, `video_comments (status, created_at)`, `payment_transactions` unmatched. `users.created_at`, `watch_history.watched_at`, `video_reactions.updated_at` have no range index; with today's row counts (6 users, 74 watch rows) a scan is sub-millisecond. Add an index only if EXPLAIN on a prod-size copy exceeds 200 ms (NFR-1).
@@ -202,7 +216,7 @@ Role is read from the request's JWT on each message; a demoted admin's next mess
 ## Open Questions
 
 - [ ] Should CONTRIBUTOR get operations tools (jobs, reports) without revenue? (v1: no)
-- [ ] Do we need a time-series view table (`video_views_daily`) for true per-period views? (v1: no; `watch_history` stands in)
+- [x] Do we need a time-series view table for true per-period views? Yes: `video_view_daily` (VS-2); `watch_history` covers signed-in users only and gave misleading "lượt xem".
 
 ---
 
@@ -211,3 +225,4 @@ Role is read from the request's JWT on each message; a demoted admin's next mess
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.0 | 2026-12-10 | nguyenhuuca + Claude Code | Initial spec from PRD-ai-admin-analytics and ADR-0045 |
+| 1.1 | 2027-01-02 | nguyenhuuca + Claude Code | VS-1/VS-2: `views` metric (new default) from `video_view_daily`, metric naming rule |

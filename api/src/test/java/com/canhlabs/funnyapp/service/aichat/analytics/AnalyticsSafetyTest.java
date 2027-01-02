@@ -79,6 +79,27 @@ class AnalyticsSafetyTest {
 
     @Test
     @SuppressWarnings("unchecked")
+    void topVideosToolTellsViewsFromSignedInViewersAndDefaultsToViews() {
+        Map<String, Object> function = AnalyticsToolCatalog.tools().stream()
+                .map(t -> (Map<String, Object>) t.get("function"))
+                .filter(f -> f.get("name").equals("top_videos")).findFirst().orElseThrow();
+        assertThat((String) function.get("description")).contains(
+                "views = real views in the period, by all visitors including anonymous",
+                "recorded only from 2027-01-02",
+                "views_all_time = the video's all-time view counter",
+                "viewers = distinct SIGNED-IN users",
+                "\"video c\u00f3 l\u01b0\u1ee3t xem nhi\u1ec1u nh\u1ea5t\", \"most viewed this week\" -> views;",
+                "\"xem nhi\u1ec1u nh\u1ea5t t\u1eeb tr\u01b0\u1edbc \u0111\u1ebfn nay\" -> views_all_time");
+        Map<String, Object> props = (Map<String, Object>) ((Map<String, Object>) function.get("parameters"))
+                .get("properties");
+        Map<String, Object> metric = (Map<String, Object>) props.get("metric");
+        assertThat((String) metric.get("description")).contains("default views");
+        assertThat((List<String>) metric.get("enum"))
+                .containsExactly("views", "viewers", "watch_time", "likes", "comments", "views_all_time");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
     void recentVideosToolTargetsNewestUploadsWithOptionalDatesAndLimit() {
         Map<String, Object> function = AnalyticsToolCatalog.tools().stream()
                 .map(t -> (Map<String, Object>) t.get("function"))

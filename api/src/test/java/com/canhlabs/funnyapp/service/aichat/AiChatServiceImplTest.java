@@ -622,7 +622,10 @@ class AiChatServiceImplTest {
         assertThat(second.get(second.size() - 1).role()).isEqualTo("tool");
         assertThat(second.get(second.size() - 1).content()).isEqualTo("{\"total\":5}");
         assertThat(sent.get(0).get(2).content()).contains("Today is ").contains("read-only aggregates")
-                .contains("call recent_videos");
+                .contains("call recent_videos")
+                .contains("always name the metric in the answer")
+                .contains("never call viewers \"l\u01b0\u1ee3t xem\"")
+                .contains("period starts before 2027-01-02");
         verify(quota).record(USER_ID, true, 200, 40);
         releasedAndEnded();
     }

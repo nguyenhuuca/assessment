@@ -40,11 +40,14 @@ public final class AnalyticsToolCatalog {
         limit.put("minimum", 1);
         limit.put("maximum", 20);
         limit.put("description", "How many videos to return, default 10.");
-        tools.add(tool("top_videos", "Top videos by a metric. viewers = distinct signed-in users who watched in the "
-                + "period; watch_time = total watched seconds; likes and comments = received in the period; "
-                + "views_all_time = the video's all-time view counter (the date range is ignored). Per-period views come "
-                + "from signed-in watch history only, not anonymous visits. Returns video id, title and value. Use for: "
-                + "\"top 5 videos this week by likes\", \"video xem nhieu nhat\"." + DATES,
+        tools.add(tool("top_videos", "Top videos by a metric. views = real views in the period, by all visitors "
+                + "including anonymous ones (recorded only from 2027-01-02; earlier days show nothing); views_all_time "
+                + "= the video's all-time view counter (the date range is ignored); viewers = distinct SIGNED-IN users "
+                + "who watched in the period, from watch history (people, not views); watch_time = total watched seconds "
+                + "of signed-in users; likes and comments = received in the period. Returns video id, title and value. "
+                + "Use for: \"video c\u00f3 l\u01b0\u1ee3t xem nhi\u1ec1u nh\u1ea5t\", \"most viewed this week\" -> views; "
+                + "\"xem nhi\u1ec1u nh\u1ea5t t\u1eeb tr\u01b0\u1edbc \u0111\u1ebfn nay\" -> views_all_time; \"top 5 videos this week by likes\" "
+                + "-> likes." + DATES,
                 props(dateProp("from"), dateProp("to"),
                         enumProp("metric", "Ranking metric, default views.", "views", "viewers", "watch_time", "likes",
                                 "comments", "views_all_time"),
