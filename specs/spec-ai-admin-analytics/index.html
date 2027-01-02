@@ -3075,6 +3075,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rule-5a-name-the-metric" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 5a — Name the metric
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rule-6-same-quota-and-cost-cap" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11391,6 +11402,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#rule-5a-name-the-metric" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rule 5a — Name the metric
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#rule-6-same-quota-and-cost-cap" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11932,7 +11954,7 @@ Handoff to: Builder (/builder), QA Engineer (/qa-engineer)
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
 <p>Admins (ADMIN, SUPER_ADMIN) ask the existing video assistant about users, revenue, videos and operations. For an admin, the chat request offers the model a fixed catalogue of read-only analytics tools (OpenAI function calling, streamed). The model picks a tool and its parameters; the server checks the role again, validates the parameters, runs one aggregate query, audit-logs the call and returns a small JSON result; the model then answers with numbers and, when useful, a short Markdown table. Video search keeps working in the same turn: the admin path still retrieves video candidates first. Non-admin requests run exactly as today (no tools).</p>
 <blockquote>
-<p><strong>Assumption:</strong> decisions taken while writing this spec without a separate review (owner asked to proceed): non-admins keep the current RAG path unchanged instead of a <code>search_videos</code> tool (lower risk, no extra latency); "views in a period" is measured from <code>watch_history</code> because no time-series view table exists; Markdown tables are rendered by a tiny safe parser in the chat panel.</p>
+<p><strong>Assumption:</strong> decisions taken while writing this spec without a separate review (owner asked to proceed): non-admins keep the current RAG path unchanged instead of a <code>search_videos</code> tool (lower risk, no extra latency); "views in a period" is measured from <code>video_view_daily</code> (added by VS-2; data from 2027-01-02, earlier days show nothing); Markdown tables are rendered by a tiny safe parser in the chat panel.</p>
 </blockquote>
 <hr />
 <h2 id="business-rules">Business Rules<a class="headerlink" href="#business-rules" title="Permanent link">&para;</a></h2>
@@ -11946,6 +11968,8 @@ Handoff to: Builder (/builder), QA Engineer (/qa-engineer)
 <p>At most 4 tool calls per message across at most 3 model rounds. When the cap is hit, the next round is sent with <code>tool_choice: "none"</code> so the model must answer with what it has.</p>
 <h3 id="rule-5-dates-in-vietnam-time">Rule 5 — Dates in Vietnam time<a class="headerlink" href="#rule-5-dates-in-vietnam-time" title="Permanent link">&para;</a></h3>
 <p><code>from</code> and <code>to</code> are calendar dates (<code>YYYY-MM-DD</code>), inclusive, interpreted in <code>Asia/Ho_Chi_Minh</code>. The system prompt states today's date so "tuần này", "tháng trước", "hôm qua" resolve correctly.</p>
+<h3 id="rule-5a-name-the-metric">Rule 5a — Name the metric<a class="headerlink" href="#rule-5a-name-the-metric" title="Permanent link">&para;</a></h3>
+<p>A video ranking answer names its metric in the user's language. <code>viewers</code> (distinct signed-in users) is never called "lượt xem". For metric <code>views</code>, when the period starts before 2027-01-02 the answer says per-period views were only recorded from that date.</p>
 <h3 id="rule-6-same-quota-and-cost-cap">Rule 6 — Same quota and cost cap<a class="headerlink" href="#rule-6-same-quota-and-cost-cap" title="Permanent link">&para;</a></h3>
 <p>Analytics turns count like any chat message (admins are exempt from the daily quota but not from the monthly cap). Token cost of every round is added to <code>ai_chat_usage</code>.</p>
 <h3 id="rule-7-results-are-data">Rule 7 — Results are data<a class="headerlink" href="#rule-7-results-are-data" title="Permanent link">&para;</a></h3>
@@ -11995,9 +12019,9 @@ Handoff to: Builder (/builder), QA Engineer (/qa-engineer)
 </tr>
 <tr>
 <td><code>top_videos</code></td>
-<td>from, to, metric (viewers/watch_time/likes/comments/views_all_time), limit ≤ 20</td>
-<td>id, title, value</td>
-<td><code>watch_history</code> (distinct users, sum <code>position_sec</code>), <code>video_reactions</code> LIKE, <code>video_comments</code> VISIBLE, <code>video_sources.view_count</code> (all time, range ignored)</td>
+<td>from, to, metric (views default/viewers/watch_time/likes/comments/views_all_time), limit ≤ 20</td>
+<td>id, title, value (per metric below)</td>
+<td>see the metric table</td>
 </tr>
 <tr>
 <td><code>video_stats</code></td>
@@ -12038,6 +12062,48 @@ Handoff to: Builder (/builder), QA Engineer (/qa-engineer)
 </tbody>
 </table>
 <p>Each result includes the resolved <code>from</code>, <code>to</code> and zone, so the answer can cite the exact period.</p>
+<p><code>top_videos</code> metrics (all list only PUBLISHED, not HIDDEN videos; ties by video id):</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Meaning</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>views</code> (default)</td>
+<td>real views in the period, all visitors including anonymous; recorded from 2027-01-02</td>
+<td>sum of <code>video_view_daily.views</code>, <code>day</code> between <code>from</code> and <code>to</code> inclusive</td>
+</tr>
+<tr>
+<td><code>views_all_time</code></td>
+<td>all-time view counter; range ignored</td>
+<td><code>video_sources.view_count</code></td>
+</tr>
+<tr>
+<td><code>viewers</code></td>
+<td>distinct signed-in users who watched (not views)</td>
+<td><code>watch_history</code></td>
+</tr>
+<tr>
+<td><code>watch_time</code></td>
+<td>watched seconds of signed-in users</td>
+<td>sum of <code>watch_history.position_sec</code></td>
+</tr>
+<tr>
+<td><code>likes</code></td>
+<td>likes received in the period</td>
+<td><code>video_reactions</code> LIKE</td>
+</tr>
+<tr>
+<td><code>comments</code></td>
+<td>comments received in the period</td>
+<td><code>video_comments</code> VISIBLE</td>
+</tr>
+</tbody>
+</table>
 <h3 id="fr-5-audit-log">FR-5: Audit log<a class="headerlink" href="#fr-5-audit-log" title="Permanent link">&para;</a></h3>
 <p>Every tool call writes one structured INFO line: <code>ai.analytics tool=&lt;name&gt; user=&lt;id&gt; args=&lt;validated args&gt; rows=&lt;n&gt; ms=&lt;t&gt; ok=&lt;bool&gt;</code> (user id, never email). A Micrometer counter <code>ai.analytics.tool.calls{tool,ok}</code> counts calls.</p>
 <h3 id="fr-6-panel-rendering">FR-6: Panel rendering<a class="headerlink" href="#fr-6-panel-rendering" title="Permanent link">&para;</a></h3>
@@ -12053,7 +12119,7 @@ Handoff to: Builder (/builder), QA Engineer (/qa-engineer)
 <hr />
 <h2 id="database-changes">Database Changes<a class="headerlink" href="#database-changes" title="Permanent link">&para;</a></h2>
 <h3 id="new-tables">New Tables<a class="headerlink" href="#new-tables" title="Permanent link">&para;</a></h3>
-<p>None.</p>
+<p><code>video_view_daily</code> (VS-2, migration <code>202701020001-video-view-daily.sql</code>): <code>video_id BIGINT</code> → <code>video_sources(id)</code> ON DELETE CASCADE, <code>day DATE</code> (Vietnam calendar day of the view), <code>views BIGINT</code>; primary key <code>(video_id, day)</code>, index on <code>day</code>. <code>ViewCountWriter</code> updates it and <code>video_sources.view_count</code> in one transaction on each flush of the view buffer. No backfill.</p>
 <h3 id="modified-tables">Modified Tables<a class="headerlink" href="#modified-tables" title="Permanent link">&para;</a></h3>
 <p>None. Indexes: existing ones cover <code>payment_orders</code> (<code>created_at</code>, <code>type, created_at</code>, <code>status</code>), <code>job_run (job_name, started_at)</code>, <code>video_comments (status, created_at)</code>, <code>payment_transactions</code> unmatched. <code>users.created_at</code>, <code>watch_history.watched_at</code>, <code>video_reactions.updated_at</code> have no range index; with today's row counts (6 users, 74 watch rows) a scan is sub-millisecond. Add an index only if EXPLAIN on a prod-size copy exceeds 200 ms (NFR-1).</p>
 <hr />
@@ -12125,7 +12191,7 @@ Handoff to: Builder (/builder), QA Engineer (/qa-engineer)
 <h2 id="open-questions">Open Questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
 <ul>
 <li>[ ] Should CONTRIBUTOR get operations tools (jobs, reports) without revenue? (v1: no)</li>
-<li>[ ] Do we need a time-series view table (<code>video_views_daily</code>) for true per-period views? (v1: no; <code>watch_history</code> stands in)</li>
+<li>[x] Do we need a time-series view table for true per-period views? Yes: <code>video_view_daily</code> (VS-2); <code>watch_history</code> covers signed-in users only and gave misleading "lượt xem".</li>
 </ul>
 <hr />
 <h2 id="version-history">Version History<a class="headerlink" href="#version-history" title="Permanent link">&para;</a></h2>
@@ -12144,6 +12210,12 @@ Handoff to: Builder (/builder), QA Engineer (/qa-engineer)
 <td>2026-12-10</td>
 <td>nguyenhuuca + Claude Code</td>
 <td>Initial spec from PRD-ai-admin-analytics and ADR-0045</td>
+</tr>
+<tr>
+<td>1.1</td>
+<td>2027-01-02</td>
+<td>nguyenhuuca + Claude Code</td>
+<td>VS-1/VS-2: <code>views</code> metric (new default) from <code>video_view_daily</code>, metric naming rule</td>
 </tr>
 </tbody>
 </table>
