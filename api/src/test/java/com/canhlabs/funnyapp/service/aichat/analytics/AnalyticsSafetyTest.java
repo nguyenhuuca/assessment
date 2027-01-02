@@ -118,7 +118,7 @@ class AnalyticsSafetyTest {
             String name = method.getName();
             if (name.equals("applyStatementTimeout")) {
                 assertThat(sql).contains("statement_timeout").contains("true)");
-            } else if (name.equals("aiChatUsage")) {
+            } else if (name.equals("aiChatUsage") || name.equals("topVideosByViews")) {
                 assertThat(sql).contains(":fromDate").contains(":toDate");
             } else if (name.equals("topVideosByViewsAllTime") || name.equals("recentVideos")) {
                 assertThat(sql).doesNotContain(":from");
@@ -132,6 +132,6 @@ class AnalyticsSafetyTest {
                     .doesNotContain("password").doesNotContain("mfa_secret").doesNotContain("guest_token")
                     .doesNotContain(" message").doesNotContain("content");
         }
-        assertThat(checked).isEqualTo(17);
+        assertThat(checked).isEqualTo(18);
     }
 }

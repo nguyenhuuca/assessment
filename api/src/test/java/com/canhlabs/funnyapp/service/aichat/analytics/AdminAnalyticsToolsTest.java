@@ -198,6 +198,21 @@ class AdminAnalyticsToolsTest {
         assertThat(json.get("videos").get(0).get("value").asInt()).isEqualTo(7);
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "{\"from\":\"2026-12-01\",\"to\":\"2026-12-07\",\"metric\":\"views\"}",
+            "{\"from\":\"2026-12-01\",\"to\":\"2026-12-07\"}"})
+    void topVideosViewsIsTheDefaultAndPassesInclusiveDates(String args) {
+        when(repo.topVideosByViews(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 7), 10))
+                .thenReturn(List.of(video(3, "a", 42)));
+
+        JsonNode json = run("top_videos", args);
+
+        assertThat(json.get("metric").asString()).isEqualTo("views");
+        assertThat(json.get("videos").get(0).get("value").asInt()).isEqualTo(42);
+        verify(repo).topVideosByViews(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 7), 10);
+    }
+
     @Test
     void topVideosAllTimeIgnoresRangeAndDefaultsLimit() {
         when(repo.topVideosByViewsAllTime(10)).thenReturn(List.of(video(1, "a", 100)));
@@ -502,6 +517,6 @@ class AdminAnalyticsToolsTest {
         for (String name : AdminAnalyticsTools.TOOL_NAMES) {
             assertThat(run(name, "{}").has("error")).as(name).isFalse();
         }
-        verify(repo).topVideosByViewers(any(), any(), anyInt());
+        verify(repo).topVideosByViews(any(), any(), anyInt());
     }
 }

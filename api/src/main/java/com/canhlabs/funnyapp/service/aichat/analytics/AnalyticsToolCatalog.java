@@ -46,7 +46,7 @@ public final class AnalyticsToolCatalog {
                 + "from signed-in watch history only, not anonymous visits. Returns video id, title and value. Use for: "
                 + "\"top 5 videos this week by likes\", \"video xem nhieu nhat\"." + DATES,
                 props(dateProp("from"), dateProp("to"),
-                        enumProp("metric", "Ranking metric, default viewers.", "viewers", "watch_time", "likes",
+                        enumProp("metric", "Ranking metric, default views.", "views", "viewers", "watch_time", "likes",
                                 "comments", "views_all_time"),
                         entry("limit", limit))));
         tools.add(tool("video_stats", "Videos added in the period, and current totals by status, visibility, HLS "

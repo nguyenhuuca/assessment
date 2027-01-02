@@ -1,17 +1,20 @@
 package com.canhlabs.funnyapp.service.video;
 
-import com.canhlabs.funnyapp.repo.VideoSourceRepository;
+import com.canhlabs.funnyapp.service.aichat.analytics.AdminAnalyticsTools;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Counts accepted views in memory and writes them in batches: one {@code UPDATE … view_count + n} per video every
- * {@code app.views.flush-interval-ms} (default 5 s) and once more on shutdown.
+ * Counts accepted views in memory and writes them in batches: one transaction per video and Vietnam calendar day
+ * ({@link ViewCountWriter}) every {@code app.views.flush-interval-ms} (default 5 s) and once more on shutdown.
  * <p>
  * Why: one UPDATE per view serialises every viewer of a popular video on the same row lock. Under load (or a cold
  * JVM) the lock holder waits for CPU before it can commit, the other UPDATEs hold every pool connection while they
@@ -22,17 +25,24 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class ViewCountBuffer {
 
-    private final VideoSourceRepository repository;
-    private final Map<Long, Long> pending = new ConcurrentHashMap<>();
+    private final ViewCountWriter writer;
+    private final Clock clock;
+    private final Map<ViewKey, Long> pending = new ConcurrentHashMap<>();
 
-    public ViewCountBuffer(VideoSourceRepository repository) {
-        this.repository = repository;
+    @Autowired
+    public ViewCountBuffer(ViewCountWriter writer) {
+        this(writer, Clock.systemUTC());
     }
 
-    /** Adds one view; atomic per video. */
+    ViewCountBuffer(ViewCountWriter writer, Clock clock) {
+        this.writer = writer;
+        this.clock = clock;
+    }
+
+    /** Adds one view, dated now (the day of the view, not of the flush); atomic per video and day. */
     public void add(Long videoId) {
         if (videoId != null) {
-            pending.merge(videoId, 1L, Long::sum);
+            pending.merge(new ViewKey(videoId, LocalDate.now(clock.withZone(AdminAnalyticsTools.VN))), 1L, Long::sum);
         }
     }
 
@@ -43,16 +53,17 @@ public class ViewCountBuffer {
     @Scheduled(fixedDelayString = "${app.views.flush-interval-ms:5000}",
             initialDelayString = "${app.views.flush-interval-ms:5000}")
     public void flush() {
-        for (Long videoId : pending.keySet()) {
-            Long count = pending.remove(videoId);
+        for (ViewKey key : pending.keySet()) {
+            Long count = pending.remove(key);
             if (count == null || count <= 0) {
                 continue;
             }
             try {
-                repository.addViewCount(videoId, count);
+                writer.write(key.videoId(), key.day(), count);
             } catch (RuntimeException e) {
-                pending.merge(videoId, count, Long::sum);
-                log.warn("Could not write {} view(s) of video {}; retrying next flush: {}", count, videoId, e.toString());
+                pending.merge(key, count, Long::sum);
+                log.warn("Could not write {} view(s) of video {} on {}; retrying next flush: {}", count, key.videoId(),
+                        key.day(), e.toString());
             }
         }
     }
@@ -63,8 +74,12 @@ public class ViewCountBuffer {
         flush();
     }
 
-    /** Pending count for one video (tests, diagnostics). */
+    /** Pending count for one video over all days (tests, diagnostics). */
     long pendingFor(Long videoId) {
-        return pending.getOrDefault(videoId, 0L);
+        return pending.entrySet().stream().filter(e -> e.getKey().videoId().equals(videoId))
+                .mapToLong(Map.Entry::getValue).sum();
+    }
+
+    private record ViewKey(Long videoId, LocalDate day) {
     }
 }

@@ -13,6 +13,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -56,6 +57,16 @@ public interface VideoSourceRepository extends JpaRepository<VideoSource, Long>,
     @Transactional
     @Query(value = "UPDATE video_sources SET view_count = view_count + :delta WHERE id = :id AND visibility <> 'HIDDEN'", nativeQuery = true)
     int addViewCount(@Param("id") Long id, @Param("delta") long delta);
+
+    /** Adds to the per-day counter; call in the same transaction as {@link #addViewCount}. */
+    @Modifying
+    @Transactional
+    @Query(value = """
+            INSERT INTO video_view_daily (video_id, day, views)
+            VALUES (:videoId, :day, :delta)
+            ON CONFLICT (video_id, day) DO UPDATE SET views = video_view_daily.views + EXCLUDED.views
+            """, nativeQuery = true)
+    int addDailyViews(@Param("videoId") Long videoId, @Param("day") LocalDate day, @Param("delta") long delta);
 
     List<VideoSource> findAllBySourceType(String sourceType);
 

@@ -66,7 +66,7 @@ public class AdminAnalyticsTools {
     static final int MAX_TEXT = 200;
     private static final Pattern DATE = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
     private static final Set<String> GRANULARITIES = Set.of("day", "week", "month");
-    private static final Set<String> METRICS = Set.of("viewers", "watch_time", "likes", "comments", "views_all_time");
+    private static final Set<String> METRICS = Set.of("views", "viewers", "watch_time", "likes", "comments", "views_all_time");
     private static final Set<String> PAY_TYPES = Set.of("DONATION", "PREMIUM");
     private static final Set<String> JOB_RESULTS = Set.of("SUCCESS", "FAILED", "SKIPPED");
 
@@ -134,7 +134,7 @@ public class AdminAnalyticsTools {
             case "revenue" -> revenue(range, enumArg(args, "granularity", GRANULARITIES, "day", false),
                     payType(args));
             case "order_stats" -> orderStats(range);
-            case "top_videos" -> topVideos(range, enumArg(args, "metric", METRICS, "viewers", false), limit(args));
+            case "top_videos" -> topVideos(range, enumArg(args, "metric", METRICS, "views", false), limit(args));
             case "video_stats" -> videoStats(range);
             // No date filter unless the model asked for one: the default window would hide older uploads.
             case "recent_videos" -> recentVideos(args.get("from") == null && args.get("to") == null ? null : range,
@@ -205,7 +205,8 @@ public class AdminAnalyticsTools {
             case "likes" -> repo.topVideosByLikes(r.start(), r.end(), limit);
             case "comments" -> repo.topVideosByComments(r.start(), r.end(), limit);
             case "views_all_time" -> repo.topVideosByViewsAllTime(limit);
-            default -> repo.topVideosByViewers(r.start(), r.end(), limit);
+            case "viewers" -> repo.topVideosByViewers(r.start(), r.end(), limit);
+            default -> repo.topVideosByViews(r.from(), r.to(), limit);
         });
         List<VideoValue> videos = new ArrayList<>();
         for (VideoValueRow row : rows) {

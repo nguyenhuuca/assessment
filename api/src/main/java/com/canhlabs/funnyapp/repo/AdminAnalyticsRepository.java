@@ -199,6 +199,20 @@ public interface AdminAnalyticsRepository extends Repository<VideoSource, Long> 
     List<VideoValueRow> topVideosByComments(@Param("from") OffsetDateTime from, @Param("to") OffsetDateTime to,
                                             @Param("limit") int limit);
 
+    /** Real views (anonymous included) per Vietnam day, both dates inclusive. */
+    @Query(value = """
+            SELECT v.id AS "videoId", v.title AS "title", CAST(sum(d.views) AS bigint) AS "value"
+              FROM video_view_daily d
+              JOIN video_sources v ON v.id = d.video_id
+             WHERE d.day >= :fromDate AND d.day <= :toDate
+               AND v.status = 'PUBLISHED' AND v.visibility <> 'HIDDEN'
+             GROUP BY v.id, v.title
+             ORDER BY 3 DESC, v.id
+             LIMIT :limit
+            """, nativeQuery = true)
+    List<VideoValueRow> topVideosByViews(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate,
+                                         @Param("limit") int limit);
+
     /** All-time view counter: the range is ignored, so it takes only a limit. */
     @Query(value = """
             SELECT v.id AS "videoId", v.title AS "title", v.view_count AS "value"
