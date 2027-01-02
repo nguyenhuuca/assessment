@@ -1,8 +1,8 @@
 task: BE maintainability follow-ups (MT-1..MT-3)
 status: blocked
-progress: 70
-done: MT-1 package by feature 06a819d7; MT-2a aichat split 3ae38220; MT-2b properties split 24fee7be
+progress: 75
+done: MT-1 package by feature 06a819d7; MT-2a aichat split 3ae38220; MT-2b properties split 24fee7be; MT-1/2 deployed 6df9592b, prod OK
 next: MT-3 fetch server config (nginx, start/stopServer, fail2ban, alloy), mask, infra/ + systemd unit
 blocker: auto mode blocks SSH reads of server config; owner must allow
 plan: -
-updated: 2027-01-02 11:14
+updated: 2027-01-02 11:30
