@@ -11939,7 +11939,7 @@ Handoff to: Builder (/builder), QA Engineer (/qa-engineer)
 <h3 id="rule-1-admins-only-checked-twice">Rule 1 — Admins only, checked twice<a class="headerlink" href="#rule-1-admins-only-checked-twice" title="Permanent link">&para;</a></h3>
 <p>Tools are sent to OpenAI only when the JWT user's role is ADMIN or SUPER_ADMIN (<code>AiChatQuotaService.isExempt</code> logic, moved to one shared helper). Every tool call is checked again against the same user before running; a tool call on a non-admin turn is rejected and never queried (defence in depth, ADR-0045).</p>
 <h3 id="rule-2-aggregates-only">Rule 2 — Aggregates only<a class="headerlink" href="#rule-2-aggregates-only" title="Permanent link">&para;</a></h3>
-<p>A tool result never contains emails (<code>users.user_name</code>), names, donor names or messages, IPs, tokens, MFA data, report titles or descriptions, comment text, or per-user rows. Videos may appear by id and title (public catalog data). A test scans every result record type for forbidden field names.</p>
+<p>A tool result never contains emails (<code>users.user_name</code>), names, donor names or messages, IPs, tokens, MFA data, report titles or descriptions, comment text, or per-user rows. Videos may appear by id and title (public catalog data; <code>recent_videos</code> also lists hidden and unpublished videos, to admins only). A test scans every result record type for forbidden field names.</p>
 <h3 id="rule-3-bounded-queries">Rule 3 — Bounded queries<a class="headerlink" href="#rule-3-bounded-queries" title="Permanent link">&para;</a></h3>
 <p>Each tool runs at most one SQL query per call (two for <code>active_users</code>, unioned in one statement), bounded by a date range of at most 366 days, with <code>LIMIT</code> ≤ 20 for lists and a 2 s statement timeout. Defaults: last 30 days ending today.</p>
 <h3 id="rule-4-bounded-loop">Rule 4 — Bounded loop<a class="headerlink" href="#rule-4-bounded-loop" title="Permanent link">&para;</a></h3>
@@ -12004,6 +12004,12 @@ Handoff to: Builder (/builder), QA Engineer (/qa-engineer)
 <td>from, to</td>
 <td>new videos in range; totals by status, visibility, HLS status; total file size</td>
 <td><code>video_sources</code></td>
+</tr>
+<tr>
+<td><code>recent_videos</code></td>
+<td>from, to (optional), limit ≤ 20</td>
+<td>newest first: id, title, upload time (VN), status, visibility, HLS status; every status and visibility; without from/to: all time, no 30-day default</td>
+<td><code>video_sources.created_at</code></td>
 </tr>
 <tr>
 <td><code>job_runs</code></td>
