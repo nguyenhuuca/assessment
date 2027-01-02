@@ -1002,3 +1002,7 @@ Plan: `docs/plans/plan-ai-help-docs.md` · PRD: `docs/prd/PRD-ai-help-docs.md` �
 
 ## Feature: AI chat `recent_videos` analytics tool (2027-01-02, lite)
 - [x] **RV-1** Admin analytics tool `recent_videos`: newest N videos (id, title, created date VN, status, visibility, HLS status), optional from/to; fixes "AI says no videos uploaded" (only `video_stats` counts existed) — `4cd2c6f0` tool + SQL (checked on prod DB, VN time), prompt line `368c792d`; clean verify LINE 96.61%
+
+## Feature: AI chat view stats fix (2027-01-02, lite)
+- [~] **VS-1** `top_videos` wording: "lượt xem / most viewed" → real view counts; `viewers` labelled "signed-in viewers" in answers; prompt line
+- [~] **VS-2** `video_view_daily(video_id, day, views)`: written by `ViewCountBuffer` flush in the same transaction as `view_count`; new `top_videos` metric `views` per period (data starts at deploy)
