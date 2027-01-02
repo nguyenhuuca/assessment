@@ -107,8 +107,8 @@ class AiChatServiceImplTest {
         hls = mock(HlsPlaybackService.class);
         emitter = mock(SseEmitter.class);
         meters = new SimpleMeterRegistry();
-        service = new AiChatServiceImpl(quota, openAi, embeddings, videos, hls, props, JsonMapper.builder().build(),
-                meters, tools, helpTool, Runnable::run) {
+        service = new AiChatServiceImpl(quota, openAi, retriever(), toolbox(), recorder(), props, JsonMapper.builder().build(),
+                Runnable::run) {
             @Override
             SseEmitter newEmitter(long timeoutMs) {
                 return emitter;
@@ -124,6 +124,18 @@ class AiChatServiceImplTest {
     @AfterEach
     void tearDown() {
         logger.detachAppender(logs);
+    }
+
+    private AiChatRetriever retriever() {
+        return new AiChatRetriever(openAi, embeddings, videos, hls);
+    }
+
+    private AiChatToolbox toolbox() {
+        return new AiChatToolbox(tools, helpTool);
+    }
+
+    private AiChatUsageRecorder recorder() {
+        return new AiChatUsageRecorder(quota, meters);
     }
 
     private static NearestRow row(long id, String title) {
@@ -533,8 +545,8 @@ class AiChatServiceImplTest {
     @Test
     void executorRejection_releasesLockAndStream() {
         AppProperties props = new AppProperties();
-        AiChatServiceImpl rejecting = new AiChatServiceImpl(quota, openAi, embeddings, videos, hls, props,
-                JsonMapper.builder().build(), meters, tools, helpTool, r -> {
+        AiChatServiceImpl rejecting = new AiChatServiceImpl(quota, openAi, retriever(), toolbox(), recorder(), props,
+                JsonMapper.builder().build(), r -> {
             throw new java.util.concurrent.RejectedExecutionException("full");
         }) {
             @Override
@@ -552,8 +564,8 @@ class AiChatServiceImplTest {
 
     @Test
     void defaultEmitter_hasTimeoutBeyondTotalTimeout() {
-        AiChatServiceImpl plain = new AiChatServiceImpl(quota, openAi, embeddings, videos, hls, new AppProperties(),
-                JsonMapper.builder().build(), meters, tools, helpTool, r -> { });
+        AiChatServiceImpl plain = new AiChatServiceImpl(quota, openAi, retriever(), toolbox(), recorder(), new AppProperties(),
+                JsonMapper.builder().build(), r -> { });
 
         SseEmitter e = plain.newEmitter(75_000L);
 
