@@ -621,7 +621,8 @@ class AiChatServiceImplTest {
         assertThat(second.get(second.size() - 2).toolCalls()).hasSize(1);
         assertThat(second.get(second.size() - 1).role()).isEqualTo("tool");
         assertThat(second.get(second.size() - 1).content()).isEqualTo("{\"total\":5}");
-        assertThat(sent.get(0).get(2).content()).contains("Today is ").contains("read-only aggregates");
+        assertThat(sent.get(0).get(2).content()).contains("Today is ").contains("read-only aggregates")
+                .contains("call recent_videos");
         verify(quota).record(USER_ID, true, 200, 40);
         releasedAndEnded();
     }

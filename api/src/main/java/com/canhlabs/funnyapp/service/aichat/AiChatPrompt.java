@@ -35,6 +35,8 @@ final class AiChatPrompt {
             Dates are calendar dates in Vietnam time, inclusive on both ends. Resolve words like "this week" or
             "last month" from today's date. Answer with the numbers and cite the period (from and to). When listing
             several rows, use a short Markdown table. If a tool returns an error or no data, say so plainly.
+            For questions about the newest, latest or most recently uploaded videos, call recent_videos (without from
+            and to unless a day or period is named) instead of answering from the candidate videos, which carry no dates.
             Still finish every answer with the final %s[id,id,...] line described above (%s[] when no video applies).""";
 
     static final String HELP_SYSTEM = """
