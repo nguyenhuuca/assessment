@@ -41,6 +41,7 @@ application-prod.properties
 
 deploy-funny-app.sh
 /api/deploy-funny-app.sh
+!/infra/deploy/deploy-funny-app.sh
 
 **googlekey.json
 .mcp.json

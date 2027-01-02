@@ -1,0 +1,22 @@
+# Starts the Postgres container and the app once after a reboot, stops the app gracefully at shutdown.
+# Deploys keep using deploy-funny-app.sh (stopServer.sh + startServer.sh); this unit does not supervise the JVM.
+# Install: cp funnyapp.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable funnyapp
+[Unit]
+Description=Funny App: my-postgres container + Spring Boot app after boot
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/funnyapp
+ExecStartPre=/usr/bin/docker start my-postgres
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 30); do docker exec my-postgres pg_isready -U postgres -q && exit 0; sleep 2; done; echo "postgres not ready"; exit 1'
+ExecStart=/opt/funnyapp/startServer.sh
+ExecStop=/opt/funnyapp/stopServer.sh
+TimeoutStartSec=240
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

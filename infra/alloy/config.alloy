@@ -1,0 +1,162 @@
+remotecfg {
+	url            = "<REDACTED_GRAFANA_URL>"
+	id             = "my-app"
+	poll_frequency = "60s"
+
+	basic_auth {
+		username = "<REDACTED>"
+		password = "<REDACTED>"
+	}
+}
+
+prometheus.remote_write "metrics_service" {
+	endpoint {
+		url = "<REDACTED_GRAFANA_URL>"
+
+		basic_auth {
+			username = "<REDACTED>"
+			password = "<REDACTED>"
+		}
+	}
+}
+
+loki.write "grafana_cloud_loki" {
+	endpoint {
+		url = "<REDACTED_GRAFANA_URL>"
+
+		basic_auth {
+			username = "<REDACTED>"
+			password = "<REDACTED>"
+		}
+	}
+}
+discovery.relabel "integrations_node_exporter" {
+  targets = prometheus.exporter.unix.integrations_node_exporter.targets
+
+  rule {
+    target_label = "instance"
+    replacement  = constants.hostname
+  }
+
+  rule {
+    target_label = "job"
+    replacement = "integrations/node_exporter"
+  }
+}
+
+prometheus.exporter.unix "integrations_node_exporter" {
+  disable_collectors = ["ipvs", "btrfs", "infiniband", "xfs", "zfs"]
+
+  filesystem {
+    fs_types_exclude     = "^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|tmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|sysfs|tracefs)$"
+    mount_points_exclude = "^/(dev|proc|run/credentials/.+|sys|var/lib/docker/.+)($|/)"
+    mount_timeout        = "5s"
+  }
+
+  netclass {
+    ignored_devices = "^(veth.*|cali.*|[a-f0-9]{15})$"
+  }
+
+  netdev {
+    device_exclude = "^(veth.*|cali.*|[a-f0-9]{15})$"
+  }
+}
+
+prometheus.scrape "integrations_node_exporter" {
+  targets    = discovery.relabel.integrations_node_exporter.output
+  forward_to = [prometheus.relabel.integrations_node_exporter.receiver]
+}
+
+prometheus.relabel "integrations_node_exporter" {
+  forward_to = [prometheus.remote_write.metrics_service.receiver]
+
+  rule {
+    source_labels = ["__name__"]
+    regex         = "node_scrape_collector_.+"
+    action        = "drop"
+  }
+}
+
+loki.relabel "integrations_node_exporter" {
+  forward_to = [loki.write.grafana_cloud_loki.receiver]
+  rule {
+    target_label = "job"
+    replacement  = "integrations/node_exporter"
+  }
+  rule {
+    target_label = "instance"
+    replacement  = constants.hostname
+  }
+}
+
+journal_module "integrations_node_exporter" {
+  forward_to = [loki.relabel.integrations_node_exporter.receiver]
+}
+
+//JOURNAL
+declare "journal_module" {
+  argument "forward_to" {
+      optional = false
+  }
+
+  loki.source.journal "default"  {
+      max_age       = "12h0m0s"
+      forward_to    = [loki.process.default.receiver]
+      relabel_rules = loki.relabel.default.rules
+  }
+
+  loki.relabel "default" {
+      rule {
+          source_labels = ["__journal__systemd_unit"]
+          target_label  = "unit"
+      }
+      rule {
+          source_labels = ["__journal__boot_id"]
+          target_label  = "boot_id"
+      }
+      rule {
+          source_labels = ["__journal__transport"]
+          target_label  = "transport"
+      }
+      rule {
+          source_labels = ["__journal_priority_keyword"]
+          target_label  = "level"
+      }
+      forward_to    = []
+  }
+  loki.process "default" {
+      forward_to    = argument.forward_to.value
+  }
+}
+discovery.relabel "metrics_integrations_integrations_funny_app_spring_boot" {
+	targets = [{
+		__address__ = "localhost:8081",
+	}]
+
+	rule {
+		target_label = "instance"
+		replacement  = constants.hostname
+	}
+}
+
+prometheus.scrape "metrics_integrations_integrations_spring_boot" {
+	targets      = discovery.relabel.metrics_integrations_integrations_funny_app_spring_boot.output
+	forward_to   = [prometheus.remote_write.metrics_service.receiver]
+	job_name     = "integrations/spring-boot"
+	metrics_path = "/actuator/prometheus"
+}
+
+// nginx access + error logs to Loki (2026-12-06): 503/502 from load shedding (limit_conn) never reach the app,
+// so only nginx can count them. Labels stay static; parse status/method/uri in LogQL with `| pattern`.
+local.file_match "nginx" {
+	path_targets = [
+		{"__path__" = "/var/log/nginx/access.log", "service_name" = "nginx", "log_type" = "access", "job" = "integrations/nginx", "instance" = "my-app"},
+		{"__path__" = "/var/log/nginx/error.log", "service_name" = "nginx", "log_type" = "error", "job" = "integrations/nginx", "instance" = "my-app"},
+	]
+}
+
+loki.source.file "nginx" {
+	targets       = local.file_match.nginx.targets
+	forward_to    = [loki.write.grafana_cloud_loki.receiver]
+	tail_from_end = true
+}
