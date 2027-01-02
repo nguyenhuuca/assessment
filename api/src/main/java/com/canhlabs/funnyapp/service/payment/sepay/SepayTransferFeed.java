@@ -1,6 +1,6 @@
 package com.canhlabs.funnyapp.service.payment.sepay;
 
-import com.canhlabs.funnyapp.config.AppProperties;
+import com.canhlabs.funnyapp.service.payment.PaymentProperties;
 import com.canhlabs.funnyapp.enums.TransferDirection;
 import com.canhlabs.funnyapp.service.payment.BankTransfer;
 import com.canhlabs.funnyapp.service.payment.FeedTransfer;
@@ -47,29 +47,29 @@ public class SepayTransferFeed implements TransferFeed {
 
     private final HttpClient client;
     private final Duration pagePause;
-    private final AppProperties props;
+    private final PaymentProperties paymentProps;
     private final JsonMapper mapper;
 
     @Autowired
-    public SepayTransferFeed(AppProperties props, JsonMapper mapper) {
+    public SepayTransferFeed(PaymentProperties paymentProps, JsonMapper mapper) {
         this(HttpClient.newBuilder()
                         .followRedirects(HttpClient.Redirect.NEVER)
                         .connectTimeout(Duration.ofSeconds(5))
                         .build(),
-                PAGE_PAUSE, props, mapper);
+                PAGE_PAUSE, paymentProps, mapper);
     }
 
     /** For tests: a stub HTTP client and no pause between pages. */
-    public SepayTransferFeed(HttpClient client, Duration pagePause, AppProperties props, JsonMapper mapper) {
+    public SepayTransferFeed(HttpClient client, Duration pagePause, PaymentProperties paymentProps, JsonMapper mapper) {
         this.client = client;
         this.pagePause = pagePause;
-        this.props = props;
+        this.paymentProps = paymentProps;
         this.mapper = mapper;
     }
 
     @Override
     public boolean isConfigured() {
-        return props.getPayment().getSepay().isApiConfigured();
+        return paymentProps.getSepay().isApiConfigured();
     }
 
     @Override
@@ -77,7 +77,7 @@ public class SepayTransferFeed implements TransferFeed {
         if (!isConfigured()) {
             throw new ProviderApiException("SEPAY_API_TOKEN is not set", false);
         }
-        String token = props.getPayment().getSepay().getApiToken().trim();
+        String token = paymentProps.getSepay().getApiToken().trim();
         String fromText = SepayTime.format(from);
         List<FeedTransfer> out = new ArrayList<>();
         for (int page = 1; page <= MAX_PAGES; page++) {
@@ -148,7 +148,7 @@ public class SepayTransferFeed implements TransferFeed {
 
     /** Configured host without trailing slash: sandbox while testing, live in production. */
     String apiBase() {
-        String configured = props.getPayment().getSepay().getApiBaseUrl();
+        String configured = paymentProps.getSepay().getApiBaseUrl();
         String base = configured == null || configured.isBlank() ? DEFAULT_API_BASE : configured.trim();
         return base.replaceAll("/+$", "");
     }

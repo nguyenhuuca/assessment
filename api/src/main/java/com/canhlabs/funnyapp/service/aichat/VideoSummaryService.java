@@ -52,29 +52,31 @@ public class VideoSummaryService {
     private final AiChatUsageRepository usage;
     private final OpenAiClient openAi;
     private final AppProperties props;
+    private final AiChatProperties aiChatProps;
     private final HttpClient http;
 
     @Autowired
     public VideoSummaryService(VideoAiSummaryRepository summaries, AiChatUsageRepository usage, OpenAiClient openAi,
-                               AppProperties props) {
-        this(summaries, usage, openAi, props, HttpClient.newBuilder()
+                               AppProperties props, AiChatProperties aiChatProps) {
+        this(summaries, usage, openAi, props, aiChatProps, HttpClient.newBuilder()
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .connectTimeout(Duration.ofSeconds(5))
                 .build());
     }
 
     VideoSummaryService(VideoAiSummaryRepository summaries, AiChatUsageRepository usage, OpenAiClient openAi,
-                        AppProperties props, HttpClient http) {
+                        AppProperties props, AiChatProperties aiChatProps, HttpClient http) {
         this.summaries = summaries;
         this.usage = usage;
         this.openAi = openAi;
         this.props = props;
+        this.aiChatProps = aiChatProps;
         this.http = http;
     }
 
     boolean enabled() {
         String key = props.getGptKey();
-        return props.getAiChat().isSummaryEnabled() && key != null && !key.isBlank();
+        return aiChatProps.isSummaryEnabled() && key != null && !key.isBlank();
     }
 
     /** Writes summaries for up to {@code limit} videos that lack a current one; a failing video is retried next sweep. */
@@ -82,7 +84,7 @@ public class VideoSummaryService {
         if (!enabled()) {
             return new SyncResult(0, 0);
         }
-        String model = props.getAiChat().getVisionModel();
+        String model = aiChatProps.getVisionModel();
         int written = 0;
         int failed = 0;
         boolean first = true;
@@ -111,7 +113,7 @@ public class VideoSummaryService {
     boolean summarize(Long videoId, String title, String thumbnailPath) {
         try {
             String dataUrl = download(thumbnailPath);
-            AppProperties.AiChat cfg = props.getAiChat();
+            AiChatProperties cfg = aiChatProps;
             String user = "Title: " + (title == null ? "" : title.replaceAll("\\s+", " ").trim());
             var result = openAi.describeImage(cfg.getVisionModel(), SYSTEM, user, dataUrl, MAX_TOKENS);
             String text = result.text().length() <= MAX_SUMMARY_CHARS

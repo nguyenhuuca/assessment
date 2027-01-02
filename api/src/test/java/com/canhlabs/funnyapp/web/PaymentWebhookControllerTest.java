@@ -1,6 +1,6 @@
 package com.canhlabs.funnyapp.web;
 
-import com.canhlabs.funnyapp.config.AppProperties;
+import com.canhlabs.funnyapp.service.payment.PaymentProperties;
 import com.canhlabs.funnyapp.enums.TransferDirection;
 import com.canhlabs.funnyapp.enums.TxSource;
 import com.canhlabs.funnyapp.service.payment.PaymentIngestionService;
@@ -41,7 +41,7 @@ class PaymentWebhookControllerTest {
         when(provider.id()).thenReturn("sepay");
         when(provider.displayName()).thenReturn("SePay");
         ingestion = mock(PaymentIngestionService.class);
-        AppProperties props = new AppProperties();
+        PaymentProperties props = new PaymentProperties();
         controller = new PaymentWebhookController();
         controller.inject(new PaymentProviderRegistry(List.of(provider), props), ingestion);
     }

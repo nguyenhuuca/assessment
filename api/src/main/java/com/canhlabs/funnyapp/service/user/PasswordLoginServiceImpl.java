@@ -1,9 +1,9 @@
 package com.canhlabs.funnyapp.service.user;
 
+import com.canhlabs.funnyapp.service.notification.EmailSettingProperties;
 import com.canhlabs.funnyapp.service.notification.EmailLocaleResolver;
 import com.canhlabs.funnyapp.cache.CredentialsVersionCache;
 import com.canhlabs.funnyapp.cache.EmailCacheLimiter;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.auth.PasswordLoginRequest;
 import com.canhlabs.funnyapp.dto.auth.RemovePasswordRequest;
 import com.canhlabs.funnyapp.dto.auth.SetPasswordRequest;
@@ -56,7 +56,8 @@ public class PasswordLoginServiceImpl implements PasswordLoginService {
     private final Totp totp;
     private final MailService mailService;
     private final EmailCacheLimiter emailLimiter;
-    private final AppProperties appProperties;
+    private final EmailSettingProperties emailSettingProps;
+    private final AuthProperties authProps;
     private final EmailLocaleResolver localeResolver;
     private final MessageSource messageSource;
     /** Hash of a throw-away password; matched against on paths that have no real hash so timing stays equal. */
@@ -65,7 +66,7 @@ public class PasswordLoginServiceImpl implements PasswordLoginService {
     public PasswordLoginServiceImpl(UserRepo userRepo, PasswordEncoder bCrypt, UserService userService,
                                     LoginAttemptService loginAttempts, CredentialsVersionCache credentialsVersionCache,
                                     Totp totp, MailService mailService, EmailCacheLimiter emailLimiter,
-                                    AppProperties appProperties, EmailLocaleResolver localeResolver,
+                                    EmailSettingProperties emailSettingProps, AuthProperties authProps, EmailLocaleResolver localeResolver,
                                     MessageSource messageSource) {
         this.userRepo = userRepo;
         this.bCrypt = bCrypt;
@@ -75,7 +76,8 @@ public class PasswordLoginServiceImpl implements PasswordLoginService {
         this.totp = totp;
         this.mailService = mailService;
         this.emailLimiter = emailLimiter;
-        this.appProperties = appProperties;
+        this.emailSettingProps = emailSettingProps;
+        this.authProps = authProps;
         this.localeResolver = localeResolver;
         this.messageSource = messageSource;
         this.dummyHash = bCrypt.encode(DUMMY_PASSWORD);
@@ -151,7 +153,7 @@ public class PasswordLoginServiceImpl implements PasswordLoginService {
     // ----------------------------------------------------------------- helpers
 
     private void requireEnabled() {
-        if (!appProperties.isPasswordLoginEnabled()) {
+        if (!authProps.isPasswordLoginEnabled()) {
             throw error(HttpStatus.NOT_FOUND, 404, "error.user.notFound");
         }
     }
@@ -239,7 +241,7 @@ public class PasswordLoginServiceImpl implements PasswordLoginService {
     private void sendSecurityEmail(User user, String eventKey) {
         try {
             LocalDate today = LocalDate.now();
-            int max = appProperties.getEmailSetting() != null ? appProperties.getEmailSetting().getMaxDailyEmails() : 0;
+            int max = emailSettingProps.getMaxDailyEmails();
             if (max > 0 && emailLimiter.getDailyCount(today) >= max) {
                 log.warn("Daily email budget exhausted; sending security mail to user id={} anyway", user.getId());
             }

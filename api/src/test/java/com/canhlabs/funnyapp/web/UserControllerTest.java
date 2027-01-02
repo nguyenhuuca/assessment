@@ -1,6 +1,6 @@
 package com.canhlabs.funnyapp.web;
 
-import com.canhlabs.funnyapp.config.AppProperties;
+import com.canhlabs.funnyapp.service.user.AuthProperties;
 import com.canhlabs.funnyapp.dto.auth.DisableRequest;
 import com.canhlabs.funnyapp.dto.auth.EnableRequest;
 import com.canhlabs.funnyapp.dto.auth.LoginDto;
@@ -38,7 +38,7 @@ class UserControllerTest {
     @Mock
     private UserService userService;
     @Mock
-    private AppProperties appProperties;
+    private AuthProperties authProperties;
     @Mock
     private InviteServiceImpl inviteService;
     @Mock
@@ -51,7 +51,7 @@ class UserControllerTest {
     void setUp() {
         MockitoAnnotations.openMocks(this);
         userController.injectUser(userService);
-        userController.injectProp(appProperties);
+        userController.injectProp(authProperties);
         userController.injectInvite(inviteService);
         userController.injectPasswordLogin(passwordLoginService);
     }
@@ -189,9 +189,9 @@ class UserControllerTest {
 
     @Test
     void authOptions_reflectsKillSwitch() {
-        when(appProperties.isPasswordLoginEnabled()).thenReturn(true);
+        when(authProperties.isPasswordLoginEnabled()).thenReturn(true);
         AuthOptionsDto on = userController.authOptions().getBody().getData();
-        when(appProperties.isPasswordLoginEnabled()).thenReturn(false);
+        when(authProperties.isPasswordLoginEnabled()).thenReturn(false);
         AuthOptionsDto off = userController.authOptions().getBody().getData();
 
         assertEquals(true, on.isPasswordLoginAvailable());

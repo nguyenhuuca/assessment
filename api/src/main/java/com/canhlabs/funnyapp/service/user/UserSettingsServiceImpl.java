@@ -35,6 +35,7 @@ public class UserSettingsServiceImpl implements UserSettingsService {
     private final UserSettingsRepository userSettingsRepository;
     private final UserRepo userRepo;
     private final AppProperties appProperties;
+    private final AuthProperties authProps;
     private final Totp totp;
     private final WatchHistoryRepository watchHistoryRepository;
     private final IncognitoCache incognitoCache;
@@ -178,7 +179,7 @@ public class UserSettingsServiceImpl implements UserSettingsService {
     }
 
     private UserSettingsDto buildDto(String email, User user, UserSettings settings) {
-        boolean passwordLoginAvailable = appProperties.isPasswordLoginEnabled();
+        boolean passwordLoginAvailable = authProps.isPasswordLoginEnabled();
         AccountStatusDto accountStatus = null;
         if (appProperties.isSubscriptionStatusEnabled()) {
             accountStatus = AccountStatusDto.builder()

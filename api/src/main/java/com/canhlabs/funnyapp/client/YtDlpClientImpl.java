@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.client;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.exception.ImportErrorCode;
 import com.canhlabs.funnyapp.exception.ImportException;
 import com.canhlabs.funnyapp.config.JsonMappers;
@@ -66,11 +65,11 @@ public class YtDlpClientImpl implements YtDlpClient {
     /** Preview calls are outside the worker semaphore: cap concurrent metadata processes (CWE-770). */
     private final Semaphore metadataPermits = new Semaphore(2);
 
-    private final AppProperties props;
+    private final VideoImportProperties videoImportProps;
     private final ProcessFactory processFactory;
 
-    public YtDlpClientImpl(AppProperties props, ProcessFactory processFactory) {
-        this.props = props;
+    public YtDlpClientImpl(VideoImportProperties videoImportProps, ProcessFactory processFactory) {
+        this.videoImportProps = videoImportProps;
         this.processFactory = processFactory;
     }
 
@@ -84,7 +83,7 @@ public class YtDlpClientImpl implements YtDlpClient {
         cmd.add(url);
 
         StringBuilder json = new StringBuilder();
-        Duration timeout = props.getVideoImport().getMetadataTimeout();
+        Duration timeout = videoImportProps.getMetadataTimeout();
         try {
             if (!metadataPermits.tryAcquire(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
                 throw new ImportException(ImportErrorCode.TIMEOUT);
@@ -132,7 +131,7 @@ public class YtDlpClientImpl implements YtDlpClient {
         } catch (IOException e) {
             throw new ImportException(ImportErrorCode.INTERNAL_ERROR, e);
         }
-        AppProperties.VideoImport cfg = props.getVideoImport();
+        VideoImportProperties cfg = videoImportProps;
         List<String> cmd = baseArgs();
         cmd.add("--newline");
         cmd.add("--progress-template");
@@ -179,7 +178,7 @@ public class YtDlpClientImpl implements YtDlpClient {
     @Override
     public Optional<String> version() {
         List<String> cmd = new ArrayList<>();
-        cmd.add(props.getVideoImport().getYtDlpPath());
+        cmd.add(videoImportProps.getYtDlpPath());
         cmd.add("--version");
         StringBuilder out = new StringBuilder();
         try {
@@ -197,7 +196,7 @@ public class YtDlpClientImpl implements YtDlpClient {
 
     private List<String> baseArgs() {
         List<String> cmd = new ArrayList<>();
-        cmd.add(props.getVideoImport().getYtDlpPath());
+        cmd.add(videoImportProps.getYtDlpPath());
         cmd.add("--ignore-config");
         cmd.add("--no-playlist");
         cmd.add("--use-extractors");
@@ -210,7 +209,7 @@ public class YtDlpClientImpl implements YtDlpClient {
     }
 
     private void addCookies(List<String> cmd) {
-        String cookies = props.getVideoImport().getCookiesPath();
+        String cookies = videoImportProps.getCookiesPath();
         if (cookies != null && !cookies.isBlank()) {
             cmd.add("--cookies");
             cmd.add(cookies);
@@ -370,7 +369,7 @@ public class YtDlpClientImpl implements YtDlpClient {
     private String abbreviate(String text) {
         String t = text.strip();
         t = t.length() > 600 ? t.substring(t.length() - 600) : t;
-        String cookies = props.getVideoImport().getCookiesPath();
+        String cookies = videoImportProps.getCookiesPath();
         if (cookies != null && !cookies.isBlank()) {
             t = t.replace(cookies, "<cookies>");
         }

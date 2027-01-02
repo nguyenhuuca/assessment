@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.service.backup;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.service.backup.BackupErrorCode;
 import com.canhlabs.funnyapp.service.backup.BackupException;
 import com.canhlabs.funnyapp.service.backup.BackupFile;
@@ -52,7 +51,7 @@ class DriveBackupStoreTest {
     private Drive.Files.Create folderCreate;
     private Drive.Files.Create fileCreate;
     private MediaHttpUploader mediaUploader;
-    private AppProperties props;
+    private BackupProperties backupProps;
     private Path dump;
 
     @BeforeEach
@@ -68,14 +67,14 @@ class DriveBackupStoreTest {
         when(files.create(any(File.class))).thenReturn(folderCreate);
         when(files.create(any(File.class), any(AbstractInputStreamContent.class))).thenReturn(fileCreate);
         when(fileCreate.getMediaHttpUploader()).thenReturn(mediaUploader);
-        props = new AppProperties();
-        props.getBackup().setFolderId(ROOT);
+        backupProps = new BackupProperties();
+        backupProps.setFolderId(ROOT);
         dump = tmp.resolve("db.dump");
         Files.write(dump, new byte[500]);
     }
 
     private DriveBackupStore store() {
-        return new DriveBackupStore(() -> drive, props);
+        return new DriveBackupStore(() -> drive, backupProps);
     }
 
     private static FileList folders(String... ids) {
@@ -240,7 +239,7 @@ class DriveBackupStoreTest {
 
     @Test
     void invalidFolderIdIsNotConfigured() {
-        props.getBackup().setFolderId("bad' or '1'='1");
+        backupProps.setFolderId("bad' or '1'='1");
 
         assertThatThrownBy(() -> store().upload(dump, "a.dump", BackupTier.DAILY))
                 .isInstanceOfSatisfying(BackupException.class, e -> {
@@ -251,7 +250,7 @@ class DriveBackupStoreTest {
 
     @Test
     void blankFolderIdIsNotConfigured() {
-        props.getBackup().setFolderId("");
+        backupProps.setFolderId("");
 
         assertThatThrownBy(() -> store().list(BackupTier.WEEKLY))
                 .isInstanceOfSatisfying(BackupException.class, e -> {

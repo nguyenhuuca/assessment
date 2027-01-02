@@ -1,19 +1,18 @@
 package com.canhlabs.funnyapp.service.backup;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 
 import java.util.function.ToIntFunction;
 
 /** Backup schedule tier with its retention count. */
 public enum BackupTier {
-    DAILY("daily", AppProperties.Backup.Retention::getDaily),
-    WEEKLY("weekly", AppProperties.Backup.Retention::getWeekly),
-    MONTHLY("monthly", AppProperties.Backup.Retention::getMonthly);
+    DAILY("daily", BackupProperties.Retention::getDaily),
+    WEEKLY("weekly", BackupProperties.Retention::getWeekly),
+    MONTHLY("monthly", BackupProperties.Retention::getMonthly);
 
     private final String id;
-    private final ToIntFunction<AppProperties.Backup.Retention> retention;
+    private final ToIntFunction<BackupProperties.Retention> retention;
 
-    BackupTier(String id, ToIntFunction<AppProperties.Backup.Retention> retention) {
+    BackupTier(String id, ToIntFunction<BackupProperties.Retention> retention) {
         this.id = id;
         this.retention = retention;
     }
@@ -22,7 +21,7 @@ public enum BackupTier {
         return id;
     }
 
-    public int retention(AppProperties.Backup backup) {
+    public int retention(BackupProperties backup) {
         return retention.applyAsInt(backup.getRetention());
     }
 }

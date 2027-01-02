@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.aichat.help;
 
+import com.canhlabs.funnyapp.service.aichat.AiChatProperties;
 import com.canhlabs.funnyapp.client.OpenAiClient;
 import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.repo.AiChatUsageRepository;
@@ -49,17 +50,19 @@ public class HelpDocsService {
     private final AiChatUsageRepository usage;
     private final OpenAiClient openAi;
     private final AppProperties props;
+    private final AiChatProperties aiChatProps;
     private final ResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
 
     /** Pause between embedding calls (at most 2 per second). */
     long callIntervalMillis = 500;
 
     public HelpDocsService(HelpChunkRepository chunks, AiChatUsageRepository usage, OpenAiClient openAi,
-                           AppProperties props) {
+                           AppProperties props, AiChatProperties aiChatProps) {
         this.chunks = chunks;
         this.usage = usage;
         this.openAi = openAi;
         this.props = props;
+        this.aiChatProps = aiChatProps;
     }
 
     /** Syncs once after startup on a virtual thread, so a slow embedding API never delays readiness. */
@@ -104,7 +107,7 @@ public class HelpDocsService {
             log.warn("Help docs could not be read: {}", e.getClass().getSimpleName());
             return new SyncResult(0, 0, 0, 0);
         }
-        String model = props.getAiChat().getEmbeddingModel();
+        String model = aiChatProps.getEmbeddingModel();
         Map<String, HelpChunkRepository.KeyRow> existing = new HashMap<>();
         for (var row : chunks.listKeys()) {
             existing.put(row.getSource() + '\u0000' + row.getHeading() + '\u0000' + row.getPart(), row);
@@ -172,7 +175,7 @@ public class HelpDocsService {
 
     private boolean embedOne(HelpDocChunker.Chunk chunk, String model) {
         try {
-            AppProperties.AiChat cfg = props.getAiChat();
+            AiChatProperties cfg = aiChatProps;
             var result = openAi.embed(model, chunk.text());
             chunks.upsert(chunk.source(), chunk.heading(), chunk.part(), chunk.audience(), chunk.title(),
                     chunk.content(), chunk.hash(), model, VideoEmbeddingService.vectorLiteral(result.vector()));

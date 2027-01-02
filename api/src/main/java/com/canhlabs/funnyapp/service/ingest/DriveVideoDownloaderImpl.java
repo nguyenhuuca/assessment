@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.ingest;
 
+import com.canhlabs.funnyapp.client.VideoImportProperties;
 import com.canhlabs.funnyapp.service.ingest.HlsTranscodeWorker;
 import com.canhlabs.funnyapp.service.ingest.VideoStorageServiceImpl;
 import com.canhlabs.funnyapp.streaming.HlsStorage;
@@ -43,6 +44,7 @@ public class DriveVideoDownloaderImpl implements DriveVideoDownloader {
     private final Drive drive;
     private final FfmpegService ffmpegService;
     private final AppProperties appProps;
+    private final VideoImportProperties videoImportProps;
     private final VideoCache videoCache;
     private final DriveFileLocks locks;
     private final VideoSourceRepository videoSourceRepository;
@@ -53,16 +55,16 @@ public class DriveVideoDownloaderImpl implements DriveVideoDownloader {
     private final Path cacheDir;
 
     @Autowired
-    public DriveVideoDownloaderImpl(Drive drive, FfmpegService ffmpegService, AppProperties appProps,
+    public DriveVideoDownloaderImpl(Drive drive, FfmpegService ffmpegService, AppProperties appProps, VideoImportProperties videoImportProps,
                                     VideoCache videoCache, DriveFileLocks locks,
                                     VideoSourceRepository videoSourceRepository, HlsStorage hlsStorage,
                                     HlsTranscodeWorker hlsWorker, FeedCache feedCache,
                                     PlaylistCache playlistCache) {
-        this(drive, ffmpegService, appProps, videoCache, locks, videoSourceRepository, hlsStorage, hlsWorker,
+        this(drive, ffmpegService, appProps, videoImportProps, videoCache, locks, videoSourceRepository, hlsStorage, hlsWorker,
                 feedCache, playlistCache, Paths.get(AppConstant.CACHE_DIR));
     }
 
-    DriveVideoDownloaderImpl(Drive drive, FfmpegService ffmpegService, AppProperties appProps,
+    DriveVideoDownloaderImpl(Drive drive, FfmpegService ffmpegService, AppProperties appProps, VideoImportProperties videoImportProps,
                              VideoCache videoCache, DriveFileLocks locks,
                              VideoSourceRepository videoSourceRepository, HlsStorage hlsStorage,
                              HlsTranscodeWorker hlsWorker, FeedCache feedCache, PlaylistCache playlistCache,
@@ -70,6 +72,7 @@ public class DriveVideoDownloaderImpl implements DriveVideoDownloader {
         this.drive = drive;
         this.ffmpegService = ffmpegService;
         this.appProps = appProps;
+        this.videoImportProps = videoImportProps;
         this.videoCache = videoCache;
         this.locks = locks;
         this.videoSourceRepository = videoSourceRepository;
@@ -154,7 +157,7 @@ public class DriveVideoDownloaderImpl implements DriveVideoDownloader {
     }
 
     private void checkFreeDisk(Long expectedSize) throws IOException {
-        long reserve = appProps.getVideoImport().getMinFreeDiskBytes();
+        long reserve = videoImportProps.getMinFreeDiskBytes();
         long needed = (expectedSize == null ? 0 : expectedSize) + reserve;
         long usable = Files.getFileStore(cacheDir).getUsableSpace();
         if (usable < needed) {

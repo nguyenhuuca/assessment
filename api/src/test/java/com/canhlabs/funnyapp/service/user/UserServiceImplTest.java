@@ -485,9 +485,9 @@ class UserServiceImplTest {
     // ---- PW-3 / PW-4 ----
 
     private org.mockito.ArgumentCaptor<JwtGenerationDto> captureIssued(User user, boolean flag) {
-        com.canhlabs.funnyapp.config.AppProperties props = org.mockito.Mockito.mock(com.canhlabs.funnyapp.config.AppProperties.class);
-        when(props.isPasswordLoginEnabled()).thenReturn(flag);
-        userService.injectAppProperties(props);
+        AuthProperties authProps = org.mockito.Mockito.mock(AuthProperties.class);
+        when(authProps.isPasswordLoginEnabled()).thenReturn(flag);
+        userService.injectAuthProperties(authProps);
         when(jwtProvider.generateToken(any(JwtGenerationDto.class))).thenReturn(TokenDto.builder().token("jwt").build());
         userService.issueToken(user);
         org.mockito.ArgumentCaptor<JwtGenerationDto> captor = org.mockito.ArgumentCaptor.forClass(JwtGenerationDto.class);
@@ -541,9 +541,9 @@ class UserServiceImplTest {
 
     @Test
     void getCurrent_enrichesCapabilitiesPerUserFromDatabase() {
-        com.canhlabs.funnyapp.config.AppProperties props = org.mockito.Mockito.mock(com.canhlabs.funnyapp.config.AppProperties.class);
-        when(props.isPasswordLoginEnabled()).thenReturn(true);
-        userService.injectAppProperties(props);
+        AuthProperties authProps = org.mockito.Mockito.mock(AuthProperties.class);
+        when(authProps.isPasswordLoginEnabled()).thenReturn(true);
+        userService.injectAuthProperties(authProps);
         UserDetailDto fromJwt = UserDetailDto.builder().id(1L).email("test@abc.com").role("USER").build();
         when(userRepo.findAllById(1L)).thenReturn(
                 User.builder().id(1L).userName("test@abc.com").password("hash").mfaEnabled(true).build());

@@ -37,18 +37,20 @@ public class NotificationDigestService {
     private final MailService mailService;
     private final EmailCacheLimiter emailLimiter;
     private final AppProperties appProperties;
+    private final EmailSettingProperties emailSettingProps;
     private final EmailLocaleResolver localeResolver;
     private final MessageSource messageSource;
 
     public NotificationDigestService(NotificationRepository notificationRepository, UserRepo userRepo,
                                      MailService mailService, EmailCacheLimiter emailLimiter,
-                                     AppProperties appProperties, EmailLocaleResolver localeResolver,
+                                     AppProperties appProperties, EmailSettingProperties emailSettingProps, EmailLocaleResolver localeResolver,
                                      MessageSource messageSource) {
         this.notificationRepository = notificationRepository;
         this.userRepo = userRepo;
         this.mailService = mailService;
         this.emailLimiter = emailLimiter;
         this.appProperties = appProperties;
+        this.emailSettingProps = emailSettingProps;
         this.localeResolver = localeResolver;
         this.messageSource = messageSource;
     }
@@ -83,7 +85,7 @@ public class NotificationDigestService {
     }
 
     private boolean budgetExhausted() {
-        int max = appProperties.getEmailSetting().getMaxDailyEmails();
+        int max = emailSettingProps.getMaxDailyEmails();
         return emailLimiter.getDailyCount(LocalDate.now()) * 100L >= (long) max * BUDGET_PERCENT;
     }
 

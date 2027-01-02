@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.payment;
 
+import com.canhlabs.funnyapp.service.payment.PaymentProperties;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Path;
@@ -29,7 +30,6 @@ import com.canhlabs.funnyapp.repo.UserRepo;
 import com.canhlabs.funnyapp.service.payment.PaymentProvider;
 import com.canhlabs.funnyapp.service.payment.PaymentProviderRegistry;
 import com.canhlabs.funnyapp.service.payment.ProviderApiException;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.payment.AdminOrderCheckDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -78,7 +78,7 @@ class AdminPaymentServiceImplTest {
         PaymentProvider sepay = mock(PaymentProvider.class);
         when(sepay.id()).thenReturn("sepay");
         when(sepay.displayName()).thenReturn("SePay");
-        PaymentProviderRegistry providers = new PaymentProviderRegistry(List.of(sepay), new AppProperties());
+        PaymentProviderRegistry providers = new PaymentProviderRegistry(List.of(sepay), new PaymentProperties());
         service = new AdminPaymentServiceImpl(orderRepo, txRepo, planRepo,
                 new PaymentSettlement(orderRepo, planRepo, userRepo, events), reconcile, providers,
                 Clock.fixed(NOW, ZoneOffset.UTC));
@@ -703,8 +703,8 @@ class AdminPaymentServiceImplTest {
         AdminPaymentServiceImpl s = new AdminPaymentServiceImpl(orderRepo, txRepo, planRepo,
                 new PaymentSettlement(orderRepo, planRepo, userRepo, events), reconcile,
                 new PaymentProviderRegistry(List.of(new com.canhlabs.funnyapp.service.payment.sepay.SepayProvider(
-                        new AppProperties(), com.canhlabs.funnyapp.config.JsonMappers.create(), null)),
-                        new AppProperties()));
+                        new PaymentProperties(), com.canhlabs.funnyapp.config.JsonMappers.create(), null)),
+                        new PaymentProperties()));
         when(planRepo.findAllByOrderBySortOrderAscIdAsc()).thenReturn(List.of());
         assertThat(s.listPlans()).isEmpty();
     }

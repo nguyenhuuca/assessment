@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.service.payment;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.config.JsonMappers;
 import com.canhlabs.funnyapp.dto.payment.CreateOrderRequest;
 import com.canhlabs.funnyapp.dto.payment.OrderDto;
@@ -42,21 +41,21 @@ class PaymentOrderServiceImplTest {
     @Mock PaymentOrderRepository orderRepo;
     @Mock PremiumPlanRepository planRepo;
 
-    AppProperties props;
+    PaymentProperties paymentProps;
     PaymentOrderServiceImpl service;
     boolean flagOn = true;
     String askedFlag;
 
     @BeforeEach
     void setUp() {
-        props = new AppProperties();
-        AppProperties.Payment s = props.getPayment();
+        paymentProps = new PaymentProperties();
+        PaymentProperties s = paymentProps;
         s.setBankAccount("123456");
         s.setBankCode("MB");
         s.setAccountName("FUNNY");
-        PaymentProviderRegistry providers = new PaymentProviderRegistry(List.of(new SepayProvider(props,
-                JsonMappers.create(), org.mockito.Mockito.mock(SepayTransferFeed.class))), props);
-        service = new PaymentOrderServiceImpl(orderRepo, planRepo, props, (flag, def) -> {
+        PaymentProviderRegistry providers = new PaymentProviderRegistry(List.of(new SepayProvider(paymentProps,
+                JsonMappers.create(), org.mockito.Mockito.mock(SepayTransferFeed.class))), paymentProps);
+        service = new PaymentOrderServiceImpl(orderRepo, planRepo, paymentProps, (flag, def) -> {
             askedFlag = flag;
             return flagOn;
         }, providers);
@@ -78,7 +77,7 @@ class PaymentOrderServiceImplTest {
     @Test
     void isOrderingEnabled_followsBankConfig() {
         assertThat(service.isOrderingEnabled()).isTrue();
-        props.getPayment().setBankAccount("");
+        paymentProps.setBankAccount("");
         assertThat(service.isOrderingEnabled()).isFalse();
     }
 
@@ -185,7 +184,7 @@ class PaymentOrderServiceImplTest {
 
     @Test
     void notConfigured_is503() {
-        props.getPayment().setBankAccount("");
+        paymentProps.setBankAccount("");
 
         assertStatus(() -> service.createOrder(donation(20000L), null), HttpStatus.SERVICE_UNAVAILABLE);
     }

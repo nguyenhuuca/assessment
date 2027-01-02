@@ -2,7 +2,6 @@ package com.canhlabs.funnyapp.service.backup;
 
 import com.canhlabs.funnyapp.client.FakeProcess;
 import com.canhlabs.funnyapp.client.ProcessFactory;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.service.backup.BackupErrorCode;
 import com.canhlabs.funnyapp.service.backup.BackupException;
 import com.canhlabs.funnyapp.service.backup.BackupStep;
@@ -36,14 +35,14 @@ class PgDumpRunnerTest {
 
     private final List<String> argv = new ArrayList<>();
     private Map<String, String> env;
-    private AppProperties props;
+    private BackupProperties backupProps;
     private Path target;
 
     @BeforeEach
     void setUp() {
-        props = new AppProperties();
-        props.getBackup().setPgDumpPath("/usr/bin/pg_dump");
-        props.getBackup().setTimeout(Duration.ofSeconds(5));
+        backupProps = new BackupProperties();
+        backupProps.setPgDumpPath("/usr/bin/pg_dump");
+        backupProps.setTimeout(Duration.ofSeconds(5));
         target = dir.resolve("sub").resolve("daily.dump");
     }
 
@@ -64,7 +63,7 @@ class PgDumpRunnerTest {
                 return process.get();
             }
         };
-        return new PgDumpRunner(factory, props);
+        return new PgDumpRunner(factory, backupProps);
     }
 
     private static byte[] dumpBytes() {
@@ -99,7 +98,7 @@ class PgDumpRunnerTest {
             }
         };
 
-        new PgDumpRunner(factory, props).dump(DB, "app", PASSWORD, target);
+        new PgDumpRunner(factory, backupProps).dump(DB, "app", PASSWORD, target);
 
         assertTrue(existedAtStart.get());
         if (posix) {
@@ -158,7 +157,7 @@ class PgDumpRunnerTest {
 
     @Test
     void timeoutKillsProcessAndDeletesPart() {
-        props.getBackup().setTimeout(Duration.ofMillis(200));
+        backupProps.setTimeout(Duration.ofMillis(200));
         FakeProcess hanging = FakeProcess.hanging("");
         PgDumpRunner runner = runner(() -> hanging, dumpBytes());
 
@@ -184,7 +183,7 @@ class PgDumpRunnerTest {
         };
 
         BackupException e = assertThrows(BackupException.class,
-                () -> new PgDumpRunner(factory, props).dump(DB, "app", PASSWORD, target));
+                () -> new PgDumpRunner(factory, backupProps).dump(DB, "app", PASSWORD, target));
 
         assertEquals(BackupErrorCode.PG_DUMP_NOT_FOUND, e.getCode());
         assertTrue(e.getCause() instanceof IOException);

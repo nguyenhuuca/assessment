@@ -1,6 +1,6 @@
 package com.canhlabs.funnyapp.service.report;
 
-import com.canhlabs.funnyapp.config.AppProperties;
+import com.canhlabs.funnyapp.client.GitHubProperties;
 import com.canhlabs.funnyapp.enums.GitHubIssueState;
 import com.canhlabs.funnyapp.enums.ReportStatus;
 import com.canhlabs.funnyapp.event.ReportClosedEvent;
@@ -33,14 +33,14 @@ public class GitHubWebhookServiceImpl implements GitHubWebhookService {
     static final Set<String> REASONS = Set.of("completed", "not_planned", "duplicate", "reopened");
     private static final int LOG_MAX = 64;
 
-    private final AppProperties props;
+    private final GitHubProperties gitHubProps;
     private final AppReportRepository repository;
     private final JsonMapper mapper;
     private final ApplicationEventPublisher eventPublisher;
 
-    public GitHubWebhookServiceImpl(AppProperties props, AppReportRepository repository, JsonMapper mapper,
+    public GitHubWebhookServiceImpl(GitHubProperties gitHubProps, AppReportRepository repository, JsonMapper mapper,
                                     ApplicationEventPublisher eventPublisher) {
-        this.props = props;
+        this.gitHubProps = gitHubProps;
         this.repository = repository;
         this.mapper = mapper;
         this.eventPublisher = eventPublisher;
@@ -48,7 +48,7 @@ public class GitHubWebhookServiceImpl implements GitHubWebhookService {
 
     @Override
     public boolean isConfigured() {
-        return props.getGithub().isWebhookConfigured();
+        return gitHubProps.isWebhookConfigured();
     }
 
     @Override
@@ -94,7 +94,7 @@ public class GitHubWebhookServiceImpl implements GitHubWebhookService {
     private String hmacHex(byte[] body) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(props.getGithub().getWebhookSecret().getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            mac.init(new SecretKeySpec(gitHubProps.getWebhookSecret().getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
             return HexFormat.of().formatHex(mac.doFinal(body));
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException("HmacSHA256 unavailable", e);
@@ -122,7 +122,7 @@ public class GitHubWebhookServiceImpl implements GitHubWebhookService {
     }
 
     private boolean isOurRepo(JsonNode root) {
-        AppProperties.Github gh = props.getGithub();
+        GitHubProperties gh = gitHubProps;
         return (gh.getOwner() + "/" + gh.getRepo()).equalsIgnoreCase(root.path("repository").path("full_name").asText(""));
     }
 

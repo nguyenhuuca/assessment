@@ -1,6 +1,6 @@
 package com.canhlabs.funnyapp.service.payment.sepay;
 
-import com.canhlabs.funnyapp.config.AppProperties;
+import com.canhlabs.funnyapp.service.payment.PaymentProperties;
 import com.canhlabs.funnyapp.config.JsonMappers;
 import com.canhlabs.funnyapp.enums.TransferDirection;
 import com.canhlabs.funnyapp.service.payment.BankTransfer;
@@ -35,16 +35,16 @@ class SepayProviderTest extends PaymentProviderContractTest {
     private static final byte[] BODY = "{\"id\":1}".getBytes(StandardCharsets.UTF_8);
     private static final String TS = String.valueOf(NOW.getEpochSecond());
 
-    private AppProperties props;
+    private PaymentProperties paymentProps;
     private SepayTransferFeed feed;
     private SepayProvider provider;
 
     @BeforeEach
     void setUp() {
-        props = new AppProperties();
-        props.getPayment().getSepay().setWebhookSecret(SECRET);
+        paymentProps = new PaymentProperties();
+        paymentProps.getSepay().setWebhookSecret(SECRET);
         feed = mock(SepayTransferFeed.class);
-        provider = new SepayProvider(props, JsonMappers.create(), feed, Clock.fixed(NOW, ZoneOffset.UTC));
+        provider = new SepayProvider(paymentProps, JsonMappers.create(), feed, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Override
@@ -75,10 +75,10 @@ class SepayProviderTest extends PaymentProviderContractTest {
 
     @Test
     void instructions_encodeEveryQrParameter_andCarryBankFields() {
-        props.getPayment().getSepay().setQrBaseUrl("https://qr.example/img");
-        props.getPayment().setBankAccount("0123 456");
-        props.getPayment().setBankCode("MB&Bank");
-        props.getPayment().setAccountName("NGUYEN VAN A");
+        paymentProps.getSepay().setQrBaseUrl("https://qr.example/img");
+        paymentProps.setBankAccount("0123 456");
+        paymentProps.setBankCode("MB&Bank");
+        paymentProps.setAccountName("NGUYEN VAN A");
 
         PaymentInstructions pay = provider.instructions("FMAB12CD34", 50000);
 
@@ -94,13 +94,13 @@ class SepayProviderTest extends PaymentProviderContractTest {
     @Test
     void receive_noSecret_503() throws Exception {
         WebhookRequest req = signed(BODY, "1.1.1.1");
-        props.getPayment().getSepay().setWebhookSecret("");
+        paymentProps.getSepay().setWebhookSecret("");
         assertThat(provider.receive(req)).isEqualTo(new WebhookResult.Rejected(503, "webhook secret not set"));
     }
 
     @Test
     void receive_ipNotAllowed_403_beforeSignature() {
-        props.getPayment().getSepay().setAllowedIps("2.2.2.2");
+        paymentProps.getSepay().setAllowedIps("2.2.2.2");
         WebhookRequest unsigned = new WebhookRequest(Map.of(), BODY, "5.6.7.8");
         assertThat(provider.receive(unsigned)).isInstanceOf(WebhookResult.Rejected.class)
                 .extracting(r -> ((WebhookResult.Rejected) r).httpStatus()).isEqualTo(403);
@@ -178,7 +178,7 @@ class SepayProviderTest extends PaymentProviderContractTest {
     @Test
     void verify_noSecret_fails() throws Exception {
         String good = sign(SECRET, TS, BODY);
-        props.getPayment().getSepay().setWebhookSecret("");
+        paymentProps.getSepay().setWebhookSecret("");
         assertThat(provider.verify(TS, good, BODY)).isFalse();
     }
 
@@ -186,7 +186,7 @@ class SepayProviderTest extends PaymentProviderContractTest {
     void ipAllowlist_offAllowsAll_onAllowsListedOnly() {
         assertThat(provider.isIpAllowed("9.9.9.9")).isTrue();
         assertThat(provider.isIpAllowed(null)).isTrue();
-        props.getPayment().getSepay().setAllowedIps(" 1.1.1.1 , 2.2.2.2");
+        paymentProps.getSepay().setAllowedIps(" 1.1.1.1 , 2.2.2.2");
         assertThat(provider.isIpAllowed("2.2.2.2")).isTrue();
         assertThat(provider.isIpAllowed("9.9.9.9")).isFalse();
         assertThat(provider.isIpAllowed(null)).isFalse();
@@ -239,7 +239,7 @@ class SepayProviderTest extends PaymentProviderContractTest {
 
     @Test
     void publicConstructor_usesSystemClock() {
-        SepayProvider p = new SepayProvider(props, JsonMappers.create(), feed);
+        SepayProvider p = new SepayProvider(paymentProps, JsonMappers.create(), feed);
         assertThat(p.verify(TS, "sha256=00", BODY)).isFalse();
     }
 }

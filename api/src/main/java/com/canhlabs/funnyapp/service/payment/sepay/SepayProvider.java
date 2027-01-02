@@ -1,6 +1,6 @@
 package com.canhlabs.funnyapp.service.payment.sepay;
 
-import com.canhlabs.funnyapp.config.AppProperties;
+import com.canhlabs.funnyapp.service.payment.PaymentProperties;
 import com.canhlabs.funnyapp.enums.TransferDirection;
 import com.canhlabs.funnyapp.service.payment.BankTransfer;
 import com.canhlabs.funnyapp.service.payment.PaymentInstructions;
@@ -40,18 +40,18 @@ public class SepayProvider implements PaymentProvider {
     static final long MAX_SKEW_SECONDS = 300;
     static final String ACK_BODY = "{\"success\": true}";
 
-    private final AppProperties props;
+    private final PaymentProperties paymentProps;
     private final JsonMapper mapper;
     private final SepayTransferFeed feed;
     private final Clock clock;
 
     @Autowired
-    public SepayProvider(AppProperties props, JsonMapper mapper, SepayTransferFeed feed) {
-        this(props, mapper, feed, Clock.systemUTC());
+    public SepayProvider(PaymentProperties paymentProps, JsonMapper mapper, SepayTransferFeed feed) {
+        this(paymentProps, mapper, feed, Clock.systemUTC());
     }
 
-    SepayProvider(AppProperties props, JsonMapper mapper, SepayTransferFeed feed, Clock clock) {
-        this.props = props;
+    SepayProvider(PaymentProperties paymentProps, JsonMapper mapper, SepayTransferFeed feed, Clock clock) {
+        this.paymentProps = paymentProps;
         this.mapper = mapper;
         this.feed = feed;
         this.clock = clock;
@@ -70,7 +70,7 @@ public class SepayProvider implements PaymentProvider {
     /** {@code {qrBaseUrl}?acc=&bank=&amount=&des=&template=compact}. */
     @Override
     public PaymentInstructions instructions(String orderCode, long amountVnd) {
-        AppProperties.Payment payment = props.getPayment();
+        PaymentProperties payment = paymentProps;
         String qr = sepay().getQrBaseUrl()
                 + "?acc=" + enc(payment.getBankAccount())
                 + "&bank=" + enc(payment.getBankCode())
@@ -190,8 +190,8 @@ public class SepayProvider implements PaymentProvider {
         }
     }
 
-    private AppProperties.Sepay sepay() {
-        return props.getPayment().getSepay();
+    private PaymentProperties.Sepay sepay() {
+        return paymentProps.getSepay();
     }
 
     private static String text(JsonNode root, String field) {

@@ -41,6 +41,7 @@ public class VideoEmbeddingService {
     private final AiChatUsageRepository usage;
     private final OpenAiClient openAi;
     private final AppProperties props;
+    private final AiChatProperties aiChatProps;
     private final VideoSummaryService summaries;
 
     /** Quiet period after the last feed invalidation before a sweep starts. */
@@ -52,13 +53,14 @@ public class VideoEmbeddingService {
     private final AtomicBoolean sweepPending = new AtomicBoolean();
 
     public VideoEmbeddingService(VideoEmbeddingRepository embeddings, VideoSourceRepository videos,
-                                 AiChatUsageRepository usage, OpenAiClient openAi, AppProperties props,
+                                 AiChatUsageRepository usage, OpenAiClient openAi, AppProperties props, AiChatProperties aiChatProps,
                                  FeedCache feedCache, VideoSummaryService summaries) {
         this.embeddings = embeddings;
         this.videos = videos;
         this.usage = usage;
         this.openAi = openAi;
         this.props = props;
+        this.aiChatProps = aiChatProps;
         this.summaries = summaries;
         feedCache.onInvalidate(this::scheduleSweep);
     }
@@ -98,7 +100,7 @@ public class VideoEmbeddingService {
         if (!keyConfigured()) {
             return new SyncResult(0, 0);
         }
-        String model = props.getAiChat().getEmbeddingModel();
+        String model = aiChatProps.getEmbeddingModel();
         int embedded = 0;
         int failed = 0;
         boolean first = true;
@@ -190,7 +192,7 @@ public class VideoEmbeddingService {
 
     private boolean embedOne(Long videoId, String text) {
         try {
-            AppProperties.AiChat cfg = props.getAiChat();
+            AiChatProperties cfg = aiChatProps;
             var result = openAi.embed(cfg.getEmbeddingModel(), text);
             embeddings.upsert(videoId, cfg.getEmbeddingModel(), result.vector().length, sha256Hex(text),
                     vectorLiteral(result.vector()));

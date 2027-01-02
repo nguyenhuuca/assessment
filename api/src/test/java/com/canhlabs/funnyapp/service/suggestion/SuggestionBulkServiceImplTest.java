@@ -1,7 +1,7 @@
 package com.canhlabs.funnyapp.service.suggestion;
 
+import com.canhlabs.funnyapp.client.VideoImportProperties;
 import com.canhlabs.funnyapp.service.support.BulkResultCollector;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.admin.BulkResultDto;
 import com.canhlabs.funnyapp.dto.suggestion.SuggestionBulkRequest;
 import com.canhlabs.funnyapp.dto.suggestion.SuggestionBulkRequest.Action;
@@ -26,15 +26,15 @@ import static org.mockito.Mockito.when;
 class SuggestionBulkServiceImplTest {
 
     @Mock VideoSuggestionService suggestionService;
-    AppProperties props;
+    VideoImportProperties videoImportProps;
     SuggestionBulkServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        props = new AppProperties();
-        props.getVideoImport().setEnabled(true);
+        videoImportProps = new VideoImportProperties();
+        videoImportProps.setEnabled(true);
         service = new SuggestionBulkServiceImpl();
-        service.injectDependencies(suggestionService, props);
+        service.injectDependencies(suggestionService, videoImportProps);
     }
 
     private static SuggestionBulkRequest approve(Long... ids) {
@@ -65,7 +65,7 @@ class SuggestionBulkServiceImplTest {
 
     @Test
     void approve_importDisabled_failsWholeRequestBeforeAnyRow() {
-        props.getVideoImport().setEnabled(false);
+        videoImportProps.setEnabled(false);
 
         assertThatThrownBy(() -> service.bulk(approve(1L, 2L), 7L))
                 .isInstanceOfSatisfying(CustomException.class,

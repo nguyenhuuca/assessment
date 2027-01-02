@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.startup;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.video.VideoDto;
 import com.canhlabs.funnyapp.service.video.HlsPlaybackService;
 import com.canhlabs.funnyapp.service.payment.PaymentOrderService;
@@ -44,7 +43,7 @@ public class WarmUpLifecycle implements SmartLifecycle {
     private final HlsPlaybackService hlsPlaybackService;
     private final PaymentOrderService paymentOrderService;
     private final JsonMapper jsonMapper;
-    private final AppProperties.Warmup settings;
+    private final WarmupProperties settings;
 
     private volatile boolean running;
 
@@ -54,14 +53,14 @@ public class WarmUpLifecycle implements SmartLifecycle {
                            HlsPlaybackService hlsPlaybackService,
                            PaymentOrderService paymentOrderService,
                            JsonMapper jsonMapper,
-                           AppProperties appProperties) {
+                           WarmupProperties warmupProperties) {
         this.streamVideoService = streamVideoService;
         this.videoCollectionService = videoCollectionService;
         this.videoReactionService = videoReactionService;
         this.hlsPlaybackService = hlsPlaybackService;
         this.paymentOrderService = paymentOrderService;
         this.jsonMapper = jsonMapper;
-        this.settings = appProperties.getWarmup();
+        this.settings = warmupProperties;
     }
 
     @Override

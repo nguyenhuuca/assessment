@@ -1,7 +1,6 @@
 package com.canhlabs.funnyapp.service.aichat;
 
 import com.canhlabs.funnyapp.client.OpenAiClient;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
 import com.canhlabs.funnyapp.repo.HelpChunkRepository;
 import com.canhlabs.funnyapp.repo.HelpChunkRepository.NearestRow;
@@ -38,7 +37,7 @@ class HelpSearchToolTest {
         repo = mock(HelpChunkRepository.class);
         meters = new SimpleMeterRegistry();
         when(openAi.embed(anyString(), anyString())).thenReturn(new OpenAiClient.EmbeddingResult(new float[]{1f}, 9));
-        tool = new HelpSearchTool(openAi, repo, new AppProperties(), JsonMapper.builder().build(), meters);
+        tool = new HelpSearchTool(openAi, repo, new AiChatProperties(), JsonMapper.builder().build(), meters);
     }
 
     private static NearestRow hit(String heading, double distance) {

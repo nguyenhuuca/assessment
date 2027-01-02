@@ -8,7 +8,6 @@ import com.canhlabs.funnyapp.client.OpenAiClient;
 import com.canhlabs.funnyapp.client.OpenAiClient.ChatResult;
 import com.canhlabs.funnyapp.client.OpenAiClient.EmbeddingResult;
 import com.canhlabs.funnyapp.client.OpenAiClient.StreamControl;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.aichat.AiChatRequest;
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
 import com.canhlabs.funnyapp.entity.VideoSource;
@@ -75,17 +74,17 @@ class AiChatServiceImplTest {
     private AiChatServiceImpl service;
     private AdminAnalyticsTools tools;
     private HelpSearchTool helpTool;
-    private AppProperties props;
+    private AiChatProperties aiChatProps;
     private ListAppender<ILoggingEvent> logs;
     private Logger logger;
 
     @BeforeEach
     void setUp() throws Exception {
-        props = new AppProperties();
-        props.getAiChat().setEnabled(true);
+        aiChatProps = new AiChatProperties();
+        aiChatProps.setEnabled(true);
         tools = mock(AdminAnalyticsTools.class);
         helpTool = mock(HelpSearchTool.class);
-        props.getAiChat().setHelpEnabled(false);
+        aiChatProps.setHelpEnabled(false);
         quota = mock(AiChatQuotaService.class);
         when(quota.tryLock(USER_ID)).thenReturn(true);
         when(quota.tryStartStream()).thenReturn(true);
@@ -107,7 +106,7 @@ class AiChatServiceImplTest {
         hls = mock(HlsPlaybackService.class);
         emitter = mock(SseEmitter.class);
         meters = new SimpleMeterRegistry();
-        service = new AiChatServiceImpl(quota, openAi, retriever(), toolbox(), recorder(), props, JsonMapper.builder().build(),
+        service = new AiChatServiceImpl(quota, openAi, retriever(), toolbox(), recorder(), aiChatProps, JsonMapper.builder().build(),
                 Runnable::run) {
             @Override
             SseEmitter newEmitter(long timeoutMs) {
@@ -544,8 +543,8 @@ class AiChatServiceImplTest {
 
     @Test
     void executorRejection_releasesLockAndStream() {
-        AppProperties props = new AppProperties();
-        AiChatServiceImpl rejecting = new AiChatServiceImpl(quota, openAi, retriever(), toolbox(), recorder(), props,
+        aiChatProps = new AiChatProperties();
+        AiChatServiceImpl rejecting = new AiChatServiceImpl(quota, openAi, retriever(), toolbox(), recorder(), aiChatProps,
                 JsonMapper.builder().build(), r -> {
             throw new java.util.concurrent.RejectedExecutionException("full");
         }) {
@@ -564,7 +563,7 @@ class AiChatServiceImplTest {
 
     @Test
     void defaultEmitter_hasTimeoutBeyondTotalTimeout() {
-        AiChatServiceImpl plain = new AiChatServiceImpl(quota, openAi, retriever(), toolbox(), recorder(), new AppProperties(),
+        AiChatServiceImpl plain = new AiChatServiceImpl(quota, openAi, retriever(), toolbox(), recorder(), new AiChatProperties(),
                 JsonMapper.builder().build(), r -> { });
 
         SseEmitter e = plain.newEmitter(75_000L);
@@ -669,7 +668,7 @@ class AiChatServiceImplTest {
 
     @Test
     void killSwitchOff_adminGetsNoTools() {
-        props.getAiChat().setAnalyticsEnabled(false);
+        aiChatProps.setAnalyticsEnabled(false);
         model("hi\n<<VIDEOS>>[]");
 
         service.stream(admin, request("q"));
@@ -718,7 +717,7 @@ class AiChatServiceImplTest {
 
     @Test
     void help_nonAdminGetsOnlySearchHelp_andResultGoesBackAsToolMessage() {
-        props.getAiChat().setHelpEnabled(true);
+        aiChatProps.setHelpEnabled(true);
         when(helpTool.run(any(), anyString(), any())).thenReturn("{\"results\":[]}");
         rounds(new Object[]{null, List.of(new ToolCall("h1", "search_help", "{\"query\":\"q\"}"))},
                 new Object[]{"chưa có trong tài liệu\n<<VIDEOS>>[]", List.of()});
@@ -736,7 +735,7 @@ class AiChatServiceImplTest {
 
     @Test
     void help_afterSearchHelp_nextRoundGetsCompactCandidateBlock() throws Exception {
-        props.getAiChat().setHelpEnabled(true);
+        aiChatProps.setHelpEnabled(true);
         when(helpTool.run(any(), anyString(), any())).thenReturn("{\"results\":[]}");
         rounds(new Object[]{null, List.of(new ToolCall("h1", "search_help", "{\"query\":\"q\"}"))},
                 new Object[]{"Here\n<<VIDEOS>>[1]", List.of()});
@@ -764,7 +763,7 @@ class AiChatServiceImplTest {
 
     @Test
     void help_adminGetsSearchHelpPlusTenAnalyticsTools() {
-        props.getAiChat().setHelpEnabled(true);
+        aiChatProps.setHelpEnabled(true);
         rounds(new Object[]{"hi\n<<VIDEOS>>[]", List.of()});
 
         service.stream(admin, request("q"));
@@ -775,8 +774,8 @@ class AiChatServiceImplTest {
 
     @Test
     void help_adminWithAnalyticsOff_stillGetsSearchHelp() {
-        props.getAiChat().setHelpEnabled(true);
-        props.getAiChat().setAnalyticsEnabled(false);
+        aiChatProps.setHelpEnabled(true);
+        aiChatProps.setAnalyticsEnabled(false);
         rounds(new Object[]{"hi\n<<VIDEOS>>[]", List.of()});
 
         service.stream(admin, request("q"));
@@ -806,7 +805,7 @@ class AiChatServiceImplTest {
 
     @Test
     void help_nonAdminCallingAnalyticsToolRunsNothing() {
-        props.getAiChat().setHelpEnabled(true);
+        aiChatProps.setHelpEnabled(true);
         rounds(new Object[]{null, calls(1)}, new Object[]{"x\n<<VIDEOS>>[]", List.of()});
 
         service.stream(user, request("q"));

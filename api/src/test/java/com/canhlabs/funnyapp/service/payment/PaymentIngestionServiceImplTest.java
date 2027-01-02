@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.service.payment;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.entity.PaymentOrder;
 import com.canhlabs.funnyapp.entity.PremiumPlan;
 import com.canhlabs.funnyapp.entity.User;
@@ -46,7 +45,7 @@ class PaymentIngestionServiceImplTest {
     private static final Instant NOW = Instant.parse("2026-11-12T10:00:00Z");
     private static final String CODE = "FMABCD1234";
 
-    private AppProperties props;
+    private PaymentProperties paymentProps;
     private PaymentOrderRepository orderRepo;
     private PaymentTransactionRepository txRepo;
     private PremiumPlanRepository planRepo;
@@ -56,13 +55,13 @@ class PaymentIngestionServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        props = new AppProperties();
+        paymentProps = new PaymentProperties();
         orderRepo = mock(PaymentOrderRepository.class);
         txRepo = mock(PaymentTransactionRepository.class);
         planRepo = mock(PremiumPlanRepository.class);
         userRepo = mock(UserRepo.class);
         events = mock(ApplicationEventPublisher.class);
-        service = new PaymentIngestionServiceImpl(props, orderRepo, txRepo,
+        service = new PaymentIngestionServiceImpl(paymentProps, orderRepo, txRepo,
                 new PaymentSettlement(orderRepo, planRepo, userRepo, events), Clock.fixed(NOW, ZoneOffset.UTC));
         when(txRepo.insertIgnore(anyString(), anyString(), any(), anyString(), anyString(), anyString(), anyLong(), any(),
                 any(), any(), any(), any(), any())).thenReturn(1);
@@ -453,7 +452,7 @@ class PaymentIngestionServiceImplTest {
 
     @Test
     void publicConstructor_usesSystemClock() {
-        PaymentIngestionServiceImpl s = new PaymentIngestionServiceImpl(props, orderRepo, txRepo,
+        PaymentIngestionServiceImpl s = new PaymentIngestionServiceImpl(paymentProps, orderRepo, txRepo,
                 new PaymentSettlement(orderRepo, planRepo, userRepo, events));
         assertThat(s.extractCode(payload(1, null, null, null, CODE, null, "in", 1, null))).isEqualTo(CODE);
     }

@@ -5,7 +5,6 @@ import com.canhlabs.funnyapp.cache.DriveFileLocks;
 import com.canhlabs.funnyapp.cache.FeedCache;
 import com.canhlabs.funnyapp.cache.PlaylistCache;
 import com.canhlabs.funnyapp.client.FfmpegHlsClient;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.entity.VideoSource;
 import com.canhlabs.funnyapp.enums.HlsErrorCode;
 import com.canhlabs.funnyapp.enums.HlsStatus;
@@ -44,7 +43,7 @@ public class HlsTranscodeWorker {
     private static final String SOURCE_EXTENSION = ".full";
     private static final Pattern CONTROL_CHARS = Pattern.compile("\\p{Cntrl}");
 
-    private final AppProperties props;
+    private final HlsProperties hlsProps;
     private final VideoSourceRepository repository;
     private final HlsStorage storage;
     private final FfmpegHlsClient ffmpeg;
@@ -58,17 +57,17 @@ public class HlsTranscodeWorker {
     private volatile boolean ready;
 
     @Autowired
-    public HlsTranscodeWorker(AppProperties props, VideoSourceRepository repository, HlsStorage storage,
+    public HlsTranscodeWorker(HlsProperties hlsProps, VideoSourceRepository repository, HlsStorage storage,
                               FfmpegHlsClient ffmpeg, DriveFileLocks locks, FeedCache feedCache,
                               PlaylistCache playlistCache) {
-        this(props, repository, storage, ffmpeg, locks, feedCache, playlistCache, Executors.newVirtualThreadPerTaskExecutor(),
+        this(hlsProps, repository, storage, ffmpeg, locks, feedCache, playlistCache, Executors.newVirtualThreadPerTaskExecutor(),
                 Path.of(AppConstant.CACHE_DIR));
     }
 
-    HlsTranscodeWorker(AppProperties props, VideoSourceRepository repository, HlsStorage storage,
+    HlsTranscodeWorker(HlsProperties hlsProps, VideoSourceRepository repository, HlsStorage storage,
                        FfmpegHlsClient ffmpeg, DriveFileLocks locks, FeedCache feedCache, PlaylistCache playlistCache, Executor executor,
                        Path cacheDir) {
-        this.props = props;
+        this.hlsProps = hlsProps;
         this.repository = repository;
         this.storage = storage;
         this.ffmpeg = ffmpeg;
@@ -201,11 +200,11 @@ public class HlsTranscodeWorker {
                 throw new HlsException(HlsErrorCode.UNSUPPORTED_CODEC);
             }
             long size = Files.size(src);
-            if (storage.usableSpace() < size + props.getHls().getMinFreeDiskBytes()) {
+            if (storage.usableSpace() < size + hlsProps.getMinFreeDiskBytes()) {
                 throw new HlsException(HlsErrorCode.DISK_FULL);
             }
             storage.deleteTmp(fileId);
-            ffmpeg.segment(src, storage.tmpDir(fileId), props.getHls().getTimeout());
+            ffmpeg.segment(src, storage.tmpDir(fileId), hlsProps.getTimeout());
 
             HlsStatus current = repository.findById(id).map(VideoSource::getHlsStatus).orElse(null);
             if (current != HlsStatus.PROCESSING) {

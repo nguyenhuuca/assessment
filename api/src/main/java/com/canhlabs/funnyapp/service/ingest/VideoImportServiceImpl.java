@@ -1,8 +1,8 @@
 package com.canhlabs.funnyapp.service.ingest;
 
+import com.canhlabs.funnyapp.client.VideoImportProperties;
 import com.canhlabs.funnyapp.client.VideoMetadata;
 import com.canhlabs.funnyapp.client.YtDlpClient;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.admin.CreateVideoImportRequest;
 import com.canhlabs.funnyapp.dto.admin.CreateVideoImportResultDto;
 import com.canhlabs.funnyapp.dto.admin.ImportPreviewDto;
@@ -53,11 +53,11 @@ public class VideoImportServiceImpl implements VideoImportService {
     private final ImportUrlResolver urlResolver;
     private final YtDlpClient ytDlpClient;
     private final VideoImportWorker worker;
-    private final AppProperties appProps;
+    private final VideoImportProperties videoImportProps;
 
     @Override
     public CreateVideoImportResultDto create(CreateVideoImportRequest request, Long adminId) {
-        if (!appProps.getVideoImport().isEnabled()) {
+        if (!videoImportProps.isEnabled()) {
             // worker is a no-op when disabled: refuse instead of queueing jobs that never run
             throw error(HttpStatus.SERVICE_UNAVAILABLE, 4100, "IMPORT_DISABLED");
         }
@@ -65,7 +65,7 @@ public class VideoImportServiceImpl implements VideoImportService {
         if (items == null || items.isEmpty()) {
             throw error(HttpStatus.BAD_REQUEST, 4101, "EMPTY_ITEMS");
         }
-        int bulkMax = appProps.getVideoImport().getBulkMax();
+        int bulkMax = videoImportProps.getBulkMax();
         if (items.size() > bulkMax) {
             throw error(HttpStatus.BAD_REQUEST, 4102, "TOO_MANY_ITEMS");
         }

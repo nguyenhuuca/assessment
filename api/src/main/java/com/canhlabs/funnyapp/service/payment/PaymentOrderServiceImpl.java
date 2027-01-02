@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.service.payment;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.payment.CreateOrderRequest;
 import com.canhlabs.funnyapp.dto.payment.OrderDto;
 import com.canhlabs.funnyapp.dto.payment.OrderStatusDto;
@@ -43,28 +42,28 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
     private final PaymentOrderRepository orderRepo;
     private final PremiumPlanRepository planRepo;
-    private final AppProperties appProps;
+    private final PaymentProperties paymentProps;
     private final FeatureFlagService featureFlagService;
     private final PaymentProviderRegistry providers;
     private final SecureRandom random = new SecureRandom();
     private final Pattern codePattern;
 
     public PaymentOrderServiceImpl(PaymentOrderRepository orderRepo, PremiumPlanRepository planRepo,
-                                   AppProperties appProps, FeatureFlagService featureFlagService,
+                                   PaymentProperties paymentProps, FeatureFlagService featureFlagService,
                                    PaymentProviderRegistry providers) {
         this.orderRepo = orderRepo;
         this.planRepo = planRepo;
-        this.appProps = appProps;
+        this.paymentProps = paymentProps;
         this.featureFlagService = featureFlagService;
         this.providers = providers;
-        String prefix = appProps.getPayment().getCodePrefix() == null ? "" : appProps.getPayment().getCodePrefix().toUpperCase(Locale.ROOT);
+        String prefix = paymentProps.getCodePrefix() == null ? "" : paymentProps.getCodePrefix().toUpperCase(Locale.ROOT);
         this.codePattern = Pattern.compile(Pattern.quote(prefix) + "[A-Z0-9]{" + CODE_LENGTH + "}");
     }
 
     @Override
     public boolean isOrderingEnabled() {
         // Harness flag gates new orders only; the webhook keeps crediting orders already shown (money may be in flight)
-        return appProps.getPayment().isOrderingConfigured()
+        return paymentProps.isOrderingConfigured()
                 && featureFlagService.isEnabled(AppConstant.Flags.PAYMENTS, false);
     }
 
@@ -80,7 +79,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     @Override
     @Transactional
     public OrderDto createOrder(CreateOrderRequest request, Long userId) {
-        AppProperties.Payment payment = appProps.getPayment();
+        PaymentProperties payment = paymentProps;
         if (!isOrderingEnabled()) {
             throw CustomException.of(HttpStatus.SERVICE_UNAVAILABLE, 5031, "error.payment.notConfigured");
         }
@@ -141,7 +140,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         return expired;
     }
 
-    private PaymentOrder donationOrder(CreateOrderRequest request, Long userId, AppProperties.Payment payment) {
+    private PaymentOrder donationOrder(CreateOrderRequest request, Long userId, PaymentProperties payment) {
         Long amount = request.getAmount();
         if (amount == null || amount < payment.getMinDonation()) {
             throw CustomException.of(HttpStatus.BAD_REQUEST, 4002, "error.payment.amountTooLow", payment.getMinDonation());

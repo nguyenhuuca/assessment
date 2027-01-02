@@ -1,7 +1,6 @@
 package com.canhlabs.funnyapp.service.backup;
 
 import com.canhlabs.funnyapp.service.drive.OAuthDriveClientFactory;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.service.backup.BackupErrorCode;
 import com.canhlabs.funnyapp.service.backup.BackupException;
 import com.canhlabs.funnyapp.service.backup.BackupFile;
@@ -44,18 +43,18 @@ public class DriveBackupStore implements BackupStore {
     private static final Pattern FOLDER_ID = Pattern.compile("[A-Za-z0-9_-]+");
 
     private final Supplier<Drive> driveSupplier;
-    private final AppProperties props;
+    private final BackupProperties backupProps;
     private final Map<BackupTier, String> tierFolders = new ConcurrentHashMap<>();
 
     @Autowired
-    public DriveBackupStore(OAuthDriveClientFactory factory, AppProperties props) {
-        this((Supplier<Drive>) factory, props);
+    public DriveBackupStore(OAuthDriveClientFactory factory, BackupProperties backupProps) {
+        this((Supplier<Drive>) factory, backupProps);
     }
 
     /** Test seam. */
-    DriveBackupStore(Supplier<Drive> driveSupplier, AppProperties props) {
+    DriveBackupStore(Supplier<Drive> driveSupplier, BackupProperties backupProps) {
         this.driveSupplier = driveSupplier;
-        this.props = props;
+        this.backupProps = backupProps;
     }
 
     @Override
@@ -182,7 +181,7 @@ public class DriveBackupStore implements BackupStore {
     }
 
     private String rootFolderId() {
-        String id = props.getBackup().getFolderId();
+        String id = backupProps.getFolderId();
         if (id == null || !FOLDER_ID.matcher(id).matches()) {
             throw new BackupException(BackupErrorCode.NOT_CONFIGURED, BackupStep.CONFIG,
                     "app.backup.folder-id is missing or invalid");

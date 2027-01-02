@@ -6,7 +6,6 @@ import com.canhlabs.funnyapp.cache.FeedCache;
 import com.canhlabs.funnyapp.cache.PlaylistCache;
 import com.canhlabs.funnyapp.client.FfmpegHlsClient;
 import com.canhlabs.funnyapp.client.FfmpegHlsClient.ProbeResult;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.entity.VideoSource;
 import com.canhlabs.funnyapp.enums.HlsErrorCode;
 import com.canhlabs.funnyapp.enums.HlsStatus;
@@ -65,7 +64,7 @@ class HlsTranscodeWorkerTest {
 
     private final DriveFileLocks locks = new DriveFileLocks();
     private final Map<Long, VideoSource> rows = new HashMap<>();
-    private AppProperties props;
+    private HlsProperties hlsProps;
     private HlsStorage storage;
     private Path cacheDir;
     private VideoSource row;
@@ -73,8 +72,8 @@ class HlsTranscodeWorkerTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        props = new AppProperties();
-        props.getHls().setMinFreeDiskBytes(0);
+        hlsProps = new HlsProperties();
+        hlsProps.setMinFreeDiskBytes(0);
         cacheDir = tmp.resolve("cache");
         Files.createDirectories(cacheDir);
         storage = new HlsStorage(cacheDir.resolve("hls"));
@@ -112,7 +111,7 @@ class HlsTranscodeWorkerTest {
     }
 
     private HlsTranscodeWorker newWorker() {
-        HlsTranscodeWorker w = new HlsTranscodeWorker(props, repo, storage, ffmpeg, locks, feedCache, playlistCache, Runnable::run, cacheDir);
+        HlsTranscodeWorker w = new HlsTranscodeWorker(hlsProps, repo, storage, ffmpeg, locks, feedCache, playlistCache, Runnable::run, cacheDir);
         w.markReady();
         return w;
     }
@@ -188,7 +187,7 @@ class HlsTranscodeWorkerTest {
     @Test
     void runJob_lowDisk_errorAndFfmpegNeverStarted() throws IOException {
         writeSource(FILE);
-        props.getHls().setMinFreeDiskBytes(Long.MAX_VALUE / 2);
+        hlsProps.setMinFreeDiskBytes(Long.MAX_VALUE / 2);
 
         worker.runJob(row);
 
@@ -307,7 +306,7 @@ class HlsTranscodeWorkerTest {
 
     @Test
     void drain_notReady_doesNothing() {
-        HlsTranscodeWorker cold = new HlsTranscodeWorker(props, repo, storage, ffmpeg, locks, feedCache, playlistCache, Runnable::run, cacheDir);
+        HlsTranscodeWorker cold = new HlsTranscodeWorker(hlsProps, repo, storage, ffmpeg, locks, feedCache, playlistCache, Runnable::run, cacheDir);
 
         cold.drain();
         cold.wakeUp();
@@ -424,7 +423,7 @@ class HlsTranscodeWorkerTest {
         VideoSource pending = source(ID, FILE, HlsStatus.PENDING);
         when(repo.findHlsQueue()).thenReturn(List.of(pending));
         when(repo.claimHls(ID)).thenReturn(1);
-        HlsTranscodeWorker w = new HlsTranscodeWorker(props, repo, storage, ffmpeg, locks, feedCache, playlistCache, r -> {
+        HlsTranscodeWorker w = new HlsTranscodeWorker(hlsProps, repo, storage, ffmpeg, locks, feedCache, playlistCache, r -> {
             throw new RejectedExecutionException("full");
         }, cacheDir);
         w.markReady();
@@ -464,7 +463,7 @@ class HlsTranscodeWorkerTest {
         when(repo.findBySourceId("orphan")).thenReturn(Optional.empty());
         when(repo.findBySourceId("notReady")).thenReturn(Optional.of(notReady));
         when(repo.findHlsQueue()).thenReturn(List.of());
-        HlsTranscodeWorker fresh = new HlsTranscodeWorker(props, repo, storage, ffmpeg, locks, feedCache, playlistCache, Runnable::run, cacheDir);
+        HlsTranscodeWorker fresh = new HlsTranscodeWorker(hlsProps, repo, storage, ffmpeg, locks, feedCache, playlistCache, Runnable::run, cacheDir);
 
         fresh.onApplicationReady();
 
@@ -482,7 +481,7 @@ class HlsTranscodeWorkerTest {
     @Test
     void onApplicationReady_recoveryFailure_stillBecomesReady() {
         when(repo.resetHlsProcessing()).thenThrow(new IllegalStateException("db down"));
-        HlsTranscodeWorker fresh = new HlsTranscodeWorker(props, repo, storage, ffmpeg, locks, feedCache, playlistCache, Runnable::run, cacheDir);
+        HlsTranscodeWorker fresh = new HlsTranscodeWorker(hlsProps, repo, storage, ffmpeg, locks, feedCache, playlistCache, Runnable::run, cacheDir);
 
         fresh.onApplicationReady();
         fresh.drain();

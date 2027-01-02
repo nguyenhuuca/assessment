@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.aichat.help;
 
+import com.canhlabs.funnyapp.service.aichat.AiChatProperties;
 import com.canhlabs.funnyapp.client.OpenAiClient;
 import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.repo.AiChatUsageRepository;
@@ -31,13 +32,14 @@ class HelpDocsServiceTest {
     AiChatUsageRepository usage = mock(AiChatUsageRepository.class);
     OpenAiClient openAi = mock(OpenAiClient.class);
     AppProperties props = new AppProperties();
+    AiChatProperties aiChatProps = new AiChatProperties();
     List<HelpDocsService.DocFile> docs = new ArrayList<>();
     HelpDocsService service;
 
     @BeforeEach
     void setUp() {
         props.setGptKey("sk-test");
-        service = new HelpDocsService(repo, usage, openAi, props) {
+        service = new HelpDocsService(repo, usage, openAi, props, aiChatProps) {
             @Override
             List<DocFile> readDocs() {
                 return docs;
@@ -175,7 +177,7 @@ class HelpDocsServiceTest {
 
     @Test
     void unreadableDocs_returnZeros() {
-        var broken = new HelpDocsService(repo, usage, openAi, props) {
+        var broken = new HelpDocsService(repo, usage, openAi, props, aiChatProps) {
             @Override
             List<DocFile> readDocs() throws IOException {
                 throw new IOException("x");
@@ -187,7 +189,7 @@ class HelpDocsServiceTest {
 
     @Test
     void readDocs_onClasspathWithoutHelpDir_isEmptyOrValid() throws Exception {
-        var real = new HelpDocsService(repo, usage, openAi, props);
+        var real = new HelpDocsService(repo, usage, openAi, props, aiChatProps);
         assertThat(real.readDocs()).allSatisfy(d -> assertThat(d.source()).endsWith(".md"));
     }
 

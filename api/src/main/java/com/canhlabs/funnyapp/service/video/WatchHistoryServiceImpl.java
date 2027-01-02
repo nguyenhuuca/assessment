@@ -1,7 +1,6 @@
 package com.canhlabs.funnyapp.service.video;
 
 import com.canhlabs.funnyapp.cache.IncognitoCache;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.watchhistory.WatchHistoryItemDto;
 import com.canhlabs.funnyapp.dto.watchhistory.WatchSummaryDto;
 import com.canhlabs.funnyapp.entity.UserSettings;
@@ -26,7 +25,7 @@ public class WatchHistoryServiceImpl implements WatchHistoryService {
 
     private final WatchHistoryRepository watchHistoryRepository;
     private final UserSettingsRepository userSettingsRepository;
-    private final AppProperties appProperties;
+    private final WatchHistoryProperties watchHistoryProps;
     private final IncognitoCache incognitoCache;
 
     @Override
@@ -37,7 +36,7 @@ public class WatchHistoryServiceImpl implements WatchHistoryService {
         }
         // trim only when the entry is new: moving an existing one to the top cannot exceed the cap
         if (watchHistoryRepository.upsertWatched(userId, videoId).orElse(false)) {
-            watchHistoryRepository.trimToCap(userId, appProperties.getWatchHistory().getMaxEntries());
+            watchHistoryRepository.trimToCap(userId, watchHistoryProps.getMaxEntries());
         }
     }
 

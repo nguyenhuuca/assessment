@@ -1,4 +1,4 @@
-package com.canhlabs.funnyapp.config;
+package com.canhlabs.funnyapp.service.backup;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.context.properties.bind.Binder;
@@ -9,11 +9,11 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class AppPropertiesBackupTest {
+class BackupPropertiesTest {
 
     @Test
     void defaults() {
-        AppProperties.Backup b = new AppProperties().getBackup();
+        BackupProperties b = new BackupProperties();
 
         assertThat(b.isEnabled()).isFalse();
         assertThat(b.getFolderId()).isEmpty();
@@ -39,7 +39,7 @@ class AppPropertiesBackupTest {
                 "app.backup.retention.weekly", "2",
                 "app.backup.retention.monthly", "6"));
 
-        AppProperties.Backup b = new Binder(source).bind("app", AppProperties.class).get().getBackup();
+        BackupProperties b = new Binder(source).bind("app.backup", BackupProperties.class).get();
 
         assertThat(b.isEnabled()).isTrue();
         assertThat(b.getFolderId()).isEqualTo("folder1");

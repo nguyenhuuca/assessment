@@ -1,8 +1,9 @@
 package com.canhlabs.funnyapp.service.ingest;
 
+import com.canhlabs.funnyapp.client.VideoImportProperties;
+import com.canhlabs.funnyapp.service.drive.GoogleOauthProperties;
 import com.canhlabs.funnyapp.service.drive.NotConfiguredDriveUploader;
 import com.canhlabs.funnyapp.service.drive.OAuthDriveUploader;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.service.drive.DriveUploader;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +17,7 @@ class VideoImportConfigTest {
 
     @Test
     void noOauthProps_wiresNotConfiguredUploader() {
-        DriveUploader uploader = config.driveUploader(new AppProperties());
+        DriveUploader uploader = config.driveUploader(new GoogleOauthProperties());
 
         assertThat(uploader).isInstanceOf(NotConfiguredDriveUploader.class);
         assertThat(uploader.isConfigured()).isFalse();
@@ -24,22 +25,22 @@ class VideoImportConfigTest {
 
     @Test
     void partialOauthProps_stillNotConfigured() {
-        AppProperties props = new AppProperties();
-        props.getGoogleOauth().setClientId("id");
-        props.getGoogleOauth().setClientSecret("  ");
-        props.getGoogleOauth().setRefreshToken("rt");
+        GoogleOauthProperties googleOauthProps = new GoogleOauthProperties();
+        googleOauthProps.setClientId("id");
+        googleOauthProps.setClientSecret("  ");
+        googleOauthProps.setRefreshToken("rt");
 
-        assertThat(config.driveUploader(props)).isInstanceOf(NotConfiguredDriveUploader.class);
+        assertThat(config.driveUploader(googleOauthProps)).isInstanceOf(NotConfiguredDriveUploader.class);
     }
 
     @Test
     void allOauthProps_wiresOAuthUploader_withoutBuildingClientEagerly() {
-        AppProperties props = new AppProperties();
-        props.getGoogleOauth().setClientId("id");
-        props.getGoogleOauth().setClientSecret("secret");
-        props.getGoogleOauth().setRefreshToken("rt");
+        GoogleOauthProperties googleOauthProps = new GoogleOauthProperties();
+        googleOauthProps.setClientId("id");
+        googleOauthProps.setClientSecret("secret");
+        googleOauthProps.setRefreshToken("rt");
 
-        DriveUploader uploader = config.driveUploader(props);
+        DriveUploader uploader = config.driveUploader(googleOauthProps);
 
         assertThat(uploader).isInstanceOf(OAuthDriveUploader.class);
         assertThat(uploader.isConfigured()).isTrue();
@@ -47,7 +48,7 @@ class VideoImportConfigTest {
 
     @Test
     void videoImportDefaults_matchAdr() {
-        AppProperties.VideoImport d = new AppProperties().getVideoImport();
+        VideoImportProperties d = new VideoImportProperties();
 
         assertThat(d.isEnabled()).isFalse();
         assertThat(d.getYtDlpPath()).isEqualTo("yt-dlp");

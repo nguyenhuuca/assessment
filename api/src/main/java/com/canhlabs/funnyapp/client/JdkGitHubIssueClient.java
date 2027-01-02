@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.client;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -28,29 +27,29 @@ public class JdkGitHubIssueClient implements GitHubIssueClient {
     private final HttpClient client;
     private final URI base;
     private final Duration requestTimeout;
-    private final AppProperties props;
+    private final GitHubProperties gitHubProps;
     private final JsonMapper mapper;
 
     @Autowired
-    public JdkGitHubIssueClient(AppProperties props, JsonMapper mapper) {
+    public JdkGitHubIssueClient(GitHubProperties gitHubProps, JsonMapper mapper) {
         this(HttpClient.newBuilder()
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .connectTimeout(Duration.ofSeconds(5))
-                .build(), API_BASE, REQUEST_TIMEOUT, props, mapper);
+                .build(), API_BASE, REQUEST_TIMEOUT, gitHubProps, mapper);
     }
 
     JdkGitHubIssueClient(HttpClient client, URI base, Duration requestTimeout,
-                         AppProperties props, JsonMapper mapper) {
+                         GitHubProperties gitHubProps, JsonMapper mapper) {
         this.client = client;
         this.base = base;
         this.requestTimeout = requestTimeout;
-        this.props = props;
+        this.gitHubProps = gitHubProps;
         this.mapper = mapper;
     }
 
     @Override
     public CreatedIssue create(String title, String body, List<String> labels) {
-        AppProperties.Github gh = props.getGithub();
+        GitHubProperties gh = gitHubProps;
         if (gh == null || !gh.isConfigured()) {
             throw new GitHubException("github.notConfigured");
         }
@@ -86,7 +85,7 @@ public class JdkGitHubIssueClient implements GitHubIssueClient {
 
     @Override
     public IssueState state(int number) {
-        AppProperties.Github gh = props.getGithub();
+        GitHubProperties gh = gitHubProps;
         if (gh == null || !gh.isConfigured()) {
             return IssueState.UNKNOWN;
         }
@@ -111,7 +110,7 @@ public class JdkGitHubIssueClient implements GitHubIssueClient {
         }
     }
 
-    private HttpRequest.Builder builder(AppProperties.Github gh, String suffix) {
+    private HttpRequest.Builder builder(GitHubProperties gh, String suffix) {
         URI uri = URI.create(base.toString().replaceAll("/+$", "")
                 + "/repos/" + gh.getOwner() + "/" + gh.getRepo() + suffix);
         return HttpRequest.newBuilder(uri)

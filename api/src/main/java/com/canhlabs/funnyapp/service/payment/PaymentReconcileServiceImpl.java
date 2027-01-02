@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.service.payment;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.enums.TxSource;
 import com.canhlabs.funnyapp.repo.PaymentTransactionRepository;
 import com.canhlabs.funnyapp.service.user.FeatureFlagService;
@@ -43,24 +42,24 @@ public class PaymentReconcileServiceImpl implements PaymentReconcileService {
     private final PaymentIngestionService ingestion;
     private final PaymentTransactionRepository txRepo;
     private final FeatureFlagService flags;
-    private final AppProperties props;
+    private final PaymentProperties paymentProps;
     private final Clock clock;
 
     @Autowired
     public PaymentReconcileServiceImpl(PaymentProviderRegistry registry, PaymentIngestionService ingestion,
                                        PaymentTransactionRepository txRepo, FeatureFlagService flags,
-                                       AppProperties props) {
-        this(registry, ingestion, txRepo, flags, props, Clock.systemUTC());
+                                       PaymentProperties paymentProps) {
+        this(registry, ingestion, txRepo, flags, paymentProps, Clock.systemUTC());
     }
 
     PaymentReconcileServiceImpl(PaymentProviderRegistry registry, PaymentIngestionService ingestion,
                                 PaymentTransactionRepository txRepo, FeatureFlagService flags,
-                                AppProperties props, Clock clock) {
+                                PaymentProperties paymentProps, Clock clock) {
         this.registry = registry;
         this.ingestion = ingestion;
         this.txRepo = txRepo;
         this.flags = flags;
-        this.props = props;
+        this.paymentProps = paymentProps;
         this.clock = clock;
     }
 
@@ -182,6 +181,6 @@ public class PaymentReconcileServiceImpl implements PaymentReconcileService {
     }
 
     private String prefix() {
-        return props.getPayment().getCodePrefix().trim().toUpperCase(Locale.ROOT);
+        return paymentProps.getCodePrefix().trim().toUpperCase(Locale.ROOT);
     }
 }

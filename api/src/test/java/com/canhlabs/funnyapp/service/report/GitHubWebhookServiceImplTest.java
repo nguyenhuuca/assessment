@@ -1,11 +1,11 @@
 package com.canhlabs.funnyapp.service.report;
 
+import com.canhlabs.funnyapp.client.GitHubProperties;
 import com.canhlabs.funnyapp.config.JsonMappers;
 
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.enums.GitHubIssueState;
 import com.canhlabs.funnyapp.enums.ReportStatus;
 import com.canhlabs.funnyapp.event.ReportClosedEvent;
@@ -44,7 +44,7 @@ class GitHubWebhookServiceImplTest {
     private static final String SECRET = "test-webhook-secret-xyz";
     private static final String UPDATED = "2026-10-21T03:00:00Z";
 
-    private AppProperties props;
+    private GitHubProperties gitHubProps;
     private AppReportRepository repository;
     private ApplicationEventPublisher events;
     private GitHubWebhookServiceImpl service;
@@ -53,11 +53,11 @@ class GitHubWebhookServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        props = new AppProperties();
-        props.getGithub().setWebhookSecret(SECRET);
+        gitHubProps = new GitHubProperties();
+        gitHubProps.setWebhookSecret(SECRET);
         repository = mock(AppReportRepository.class);
         events = mock(ApplicationEventPublisher.class);
-        service = new GitHubWebhookServiceImpl(props, repository, JsonMappers.create(), events);
+        service = new GitHubWebhookServiceImpl(gitHubProps, repository, JsonMappers.create(), events);
         logger = (Logger) LoggerFactory.getLogger(GitHubWebhookServiceImpl.class);
         logs = new ListAppender<>();
         logs.start();
@@ -111,7 +111,7 @@ class GitHubWebhookServiceImplTest {
     @Test
     void verify_blankSecret_isOffAndRejectsEverything() throws Exception {
         byte[] body = closed("completed");
-        props.getGithub().setWebhookSecret("");
+        gitHubProps.setWebhookSecret("");
 
         assertThat(service.isConfigured()).isFalse();
         assertThat(service.verify(sign("x", body), body)).isFalse();

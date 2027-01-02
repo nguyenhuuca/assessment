@@ -1,7 +1,6 @@
 package com.canhlabs.funnyapp.service.backup;
 
 import com.canhlabs.funnyapp.client.ProcessFactory;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.service.backup.BackupErrorCode;
 import com.canhlabs.funnyapp.service.backup.BackupException;
 import com.canhlabs.funnyapp.service.backup.BackupRedactor;
@@ -40,15 +39,15 @@ public class PgDumpRunner {
     private static final long JOIN_MILLIS = 2000;
 
     private final ProcessFactory processFactory;
-    private final AppProperties props;
+    private final BackupProperties backupProps;
 
-    public PgDumpRunner(ProcessFactory processFactory, AppProperties props) {
+    public PgDumpRunner(ProcessFactory processFactory, BackupProperties backupProps) {
         this.processFactory = processFactory;
-        this.props = props;
+        this.backupProps = backupProps;
     }
 
     public Path dump(JdbcUrl db, String user, String password, Path target) {
-        AppProperties.Backup cfg = props.getBackup();
+        BackupProperties cfg = backupProps;
         Path part = target.resolveSibling(target.getFileName() + ".part");
         List<String> argv = List.of(cfg.getPgDumpPath(),
                 "--host", db.host(),

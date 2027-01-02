@@ -1,6 +1,6 @@
 package com.canhlabs.funnyapp.service.backup;
 
-import com.canhlabs.funnyapp.config.AppProperties;
+import com.canhlabs.funnyapp.service.drive.GoogleOauthProperties;
 import com.canhlabs.funnyapp.service.notification.MailService;
 import com.canhlabs.funnyapp.service.backup.BackupErrorCode;
 import com.canhlabs.funnyapp.service.backup.BackupException;
@@ -35,15 +35,17 @@ public class BackupAlertNotifier {
             "The folder does not exist or the OAuth account cannot access it.");
 
     private final MailService mailService;
-    private final AppProperties props;
+    private final GoogleOauthProperties googleOauthProps;
+    private final BackupProperties backupProps;
     private final String mailUsername;
     private final String dbPassword;
 
-    public BackupAlertNotifier(MailService mailService, AppProperties props,
+    public BackupAlertNotifier(MailService mailService, GoogleOauthProperties googleOauthProps, BackupProperties backupProps,
                                @Value("${spring.mail.username:}") String mailUsername,
                                @Value("${spring.datasource.password:}") String dbPassword) {
         this.mailService = mailService;
-        this.props = props;
+        this.googleOauthProps = googleOauthProps;
+        this.backupProps = backupProps;
         this.mailUsername = mailUsername;
         this.dbPassword = dbPassword;
     }
@@ -70,7 +72,7 @@ public class BackupAlertNotifier {
     }
 
     private String recipient() {
-        String configured = props.getBackup().getAlertEmail();
+        String configured = backupProps.getAlertEmail();
         if (configured != null && !configured.isBlank()) {
             return configured.trim();
         }
@@ -89,7 +91,7 @@ public class BackupAlertNotifier {
     }
 
     private List<String> secrets() {
-        AppProperties.GoogleOauth oauth = props.getGoogleOauth();
+        GoogleOauthProperties oauth = googleOauthProps;
         return List.of(nz(dbPassword), nz(oauth.getClientSecret()), nz(oauth.getRefreshToken()));
     }
 

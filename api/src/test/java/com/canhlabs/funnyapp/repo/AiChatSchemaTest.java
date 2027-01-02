@@ -1,6 +1,6 @@
 package com.canhlabs.funnyapp.repo;
 
-import com.canhlabs.funnyapp.config.AppProperties;
+import com.canhlabs.funnyapp.service.aichat.AiChatProperties;
 import com.canhlabs.funnyapp.entity.VideoEmbedding;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import org.junit.jupiter.api.BeforeAll;
@@ -114,7 +114,7 @@ class AiChatSchemaTest {
 
     @Test
     void config_defaultsAndFlagKey() {
-        AppProperties.AiChat c = new AppProperties().getAiChat();
+        AiChatProperties c = new AiChatProperties();
         assertThat(c.isEnabled()).isFalse();
         assertThat(c.getEmbeddingModel()).isEqualTo("text-embedding-3-small");
         assertThat(c.getDimensions()).isEqualTo(1536);

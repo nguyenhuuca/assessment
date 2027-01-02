@@ -1,6 +1,6 @@
 package com.canhlabs.funnyapp.service.backup;
 
-import com.canhlabs.funnyapp.config.AppProperties;
+import com.canhlabs.funnyapp.service.drive.GoogleOauthProperties;
 import com.canhlabs.funnyapp.service.backup.BackupErrorCode;
 import com.canhlabs.funnyapp.service.backup.BackupException;
 import com.canhlabs.funnyapp.service.backup.BackupFile;
@@ -45,7 +45,8 @@ public class DbBackupServiceImpl implements DbBackupService {
     private final PgDumpRunner dumpRunner;
     private final BackupStore store;
     private final BackupAlertNotifier notifier;
-    private final AppProperties props;
+    private final GoogleOauthProperties googleOauthProps;
+    private final BackupProperties backupProps;
     private final MeterRegistry meters;
     private final String jdbcUrl;
     private final String dbUser;
@@ -57,27 +58,28 @@ public class DbBackupServiceImpl implements DbBackupService {
 
     @Autowired
     public DbBackupServiceImpl(PgDumpRunner dumpRunner, BackupStore store, BackupAlertNotifier notifier,
-                               AppProperties props, MeterRegistry meters,
+                               GoogleOauthProperties googleOauthProps, BackupProperties backupProps, MeterRegistry meters,
                                @Value("${spring.datasource.url:}") String jdbcUrl,
                                @Value("${spring.datasource.username:}") String dbUser,
                                @Value("${spring.datasource.password:}") String dbPassword) {
-        this(dumpRunner, store, notifier, props, meters, jdbcUrl, dbUser, dbPassword, Clock.systemUTC());
+        this(dumpRunner, store, notifier, googleOauthProps, backupProps, meters, jdbcUrl, dbUser, dbPassword, Clock.systemUTC());
     }
 
     DbBackupServiceImpl(PgDumpRunner dumpRunner, BackupStore store, BackupAlertNotifier notifier,
-                        AppProperties props, MeterRegistry meters, String jdbcUrl, String dbUser,
+                        GoogleOauthProperties googleOauthProps, BackupProperties backupProps, MeterRegistry meters, String jdbcUrl, String dbUser,
                         String dbPassword, Clock clock) {
         this.dumpRunner = dumpRunner;
         this.store = store;
         this.notifier = notifier;
-        this.props = props;
+        this.googleOauthProps = googleOauthProps;
+        this.backupProps = backupProps;
         this.meters = meters;
         this.jdbcUrl = jdbcUrl;
         this.dbUser = dbUser;
         this.dbPassword = dbPassword;
         this.clock = clock;
         for (BackupTier tier : BackupTier.values()) {
-            Contract.require(tier.retention(props.getBackup()) >= 1,
+            Contract.require(tier.retention(backupProps) >= 1,
                     "app.backup.retention." + tier.id() + " must be at least 1");
             AtomicLong ts = new AtomicLong();
             AtomicLong size = new AtomicLong();
@@ -100,7 +102,7 @@ public class DbBackupServiceImpl implements DbBackupService {
         Path part = null;
         BackupStep step = BackupStep.CONFIG;
         try {
-            AppProperties.Backup cfg = props.getBackup();
+            BackupProperties cfg = backupProps;
             if (!cfg.isEnabled()) {
                 log.info("DB backup disabled");
                 count(tier, "disabled");
@@ -144,12 +146,12 @@ public class DbBackupServiceImpl implements DbBackupService {
         }
     }
 
-    private void checkConfigured(AppProperties.Backup cfg) {
+    private void checkConfigured(BackupProperties cfg) {
         if (cfg.getFolderId() == null || cfg.getFolderId().isBlank()) {
             throw new BackupException(BackupErrorCode.NOT_CONFIGURED, BackupStep.CONFIG,
                     "app.backup.folder-id is blank");
         }
-        if (!props.getGoogleOauth().isConfigured()) {
+        if (!googleOauthProps.isConfigured()) {
             throw new BackupException(BackupErrorCode.NOT_CONFIGURED, BackupStep.CONFIG,
                     "Google OAuth credentials are not configured");
         }
@@ -181,7 +183,7 @@ public class DbBackupServiceImpl implements DbBackupService {
     }
 
     /** Returns the number of trashed files, or -1 when the cleanup failed (warning already sent). */
-    private int prune(BackupTier tier, AppProperties.Backup cfg, String uploadedId) {
+    private int prune(BackupTier tier, BackupProperties cfg, String uploadedId) {
         try {
             List<BackupFile> files = store.list(tier);
             int trashed = 0;
@@ -223,7 +225,7 @@ public class DbBackupServiceImpl implements DbBackupService {
     }
 
     private String redact(String text) {
-        AppProperties.GoogleOauth oauth = props.getGoogleOauth();
+        GoogleOauthProperties oauth = googleOauthProps;
         return BackupRedactor.redact(text, LOG_REASON_MAX,
                 List.of(nz(dbPassword), nz(oauth.getClientSecret()), nz(oauth.getRefreshToken())));
     }

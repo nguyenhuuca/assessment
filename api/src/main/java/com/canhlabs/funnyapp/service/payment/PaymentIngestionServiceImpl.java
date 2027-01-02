@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.service.payment;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.entity.PaymentOrder;
 import com.canhlabs.funnyapp.enums.PaymentOrderStatus;
 import com.canhlabs.funnyapp.enums.TransferDirection;
@@ -39,18 +38,18 @@ public class PaymentIngestionServiceImpl implements PaymentIngestionService {
     private final String codePrefix;
 
     @Autowired
-    public PaymentIngestionServiceImpl(AppProperties props, PaymentOrderRepository orderRepo,
+    public PaymentIngestionServiceImpl(PaymentProperties paymentProps, PaymentOrderRepository orderRepo,
                                        PaymentTransactionRepository txRepo, PaymentSettlement settlement) {
-        this(props, orderRepo, txRepo, settlement, Clock.systemUTC());
+        this(paymentProps, orderRepo, txRepo, settlement, Clock.systemUTC());
     }
 
-    PaymentIngestionServiceImpl(AppProperties props, PaymentOrderRepository orderRepo,
+    PaymentIngestionServiceImpl(PaymentProperties paymentProps, PaymentOrderRepository orderRepo,
                                 PaymentTransactionRepository txRepo, PaymentSettlement settlement, Clock clock) {
         this.orderRepo = orderRepo;
         this.txRepo = txRepo;
         this.settlement = settlement;
         this.clock = clock;
-        this.codePrefix = props.getPayment().getCodePrefix().toUpperCase(Locale.ROOT);
+        this.codePrefix = paymentProps.getCodePrefix().toUpperCase(Locale.ROOT);
         this.codePattern = Pattern.compile(Pattern.quote(codePrefix) + "[A-Z0-9]{8}");
     }
 

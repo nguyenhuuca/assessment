@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.startup;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.config.JsonMappers;
 import com.canhlabs.funnyapp.dto.video.VideoDto;
 import com.canhlabs.funnyapp.service.video.HlsPlaybackService;
@@ -41,7 +40,7 @@ class WarmUpLifecycleTest {
     private VideoReactionService reactions;
     private HlsPlaybackService hls;
     private PaymentOrderService payments;
-    private AppProperties props;
+    private WarmupProperties warmupProps;
 
     @BeforeEach
     void setUp() {
@@ -50,14 +49,14 @@ class WarmUpLifecycleTest {
         reactions = mock(VideoReactionService.class);
         hls = mock(HlsPlaybackService.class);
         payments = mock(PaymentOrderService.class);
-        props = new AppProperties();
-        props.getWarmup().setRounds(2);
-        props.getWarmup().setMaxDuration(Duration.ofSeconds(30));
+        warmupProps = new WarmupProperties();
+        warmupProps.setRounds(2);
+        warmupProps.setMaxDuration(Duration.ofSeconds(30));
         when(hls.findPlaylist(anyString())).thenReturn(Optional.empty());
     }
 
     private WarmUpLifecycle lifecycle() {
-        return new WarmUpLifecycle(stream, collections, reactions, hls, payments, JsonMappers.create(), props);
+        return new WarmUpLifecycle(stream, collections, reactions, hls, payments, JsonMappers.create(), warmupProps);
     }
 
     private static List<VideoDto> feed(int n) {
@@ -121,7 +120,7 @@ class WarmUpLifecycleTest {
         when(stream.getVideosToStream()).thenReturn(feed(1));
         JsonMapper broken = mock(JsonMapper.class);
         when(broken.writeValueAsString(org.mockito.ArgumentMatchers.any())).thenThrow(new IllegalStateException("json"));
-        WarmUpLifecycle warmUp = new WarmUpLifecycle(stream, collections, reactions, hls, payments, broken, props);
+        WarmUpLifecycle warmUp = new WarmUpLifecycle(stream, collections, reactions, hls, payments, broken, warmupProps);
         when(collections.getPublic()).thenReturn(List.of());
 
         assertDoesNotThrow(warmUp::start);
@@ -132,8 +131,8 @@ class WarmUpLifecycleTest {
     @Test
     void timeBudgetStopsTheRounds() {
         when(stream.getVideosToStream()).thenReturn(feed(3));
-        props.getWarmup().setRounds(1_000_000);
-        props.getWarmup().setMaxDuration(Duration.ofMillis(30));
+        warmupProps.setRounds(1_000_000);
+        warmupProps.setMaxDuration(Duration.ofMillis(30));
         WarmUpLifecycle warmUp = lifecycle();
 
         long begin = System.nanoTime();
@@ -147,7 +146,7 @@ class WarmUpLifecycleTest {
     @Test
     void zeroBudgetOnlyRunsTheFirstFeedRead() {
         when(stream.getVideosToStream()).thenReturn(feed(3));
-        props.getWarmup().setMaxDuration(Duration.ZERO);
+        warmupProps.setMaxDuration(Duration.ZERO);
         WarmUpLifecycle warmUp = lifecycle();
 
         warmUp.start();
@@ -158,7 +157,7 @@ class WarmUpLifecycleTest {
 
     @Test
     void disabledMakesNoCalls() {
-        props.getWarmup().setEnabled(false);
+        warmupProps.setEnabled(false);
         WarmUpLifecycle warmUp = lifecycle();
 
         warmUp.start();

@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.service.backup;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -16,7 +15,7 @@ class BackupTierTest {
 
     @Test
     void retentionComesFromConfig() {
-        AppProperties.Backup backup = new AppProperties.Backup();
+        BackupProperties backup = new BackupProperties();
         backup.getRetention().setDaily(1);
         backup.getRetention().setWeekly(2);
         backup.getRetention().setMonthly(3);
@@ -28,7 +27,7 @@ class BackupTierTest {
 
     @Test
     void defaultRetention() {
-        AppProperties.Backup backup = new AppProperties.Backup();
+        BackupProperties backup = new BackupProperties();
 
         assertThat(BackupTier.DAILY.retention(backup)).isEqualTo(7);
         assertThat(BackupTier.WEEKLY.retention(backup)).isEqualTo(4);

@@ -1,6 +1,6 @@
 package com.canhlabs.funnyapp.service.payment.sepay;
 
-import com.canhlabs.funnyapp.config.AppProperties;
+import com.canhlabs.funnyapp.service.payment.PaymentProperties;
 import com.canhlabs.funnyapp.config.JsonMappers;
 import com.canhlabs.funnyapp.service.payment.FeedTransfer;
 import com.canhlabs.funnyapp.service.payment.ProviderApiException;
@@ -19,21 +19,21 @@ class SepayTransferFeedTest {
 
     @Test
     void apiBase_usesConfiguredHost_elseLive() {
-        AppProperties props = new AppProperties();
-        SepayTransferFeed feed = new SepayTransferFeed(props, mapper);
+        PaymentProperties paymentProps = new PaymentProperties();
+        SepayTransferFeed feed = new SepayTransferFeed(paymentProps, mapper);
 
-        props.getPayment().getSepay().setApiBaseUrl(" https://userapi-sandbox.sepay.vn// ");
+        paymentProps.getSepay().setApiBaseUrl(" https://userapi-sandbox.sepay.vn// ");
         assertThat(feed.apiBase()).isEqualTo("https://userapi-sandbox.sepay.vn");
-        props.getPayment().getSepay().setApiBaseUrl(" ");
+        paymentProps.getSepay().setApiBaseUrl(" ");
         assertThat(feed.apiBase()).isEqualTo("https://userapi.sepay.vn");
-        props.getPayment().getSepay().setApiBaseUrl(null);
+        paymentProps.getSepay().setApiBaseUrl(null);
         assertThat(feed.apiBase()).isEqualTo(SepayTransferFeed.DEFAULT_API_BASE);
     }
 
     @Test
     void noToken_isNotConfigured_andFetchThrowsWithoutCalling() {
-        AppProperties props = new AppProperties();
-        SepayTransferFeed feed = new SepayTransferFeed(props, mapper);
+        PaymentProperties paymentProps = new PaymentProperties();
+        SepayTransferFeed feed = new SepayTransferFeed(paymentProps, mapper);
 
         assertThat(feed.isConfigured()).isFalse();
         assertThatThrownBy(() -> feed.fetch("FM", Instant.EPOCH, Instant.now()))

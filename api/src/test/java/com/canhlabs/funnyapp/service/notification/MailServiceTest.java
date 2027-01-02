@@ -28,7 +28,7 @@ class MailServiceTest {
     private AppProperties appProperties;
 
     @Mock
-    private AppProperties.EmailSetting emailSetting;
+    private EmailSettingProperties emailSetting;
 
     @Mock
     EmailCacheLimiter emailCacheLimiter;
@@ -38,7 +38,7 @@ class MailServiceTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        mailService = new MailServiceImpl(mailSender, appProperties, emailCacheLimiter,
+        mailService = new MailServiceImpl(mailSender, appProperties, emailSetting, emailCacheLimiter,
                 new I18nConfig().messageSource());
         ReflectionTestUtils.setField(mailService, "fromAddress", "canh@canh-labs.com");
         ReflectionTestUtils.setField(mailService, "fromName", "canh-labs.com");
@@ -59,7 +59,6 @@ class MailServiceTest {
 
         when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
         // mock cấu hình
-        when(appProperties.getEmailSetting()).thenReturn(emailSetting);
         when(emailSetting.getWhitelist()).thenReturn("ceo@abc.com,@trusted.com");
         when(emailSetting.getWhitelistAsList()).thenReturn(List.of("ceo@abc.com","@trusted.com"));
 
@@ -85,7 +84,7 @@ class MailServiceTest {
         // Arrange
         when(appProperties.getInviteTemplate()).thenReturn("templates/email/invite-test");
         // src/test/resources holds invite-test_en.html ("Hello, {{username}}!") and invite-test_vi.html
-        MailServiceImpl mailService = new MailServiceImpl(mailSender, appProperties , emailCacheLimiter,
+        MailServiceImpl mailService = new MailServiceImpl(mailSender, appProperties, emailSetting, emailCacheLimiter,
                 new I18nConfig().messageSource());
 
         // Act

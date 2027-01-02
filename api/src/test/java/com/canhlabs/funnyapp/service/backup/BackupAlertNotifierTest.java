@@ -1,6 +1,6 @@
 package com.canhlabs.funnyapp.service.backup;
 
-import com.canhlabs.funnyapp.config.AppProperties;
+import com.canhlabs.funnyapp.service.drive.GoogleOauthProperties;
 import com.canhlabs.funnyapp.service.notification.MailService;
 import com.canhlabs.funnyapp.service.backup.BackupErrorCode;
 import com.canhlabs.funnyapp.service.backup.BackupException;
@@ -20,16 +20,18 @@ import static org.mockito.Mockito.verify;
 class BackupAlertNotifierTest {
 
     private MailService mail;
-    private AppProperties props;
+    private GoogleOauthProperties googleOauthProps;
+    private BackupProperties backupProps;
     private BackupAlertNotifier notifier;
 
     @BeforeEach
     void setUp() {
         mail = mock(MailService.class);
-        props = new AppProperties();
-        props.getGoogleOauth().setClientSecret("cs-secret");
-        props.getGoogleOauth().setRefreshToken("rt-secret");
-        notifier = new BackupAlertNotifier(mail, props, "sender@example.com", "db-pass");
+        googleOauthProps = new GoogleOauthProperties();
+        backupProps = new BackupProperties();
+        googleOauthProps.setClientSecret("cs-secret");
+        googleOauthProps.setRefreshToken("rt-secret");
+        notifier = new BackupAlertNotifier(mail, googleOauthProps, backupProps, "sender@example.com", "db-pass");
     }
 
     private String[] capture() {
@@ -61,7 +63,7 @@ class BackupAlertNotifierTest {
 
     private String hint(BackupErrorCode code) {
         MailService m = mock(MailService.class);
-        new BackupAlertNotifier(m, props, "s@example.com", "p")
+        new BackupAlertNotifier(m, googleOauthProps, backupProps, "s@example.com", "p")
                 .failure(BackupTier.DAILY, new BackupException(code, BackupStep.CONFIG, "x"), null);
         ArgumentCaptor<String> body = ArgumentCaptor.forClass(String.class);
         verify(m).sendSimpleMail(anyString(), anyString(), body.capture());
@@ -91,8 +93,8 @@ class BackupAlertNotifierTest {
         assertThat(capture()[0]).isEqualTo("sender@example.com");
 
         MailService m2 = mock(MailService.class);
-        props.getBackup().setAlertEmail("ops@example.com");
-        new BackupAlertNotifier(m2, props, "sender@example.com", "p").failure(BackupTier.DAILY,
+        backupProps.setAlertEmail("ops@example.com");
+        new BackupAlertNotifier(m2, googleOauthProps, backupProps, "sender@example.com", "p").failure(BackupTier.DAILY,
                 new BackupException(BackupErrorCode.INTERNAL_ERROR, BackupStep.DUMP, "x"), null);
         ArgumentCaptor<String> to = ArgumentCaptor.forClass(String.class);
         verify(m2).sendSimpleMail(to.capture(), anyString(), anyString());
@@ -101,7 +103,7 @@ class BackupAlertNotifierTest {
 
     @Test
     void noRecipientSendsNothing() {
-        new BackupAlertNotifier(mail, props, "", "p").failure(BackupTier.DAILY,
+        new BackupAlertNotifier(mail, googleOauthProps, backupProps, "", "p").failure(BackupTier.DAILY,
                 new BackupException(BackupErrorCode.INTERNAL_ERROR, BackupStep.DUMP, "x"), null);
         verify(mail, never()).sendSimpleMail(anyString(), anyString(), anyString());
     }

@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.client;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.exception.ImportErrorCode;
 import com.canhlabs.funnyapp.exception.ImportException;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,19 +25,19 @@ class YtDlpClientImplTest {
     @TempDir
     Path tmp;
 
-    private AppProperties props;
+    private VideoImportProperties videoImportProps;
     private final List<List<String>> commands = new CopyOnWriteArrayList<>();
     private Function<List<String>, Process> behaviour;
 
     @BeforeEach
     void setUp() {
-        props = new AppProperties();
-        props.getVideoImport().setYtDlpPath("yt-dlp");
-        props.getVideoImport().setWorkDir(tmp.toString());
+        videoImportProps = new VideoImportProperties();
+        videoImportProps.setYtDlpPath("yt-dlp");
+        videoImportProps.setWorkDir(tmp.toString());
     }
 
     private YtDlpClientImpl client() {
-        return new YtDlpClientImpl(props, cmd -> {
+        return new YtDlpClientImpl(videoImportProps, cmd -> {
             commands.add(List.copyOf(cmd));
             return behaviour.apply(cmd);
         });
@@ -85,8 +84,8 @@ class YtDlpClientImplTest {
 
     @Test
     void download_cookiesAddedOnlyWhenConfigured_andBeforeSeparator() throws IOException {
-        props.getVideoImport().setCookiesPath("/secure/cookies.txt");
-        props.getVideoImport().setMaxFileSize("500M");
+        videoImportProps.setCookiesPath("/secure/cookies.txt");
+        videoImportProps.setMaxFileSize("500M");
         Path jobDir = tmp.resolve("8");
         behaviour = cmd -> {
             touch(jobDir.resolve("video.mp4"));
@@ -215,7 +214,7 @@ class YtDlpClientImplTest {
 
     @Test
     void binaryMissing_isNotInstalled() {
-        YtDlpClientImpl c = new YtDlpClientImpl(props, cmd -> {
+        YtDlpClientImpl c = new YtDlpClientImpl(videoImportProps, cmd -> {
             throw new IOException("Cannot run program");
         });
 
@@ -232,7 +231,7 @@ class YtDlpClientImplTest {
 
     @Test
     void download_timeout_destroysProcess() {
-        props.getVideoImport().setDownloadTimeout(Duration.ofMillis(150));
+        videoImportProps.setDownloadTimeout(Duration.ofMillis(150));
         FakeProcess hanging = FakeProcess.hanging("10|100|NA\n");
         behaviour = cmd -> hanging;
 
@@ -349,7 +348,7 @@ class YtDlpClientImplTest {
 
     @Test
     void fetchMetadata_timeout() {
-        props.getVideoImport().setMetadataTimeout(Duration.ofMillis(100));
+        videoImportProps.setMetadataTimeout(Duration.ofMillis(100));
         FakeProcess hanging = FakeProcess.hanging("");
         behaviour = cmd -> hanging;
 

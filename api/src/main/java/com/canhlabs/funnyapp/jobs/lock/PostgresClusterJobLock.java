@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.jobs.lock;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.repo.JobLockRepository;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
@@ -31,8 +30,8 @@ public class PostgresClusterJobLock implements ClusterJobLock {
     private final Duration renewInterval;
     private final String holderId;
 
-    public PostgresClusterJobLock(JobLockRepository repository, AppProperties properties) {
-        AppProperties.Jobs.Lock config = properties.getJobs().getLock();
+    public PostgresClusterJobLock(JobLockRepository repository, JobsProperties jobsProps) {
+        JobsProperties.Lock config = jobsProps.getLock();
         this.repository = repository;
         this.lease = config.getLease();
         this.renewInterval = config.getRenewInterval();

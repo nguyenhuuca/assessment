@@ -46,7 +46,7 @@ class MailServiceImplTest {
     private AppProperties appProperties;
 
     @Mock
-    private AppProperties.EmailSetting emailSetting;
+    private EmailSettingProperties emailSetting;
 
     @Mock
     private EmailCacheLimiter emailCacheLimiter;
@@ -62,7 +62,7 @@ class MailServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        mailService = new MailServiceImpl(mailSender, appProperties, emailCacheLimiter,
+        mailService = new MailServiceImpl(mailSender, appProperties, emailSetting, emailCacheLimiter,
                 new I18nConfig().messageSource());
         ReflectionTestUtils.setField(mailService, "fromAddress", FROM_ADDRESS);
         ReflectionTestUtils.setField(mailService, "fromName", "canh-labs.com");
@@ -76,7 +76,7 @@ class MailServiceImplTest {
     @Test
     void loadTemplate_readsOneTemplatePerLanguageFromClasspath() throws Exception {
         when(appProperties.getInviteTemplate()).thenReturn("templates/email/invite-test");
-        MailServiceImpl service = new MailServiceImpl(mailSender, appProperties, emailCacheLimiter,
+        MailServiceImpl service = new MailServiceImpl(mailSender, appProperties, emailSetting, emailCacheLimiter,
                 new I18nConfig().messageSource());
 
         service.loadTemplate();
@@ -94,7 +94,7 @@ class MailServiceImplTest {
     @Test
     void realInviteTemplates_existForEveryLanguage_withPlaceholders() throws Exception {
         when(appProperties.getInviteTemplate()).thenReturn("templates/email/invite");
-        MailServiceImpl service = new MailServiceImpl(mailSender, appProperties, emailCacheLimiter,
+        MailServiceImpl service = new MailServiceImpl(mailSender, appProperties, emailSetting, emailCacheLimiter,
                 new I18nConfig().messageSource());
 
         service.loadTemplate();
@@ -111,7 +111,6 @@ class MailServiceImplTest {
     private MimeMessage realMessage() {
         MimeMessage message = new MimeMessage(Session.getInstance(new Properties()));
         when(mailSender.createMimeMessage()).thenReturn(message);
-        when(appProperties.getEmailSetting()).thenReturn(emailSetting);
         when(emailSetting.getWhitelistAsList()).thenReturn(List.of("@example.com"));
         return message;
     }
@@ -221,7 +220,6 @@ class MailServiceImplTest {
     void sendInvitation_sendsHtmlMail_whenEmailIsExactlyWhitelisted() throws Exception {
         MimeMessage mimeMessage = mock(MimeMessage.class);
         when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
-        when(appProperties.getEmailSetting()).thenReturn(emailSetting);
         when(emailSetting.getWhitelistAsList()).thenReturn(List.of("vip@example.com"));
 
         mailService.sendInvitation("vip@example.com", "vipuser", "http://verify.link", EN);
@@ -238,7 +236,6 @@ class MailServiceImplTest {
     void sendInvitation_sendsHtmlMail_whenEmailMatchesWhitelistedDomain() throws Exception {
         MimeMessage mimeMessage = mock(MimeMessage.class);
         when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
-        when(appProperties.getEmailSetting()).thenReturn(emailSetting);
         when(emailSetting.getWhitelistAsList()).thenReturn(List.of("@trusted.org"));
 
         mailService.sendInvitation("anyone@trusted.org", "domainuser", "http://verify.link", EN);
@@ -253,7 +250,6 @@ class MailServiceImplTest {
 
     @Test
     void sendInvitation_doesNotSend_whenDailyLimitExceeded() {
-        when(appProperties.getEmailSetting()).thenReturn(emailSetting);
         when(emailSetting.getWhitelistAsList()).thenReturn(List.of());   // not whitelisted
         when(emailSetting.getMaxDailyEmails()).thenReturn(5);
         when(emailCacheLimiter.getDailyCount(any(LocalDate.class))).thenReturn(5); // at limit
@@ -266,7 +262,6 @@ class MailServiceImplTest {
 
     @Test
     void sendInvitation_doesNotSend_whenDailyLimitExceededAboveThreshold() {
-        when(appProperties.getEmailSetting()).thenReturn(emailSetting);
         when(emailSetting.getWhitelistAsList()).thenReturn(List.of());
         when(emailSetting.getMaxDailyEmails()).thenReturn(10);
         when(emailCacheLimiter.getDailyCount(any(LocalDate.class))).thenReturn(100); // far above limit
@@ -284,7 +279,6 @@ class MailServiceImplTest {
     void sendInvitation_sends_whenPreviewModeDisabledAndUnderLimit() throws Exception {
         MimeMessage mimeMessage = mock(MimeMessage.class);
         when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
-        when(appProperties.getEmailSetting()).thenReturn(emailSetting);
         when(emailSetting.getWhitelistAsList()).thenReturn(List.of());
         when(emailSetting.getMaxDailyEmails()).thenReturn(100);
         when(emailCacheLimiter.getDailyCount(any(LocalDate.class))).thenReturn(0);
@@ -304,7 +298,6 @@ class MailServiceImplTest {
     void sendInvitation_replacesPlaceholdersInTemplate() throws Exception {
         MimeMessage mimeMessage = mock(MimeMessage.class);
         when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
-        when(appProperties.getEmailSetting()).thenReturn(emailSetting);
         when(emailSetting.getWhitelistAsList()).thenReturn(List.of("target@example.com"));
 
         // Capture via a real MimeMessage-backed approach is complex; instead verify
@@ -392,7 +385,6 @@ class MailServiceImplTest {
 
     @Test
     void shouldSend_returnsFalseWhenPreviewModeEnabledAndPercentageIsZero() {
-        when(appProperties.getEmailSetting()).thenReturn(emailSetting);
         when(emailSetting.getWhitelistAsList()).thenReturn(List.of());
         when(emailSetting.getMaxDailyEmails()).thenReturn(100);
         when(emailCacheLimiter.getDailyCount(any(LocalDate.class))).thenReturn(0);
@@ -408,7 +400,6 @@ class MailServiceImplTest {
 
     @Test
     void shouldSend_returnsTrueWhenPreviewModeEnabledAndPercentageIs100() {
-        when(appProperties.getEmailSetting()).thenReturn(emailSetting);
         when(emailSetting.getWhitelistAsList()).thenReturn(List.of());
         when(emailSetting.getMaxDailyEmails()).thenReturn(100);
         when(emailCacheLimiter.getDailyCount(any(LocalDate.class))).thenReturn(0);
@@ -423,7 +414,6 @@ class MailServiceImplTest {
 
     @Test
     void shouldSend_returnsTrueWhenWhitelistedRegardlessOfLimitOrPreviewMode() {
-        when(appProperties.getEmailSetting()).thenReturn(emailSetting);
         when(emailSetting.getWhitelistAsList()).thenReturn(List.of("vip@example.com"));
 
         Boolean result = ReflectionTestUtils.invokeMethod(

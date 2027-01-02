@@ -1,9 +1,9 @@
 package com.canhlabs.funnyapp.service.user;
 
+import com.canhlabs.funnyapp.service.notification.EmailSettingProperties;
 import com.canhlabs.funnyapp.service.notification.EmailLocaleResolver;
 import com.canhlabs.funnyapp.cache.CredentialsVersionCache;
 import com.canhlabs.funnyapp.cache.EmailCacheLimiter;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.auth.PasswordLoginRequest;
 import com.canhlabs.funnyapp.dto.auth.RemovePasswordRequest;
 import com.canhlabs.funnyapp.dto.auth.SetPasswordRequest;
@@ -69,7 +69,8 @@ class PasswordLoginServiceImplTest {
     @Mock
     private EmailCacheLimiter emailLimiter;
     @Mock
-    private AppProperties appProperties;
+    private AuthProperties authProps;
+    private EmailSettingProperties emailSettingProps;
     @Mock
     private EmailLocaleResolver localeResolver;
     @Mock
@@ -86,12 +87,11 @@ class PasswordLoginServiceImplTest {
     void setUp() {
         MockitoAnnotations.openMocks(this);
         encoder = Mockito.spy(new BCryptPasswordEncoder(4));
-        when(appProperties.isPasswordLoginEnabled()).thenReturn(true);
-        AppProperties.EmailSetting emailSetting = new AppProperties.EmailSetting();
-        emailSetting.setMaxDailyEmails(200);
-        when(appProperties.getEmailSetting()).thenReturn(emailSetting);
+        when(authProps.isPasswordLoginEnabled()).thenReturn(true);
+        emailSettingProps = new EmailSettingProperties();
+        emailSettingProps.setMaxDailyEmails(200);
         service = new PasswordLoginServiceImpl(userRepo, encoder, userService, loginAttempts,
-                credentialsVersionCache, totp, mailService, emailLimiter, appProperties, localeResolver, messageSource);
+                credentialsVersionCache, totp, mailService, emailLimiter, emailSettingProps, authProps, localeResolver, messageSource);
         when(localeResolver.forUser(anyLong())).thenReturn(I18nConfig.VI);
         Mockito.clearInvocations(encoder); // ignore the dummy-hash encode done in the constructor
         when(userService.completeLogin(any(User.class))).thenAnswer(inv ->
@@ -311,7 +311,7 @@ class PasswordLoginServiceImplTest {
 
     @Test
     void login_flagOff_is404_andNothingIsLookedUp() {
-        when(appProperties.isPasswordLoginEnabled()).thenReturn(false);
+        when(authProps.isPasswordLoginEnabled()).thenReturn(false);
 
         CustomException e = thrown(() -> service.login(login(EMAIL, GOOD_PASSWORD)));
 
@@ -362,7 +362,7 @@ class PasswordLoginServiceImplTest {
     /** Service wired with the real resolver: stored locale decides, whatever the thread-local says. */
     private PasswordLoginServiceImpl serviceWithRealResolver() {
         return new PasswordLoginServiceImpl(userRepo, encoder, userService, loginAttempts,
-                credentialsVersionCache, totp, mailService, emailLimiter, appProperties,
+                credentialsVersionCache, totp, mailService, emailLimiter, emailSettingProps, authProps,
                 new EmailLocaleResolver(settingsRepository, userRepo), messageSource);
     }
 
@@ -558,7 +558,7 @@ class PasswordLoginServiceImplTest {
 
     @Test
     void setPassword_flagOff_is404() {
-        when(appProperties.isPasswordLoginEnabled()).thenReturn(false);
+        when(authProps.isPasswordLoginEnabled()).thenReturn(false);
 
         assertThat(thrown(() -> service.setPassword(set(null, NEW_PASSWORD, null))).getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
     }
@@ -659,7 +659,7 @@ class PasswordLoginServiceImplTest {
 
     @Test
     void removePassword_flagOff_is404() {
-        when(appProperties.isPasswordLoginEnabled()).thenReturn(false);
+        when(authProps.isPasswordLoginEnabled()).thenReturn(false);
 
         assertThat(thrown(() -> service.removePassword(remove("x", null))).getStatus()).isEqualTo(HttpStatus.NOT_FOUND);
     }

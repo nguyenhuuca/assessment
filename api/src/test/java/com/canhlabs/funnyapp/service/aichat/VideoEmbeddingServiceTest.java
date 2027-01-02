@@ -35,6 +35,7 @@ class VideoEmbeddingServiceTest {
     AiChatUsageRepository usage = mock(AiChatUsageRepository.class);
     OpenAiClient openAi = mock(OpenAiClient.class);
     AppProperties props = new AppProperties();
+    AiChatProperties aiChatProps = new AiChatProperties();
     FeedCache feedCache = new FeedCache(TestCaches.factory());
     VideoSummaryService summaries = mock(VideoSummaryService.class);
     VideoEmbeddingService service;
@@ -43,7 +44,7 @@ class VideoEmbeddingServiceTest {
     void setUp() {
         props.setGptKey("sk-test");
         when(summaries.syncMissing(anyInt(), any())).thenReturn(new VideoSummaryService.SyncResult(0, 0));
-        service = new VideoEmbeddingService(embeddings, videos, usage, openAi, props, feedCache, summaries);
+        service = new VideoEmbeddingService(embeddings, videos, usage, openAi, props, aiChatProps, feedCache, summaries);
         service.callIntervalMillis = 0;
         service.debounceMillis = 150;
     }

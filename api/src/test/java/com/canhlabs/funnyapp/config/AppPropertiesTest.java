@@ -1,5 +1,8 @@
 package com.canhlabs.funnyapp.config;
 
+import com.canhlabs.funnyapp.service.video.WatchHistoryProperties;
+import com.canhlabs.funnyapp.service.user.AuthProperties;
+import com.canhlabs.funnyapp.service.ingest.HlsProperties;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -9,12 +12,12 @@ class AppPropertiesTest {
 
     @Test
     void watchHistoryMaxEntries_defaultsTo500() {
-        assertThat(new AppProperties().getWatchHistory().getMaxEntries()).isEqualTo(500);
+        assertThat(new WatchHistoryProperties().getMaxEntries()).isEqualTo(500);
     }
 
     @Test
     void hls_defaultsToOneGibReserveAndTenMinuteTimeout() {
-        AppProperties.Hls hls = new AppProperties().getHls();
+        HlsProperties hls = new HlsProperties();
 
         assertThat(hls.getMinFreeDiskBytes()).isEqualTo(1073741824L);
         assertThat(hls.getTimeout()).isEqualTo(java.time.Duration.ofMinutes(10));
@@ -22,13 +25,13 @@ class AppPropertiesTest {
 
     @Test
     void passwordLoginEnabled_defaultsToTrue() {
-        assertThat(new AppProperties().isPasswordLoginEnabled()).isTrue();
+        assertThat(new AuthProperties().isPasswordLoginEnabled()).isTrue();
     }
 
     @Test
     void passwordLoginEnabled_followsAuthSetting() {
-        AppProperties props = new AppProperties();
-        props.getAuth().setPasswordLoginEnabled(false);
+        AuthProperties props = new AuthProperties();
+        props.setPasswordLoginEnabled(false);
 
         assertThat(props.isPasswordLoginEnabled()).isFalse();
     }
@@ -39,7 +42,7 @@ class AppPropertiesTest {
         AppProperties props = new AppProperties();
         props.setUsePasswordless(true);
 
-        assertThat(props.isPasswordLoginEnabled()).isTrue();
+        assertThat(new AuthProperties().isPasswordLoginEnabled()).isTrue();
         assertThatCode(props::warnDeprecatedKeys).doesNotThrowAnyException();
         assertThatCode(() -> new AppProperties().warnDeprecatedKeys()).doesNotThrowAnyException();
     }

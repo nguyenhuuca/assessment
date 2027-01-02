@@ -2,7 +2,6 @@ package com.canhlabs.funnyapp.service.aichat;
 
 import com.canhlabs.funnyapp.client.OpenAiClient;
 import com.canhlabs.funnyapp.client.OpenAiClient.EmbeddingResult;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.aichat.AiChatRequest;
 import com.canhlabs.funnyapp.dto.video.VideoDto;
 import com.canhlabs.funnyapp.entity.VideoSource;
@@ -47,7 +46,7 @@ class AiChatRetriever {
      * Nearest videos to the last two user messages. {@code onEmbeddingTokens} is called as soon as the embedding is
      * billed, so the tokens are recorded even when the search after it fails.
      */
-    List<NearestRow> retrieve(AiChatRequest request, AppProperties.AiChat cfg, IntConsumer onEmbeddingTokens) {
+    List<NearestRow> retrieve(AiChatRequest request, AiChatProperties cfg, IntConsumer onEmbeddingTokens) {
         List<String> userTexts = new ArrayList<>();
         if (request.getHistory() != null) {
             request.getHistory().stream().filter(t -> "user".equals(t.getRole()))

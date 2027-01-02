@@ -38,13 +38,15 @@ public class MailServiceImpl implements MailService {
     @Value("${app.mail.from-name}")
     private String fromName;
     private final AppProperties appProperties;
+    private final EmailSettingProperties emailSettingProps;
     private final EmailCacheLimiter  emailLimiter;
     private final MessageSource messageSource;
 
-    public MailServiceImpl(JavaMailSender mailSender, AppProperties appProperties, EmailCacheLimiter emailCacheLimiter,
+    public MailServiceImpl(JavaMailSender mailSender, AppProperties appProperties, EmailSettingProperties emailSettingProps, EmailCacheLimiter emailCacheLimiter,
                            MessageSource messageSource) {
         this.mailSender = mailSender;
         this.appProperties = appProperties;
+        this.emailSettingProps = emailSettingProps;
         this.emailLimiter = emailCacheLimiter;
         this.messageSource = messageSource;
     }
@@ -115,9 +117,9 @@ public class MailServiceImpl implements MailService {
     }
 
     private boolean shouldSend(String email) {
-        List<String> whitelist = appProperties.getEmailSetting().getWhitelistAsList();// đã parse từ CSV env
-        int percentage = appProperties.getEmailSetting().getPercentage();
-        int maxPerDay = appProperties.getEmailSetting().getMaxDailyEmails();
+        List<String> whitelist = emailSettingProps.getWhitelistAsList();// đã parse từ CSV env
+        int percentage = emailSettingProps.getPercentage();
+        int maxPerDay = emailSettingProps.getMaxDailyEmails();
 
         if (isWhitelisted(email, whitelist)) return true;
 
@@ -128,7 +130,7 @@ public class MailServiceImpl implements MailService {
         }
 
         // Randomly decide to send email based on percentage
-        if(appProperties.getEmailSetting().isEnablePreviewMode()) {
+        if(emailSettingProps.isEnablePreviewMode()) {
             int rand = ThreadLocalRandom.current().nextInt(100);
             if (rand < percentage) {
                 return true;

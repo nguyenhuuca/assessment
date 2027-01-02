@@ -36,20 +36,20 @@ class PostgresClusterJobLockTest {
 
     @BeforeEach
     void setUp() {
-        lock = new PostgresClusterJobLock(repository, new AppProperties());
+        lock = new PostgresClusterJobLock(repository, new JobsProperties());
     }
 
-    private static AppProperties properties(Duration lease, Duration renewInterval) {
-        AppProperties properties = new AppProperties();
-        properties.getJobs().getLock().setLease(lease);
-        properties.getJobs().getLock().setRenewInterval(renewInterval);
-        return properties;
+    private static JobsProperties properties(Duration lease, Duration renewInterval) {
+        JobsProperties jobsProps = new JobsProperties();
+        jobsProps.getLock().setLease(lease);
+        jobsProps.getLock().setRenewInterval(renewInterval);
+        return jobsProps;
     }
 
     @Test
     void holderIdIsHostAndEightHexCharsAndStable() {
         assertThat(lock.holderId()).matches(".+-[0-9a-f]{8}").hasSizeLessThanOrEqualTo(128).isEqualTo(lock.holderId());
-        assertThat(new PostgresClusterJobLock(repository, new AppProperties()).holderId())
+        assertThat(new PostgresClusterJobLock(repository, new JobsProperties()).holderId())
                 .isNotEqualTo(lock.holderId());
     }
 
@@ -89,23 +89,23 @@ class PostgresClusterJobLockTest {
 
     @Test
     void defaultsAreFiveMinutesAndOneHundredSeconds() {
-        assertThat(new AppProperties().getJobs().getLock().getLease()).isEqualTo(Duration.ofMinutes(5));
+        assertThat(new JobsProperties().getLock().getLease()).isEqualTo(Duration.ofMinutes(5));
         assertThat(lock.renewInterval()).isEqualTo(Duration.ofSeconds(100));
     }
 
     @Test
     void shortestAllowedLeaseIsAccepted() {
-        AppProperties properties = properties(Duration.ofSeconds(30), Duration.ofSeconds(29));
+        JobsProperties jobsProps = properties(Duration.ofSeconds(30), Duration.ofSeconds(29));
 
-        assertThatCode(() -> new PostgresClusterJobLock(repository, properties)).doesNotThrowAnyException();
+        assertThatCode(() -> new PostgresClusterJobLock(repository, jobsProps)).doesNotThrowAnyException();
     }
 
     @Test
     void leaseUnderThirtySecondsFailsStartup() {
         for (Duration lease : new Duration[]{Duration.ofSeconds(29), null}) {
-            AppProperties properties = properties(lease, Duration.ofSeconds(10));
+            JobsProperties jobsProps = properties(lease, Duration.ofSeconds(10));
 
-            assertThatThrownBy(() -> new PostgresClusterJobLock(repository, properties))
+            assertThatThrownBy(() -> new PostgresClusterJobLock(repository, jobsProps))
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("app.jobs.lock.lease");
         }
@@ -115,9 +115,9 @@ class PostgresClusterJobLockTest {
     void renewIntervalOutsideTheLeaseFailsStartup() {
         for (Duration renew : new Duration[]{Duration.ofMinutes(5), Duration.ofMinutes(6), Duration.ZERO,
                 Duration.ofSeconds(-1), null}) {
-            AppProperties properties = properties(Duration.ofMinutes(5), renew);
+            JobsProperties jobsProps = properties(Duration.ofMinutes(5), renew);
 
-            assertThatThrownBy(() -> new PostgresClusterJobLock(repository, properties))
+            assertThatThrownBy(() -> new PostgresClusterJobLock(repository, jobsProps))
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("app.jobs.lock.renew-interval");
         }

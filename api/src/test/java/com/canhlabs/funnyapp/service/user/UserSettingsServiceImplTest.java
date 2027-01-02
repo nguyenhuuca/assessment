@@ -47,6 +47,9 @@ class UserSettingsServiceImplTest {
     private AppProperties appProperties;
 
     @Mock
+    private AuthProperties authProperties;
+
+    @Mock
     private Totp totp;
 
     @Mock
@@ -86,7 +89,7 @@ class UserSettingsServiceImplTest {
             when(userSettingsRepository.save(any(UserSettings.class))).thenReturn(defaultSettings);
             when(userRepo.findAllById(1L)).thenReturn(user);
             when(appProperties.isSubscriptionStatusEnabled()).thenReturn(false);
-            when(appProperties.isPasswordLoginEnabled()).thenReturn(true);
+            when(authProperties.isPasswordLoginEnabled()).thenReturn(true);
 
             UserSettingsDto dto = userSettingsService.getSettings();
 
@@ -117,7 +120,7 @@ class UserSettingsServiceImplTest {
             when(userSettingsRepository.findById(1L)).thenReturn(Optional.of(existing));
             when(userRepo.findAllById(1L)).thenReturn(user);
             when(appProperties.isSubscriptionStatusEnabled()).thenReturn(false);
-            when(appProperties.isPasswordLoginEnabled()).thenReturn(true);
+            when(authProperties.isPasswordLoginEnabled()).thenReturn(true);
 
             UserSettingsDto dto = userSettingsService.getSettings();
 
@@ -140,7 +143,7 @@ class UserSettingsServiceImplTest {
         try (MockedStatic<AppUtils> ms = mockStatic(AppUtils.class)) {
             ms.when(AppUtils::getCurrentUser).thenReturn(CURRENT_USER);
             when(userSettingsRepository.findById(1L)).thenReturn(Optional.of(existing));
-            when(appProperties.isPasswordLoginEnabled()).thenReturn(true);
+            when(authProperties.isPasswordLoginEnabled()).thenReturn(true);
 
             when(userRepo.findAllById(1L)).thenReturn(User.builder().id(1L).userName("a@b.com").build());
             UserSettingsDto noPassword = userSettingsService.getSettings();
@@ -150,7 +153,7 @@ class UserSettingsServiceImplTest {
             when(userRepo.findAllById(1L)).thenReturn(User.builder().id(1L).userName("a@b.com").password("hash").build());
             assertThat(userSettingsService.getSettings().isPasswordEnabled()).isTrue();
 
-            when(appProperties.isPasswordLoginEnabled()).thenReturn(false);
+            when(authProperties.isPasswordLoginEnabled()).thenReturn(false);
             UserSettingsDto flagOff = userSettingsService.getSettings();
             assertThat(flagOff.isPasswordEnabled()).isFalse();
             assertThat(flagOff.isPasswordLoginAvailable()).isFalse();
@@ -207,7 +210,7 @@ class UserSettingsServiceImplTest {
             when(userSettingsRepository.save(any(UserSettings.class))).thenReturn(existing);
             when(userRepo.findAllById(1L)).thenReturn(User.builder().id(1L).userName("a@b.com").build());
             when(appProperties.isSubscriptionStatusEnabled()).thenReturn(false);
-            when(appProperties.isPasswordLoginEnabled()).thenReturn(true);
+            when(authProperties.isPasswordLoginEnabled()).thenReturn(true);
             return userSettingsService.updateSettings(req);
         }
     }
@@ -282,7 +285,7 @@ class UserSettingsServiceImplTest {
             when(userSettingsRepository.save(any(UserSettings.class))).thenReturn(existing);
             when(userRepo.findAllById(1L)).thenReturn(user);
             when(appProperties.isSubscriptionStatusEnabled()).thenReturn(false);
-            when(appProperties.isPasswordLoginEnabled()).thenReturn(true);
+            when(authProperties.isPasswordLoginEnabled()).thenReturn(true);
 
             UserSettingsDto dto = userSettingsService.updateSettings(req);
 
@@ -314,7 +317,7 @@ class UserSettingsServiceImplTest {
             when(userSettingsRepository.save(any(UserSettings.class))).thenReturn(existing);
             when(userRepo.findAllById(1L)).thenReturn(user);
             when(appProperties.isSubscriptionStatusEnabled()).thenReturn(false);
-            when(appProperties.isPasswordLoginEnabled()).thenReturn(true);
+            when(authProperties.isPasswordLoginEnabled()).thenReturn(true);
 
             UserSettingsDto dto = userSettingsService.updateSettings(req);
 
@@ -469,7 +472,7 @@ class UserSettingsServiceImplTest {
             when(userSettingsRepository.findById(1L)).thenReturn(Optional.of(existing));
             when(userRepo.findAllById(1L)).thenReturn(user);
             when(appProperties.isSubscriptionStatusEnabled()).thenReturn(true);
-            when(appProperties.isPasswordLoginEnabled()).thenReturn(true);
+            when(authProperties.isPasswordLoginEnabled()).thenReturn(true);
 
             UserSettingsDto dto = userSettingsService.getSettings();
 
@@ -491,7 +494,7 @@ class UserSettingsServiceImplTest {
             when(userSettingsRepository.findById(1L)).thenReturn(Optional.of(existing));
             when(userRepo.findAllById(1L)).thenReturn(user);
             when(appProperties.isSubscriptionStatusEnabled()).thenReturn(false);
-            when(appProperties.isPasswordLoginEnabled()).thenReturn(true);
+            when(authProperties.isPasswordLoginEnabled()).thenReturn(true);
 
             UserSettingsDto dto = userSettingsService.getSettings();
 

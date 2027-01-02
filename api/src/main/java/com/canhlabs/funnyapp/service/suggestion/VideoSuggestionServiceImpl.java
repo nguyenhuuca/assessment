@@ -1,9 +1,9 @@
 package com.canhlabs.funnyapp.service.suggestion;
 
+import com.canhlabs.funnyapp.client.VideoImportProperties;
 import com.canhlabs.funnyapp.service.ingest.ImportUrlResolver;
 import com.canhlabs.funnyapp.service.ingest.VideoImportServiceImpl;
 import com.canhlabs.funnyapp.service.ingest.VideoImportWorker;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.admin.CreateVideoImportResultDto;
 import com.canhlabs.funnyapp.dto.suggestion.SuggestionDto;
 import com.canhlabs.funnyapp.entity.User;
@@ -74,7 +74,8 @@ public class VideoSuggestionServiceImpl implements VideoSuggestionService {
     private final VideoImportWorker importWorker;
     private final ImportUrlResolver urlResolver;
     private final UserRepo userRepo;
-    private final AppProperties appProps;
+    private final VideoImportProperties videoImportProps;
+    private final VideoSuggestionProperties videoSuggestionProps;
     private final ApplicationEventPublisher eventPublisher;
     private final TransactionTemplate tx;
 
@@ -84,7 +85,7 @@ public class VideoSuggestionServiceImpl implements VideoSuggestionService {
                                       VideoImportWorker importWorker,
                                       ImportUrlResolver urlResolver,
                                       UserRepo userRepo,
-                                      AppProperties appProps,
+                                      VideoImportProperties videoImportProps, VideoSuggestionProperties videoSuggestionProps,
                                       ApplicationEventPublisher eventPublisher,
                                       PlatformTransactionManager transactionManager) {
         this.repository = repository;
@@ -93,7 +94,8 @@ public class VideoSuggestionServiceImpl implements VideoSuggestionService {
         this.importWorker = importWorker;
         this.urlResolver = urlResolver;
         this.userRepo = userRepo;
-        this.appProps = appProps;
+        this.videoImportProps = videoImportProps;
+        this.videoSuggestionProps = videoSuggestionProps;
         this.eventPublisher = eventPublisher;
         this.tx = new TransactionTemplate(transactionManager);
     }
@@ -109,7 +111,7 @@ public class VideoSuggestionServiceImpl implements VideoSuggestionService {
     @Override
     public SuggestionDto submit(Long userId, String url, String title, String note) {
         // quota first: resolving a share link calls Facebook, which an over-quota user must not trigger
-        int limit = appProps.getVideoSuggestion().getDailyLimit();
+        int limit = videoSuggestionProps.getDailyLimit();
         if (repository.countByUserIdAndCreatedAtAfter(userId, Instant.now().minus(LIMIT_WINDOW)) >= limit) {
             throw CustomException.of(HttpStatus.TOO_MANY_REQUESTS, 4291, KEY_DAILY_LIMIT, limit);
         }
@@ -176,7 +178,7 @@ public class VideoSuggestionServiceImpl implements VideoSuggestionService {
 
     @Override
     public SuggestionDto approve(Long id, String titleOverride, Long adminId) {
-        if (!appProps.getVideoImport().isEnabled()) {
+        if (!videoImportProps.isEnabled()) {
             throw error(HttpStatus.SERVICE_UNAVAILABLE, 4100, KEY_IMPORT_DISABLED);
         }
         SuggestionDto dto = inTx(() -> {

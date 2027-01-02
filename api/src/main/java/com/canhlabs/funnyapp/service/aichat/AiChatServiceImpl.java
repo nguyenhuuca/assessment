@@ -5,7 +5,6 @@ import com.canhlabs.funnyapp.client.OpenAiClient.ChatMessage;
 import com.canhlabs.funnyapp.client.OpenAiClient.ChatResult;
 import com.canhlabs.funnyapp.client.OpenAiClient.StreamControl;
 import com.canhlabs.funnyapp.client.OpenAiClient.ToolCall;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.aichat.AiChatRequest;
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
 import com.canhlabs.funnyapp.dto.video.VideoDto;
@@ -52,26 +51,26 @@ public class AiChatServiceImpl implements AiChatService {
     private final AiChatRetriever retriever;
     private final AiChatToolbox toolbox;
     private final AiChatUsageRecorder usage;
-    private final AppProperties props;
+    private final AiChatProperties aiChatProps;
     private final JsonMapper mapper;
     private final Executor executor;
 
     @Autowired
     public AiChatServiceImpl(AiChatQuotaService quota, OpenAiClient openAi, AiChatRetriever retriever,
-                             AiChatToolbox toolbox, AiChatUsageRecorder usage, AppProperties props,
+                             AiChatToolbox toolbox, AiChatUsageRecorder usage, AiChatProperties aiChatProps,
                              JsonMapper mapper) {
-        this(quota, openAi, retriever, toolbox, usage, props, mapper, Thread::startVirtualThread);
+        this(quota, openAi, retriever, toolbox, usage, aiChatProps, mapper, Thread::startVirtualThread);
     }
 
     AiChatServiceImpl(AiChatQuotaService quota, OpenAiClient openAi, AiChatRetriever retriever,
-                      AiChatToolbox toolbox, AiChatUsageRecorder usage, AppProperties props,
+                      AiChatToolbox toolbox, AiChatUsageRecorder usage, AiChatProperties aiChatProps,
                       JsonMapper mapper, Executor executor) {
         this.quota = quota;
         this.openAi = openAi;
         this.retriever = retriever;
         this.toolbox = toolbox;
         this.usage = usage;
-        this.props = props;
+        this.aiChatProps = aiChatProps;
         this.mapper = mapper;
         this.executor = executor;
     }
@@ -98,7 +97,7 @@ public class AiChatServiceImpl implements AiChatService {
         }
         StreamControl control = new StreamControl();
         try {
-            AppProperties.AiChat cfg = props.getAiChat();
+            AiChatProperties cfg = aiChatProps;
             emitter = newEmitter(cfg.getTotalTimeout().toMillis() + EMITTER_SLACK_MS);
             emitter.onCompletion(control::cancel);
             emitter.onTimeout(control::cancel);
@@ -160,7 +159,7 @@ public class AiChatServiceImpl implements AiChatService {
         }
 
         private void answer() {
-            AppProperties.AiChat cfg = props.getAiChat();
+            AiChatProperties cfg = aiChatProps;
             candidates = retriever.retrieve(request, cfg, tokens -> embeddingTokens = tokens);
             candidateCount = candidates.size();
             Set<Long> candidateIds = candidates.stream().map(NearestRow::getVideoId).collect(Collectors.toSet());
@@ -190,7 +189,7 @@ public class AiChatServiceImpl implements AiChatService {
         }
 
         /** Streams up to MAX_ROUNDS rounds, running tool calls between them; false when aborted. */
-        private boolean converse(AppProperties.AiChat cfg, List<ChatMessage> messages,
+        private boolean converse(AiChatProperties cfg, List<ChatMessage> messages,
                                  List<Map<String, Object>> tools, MarkerStream marker) {
             boolean withTools = tools != null;
             int calls = 0;

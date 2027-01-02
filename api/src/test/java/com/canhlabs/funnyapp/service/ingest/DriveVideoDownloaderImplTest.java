@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.service.ingest;
 
+import com.canhlabs.funnyapp.client.VideoImportProperties;
 import com.canhlabs.funnyapp.service.ingest.HlsTranscodeWorker;
 import com.canhlabs.funnyapp.streaming.HlsStorage;
 import com.canhlabs.funnyapp.cache.DriveFileLocks;
@@ -56,19 +57,18 @@ class DriveVideoDownloaderImplTest {
     HlsTranscodeWorker hlsWorker = mock(HlsTranscodeWorker.class);
     FeedCache feedCache = mock(FeedCache.class);
     PlaylistCache playlistCache = mock(PlaylistCache.class);
-    AppProperties.VideoImport videoImport = new AppProperties.VideoImport();
+    VideoImportProperties videoImport = new VideoImportProperties();
 
     DriveVideoDownloaderImpl downloader;
 
     @BeforeEach
     void setUp() throws IOException {
         videoImport.setMinFreeDiskBytes(0);
-        when(appProps.getVideoImport()).thenReturn(videoImport);
         when(appProps.getImageStoragePath()).thenReturn("images");
         when(appProps.getImageUrl()).thenReturn("http://img.example.com");
         when(drive.files()).thenReturn(driveFiles);
         when(driveFiles.get("f1")).thenReturn(getReq);
-        downloader = new DriveVideoDownloaderImpl(drive, ffmpegService, appProps, videoCache, locks,
+        downloader = new DriveVideoDownloaderImpl(drive, ffmpegService, appProps, videoImport, videoCache, locks,
                 videoSourceRepository, hlsStorage, hlsWorker, feedCache, playlistCache, cacheDir);
     }
 

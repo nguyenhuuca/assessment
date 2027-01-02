@@ -1,7 +1,6 @@
 package com.canhlabs.funnyapp.service.user;
 
 import com.canhlabs.funnyapp.cache.MFASessionStore;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.entity.User;
 import com.canhlabs.funnyapp.entity.UserEmailRequest;
 import com.canhlabs.funnyapp.dto.auth.JwtGenerationDto;
@@ -53,7 +52,7 @@ public class UserServiceImpl implements UserService {
     private MFASessionStore mfaSessionStore;
     private InviteServiceImpl inviteService;
     private Totp totp;
-    private AppProperties appProperties;
+    private AuthProperties authProperties;
 
     @Autowired
     public void injectTotp(Totp totp) {
@@ -61,8 +60,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Autowired
-    public void injectAppProperties(AppProperties appProperties) {
-        this.appProperties = appProperties;
+    public void injectAuthProperties(AuthProperties authProperties) {
+        this.authProperties = authProperties;
     }
 
     @Autowired
@@ -236,7 +235,7 @@ public class UserServiceImpl implements UserService {
     }
 
     private boolean isPasswordLoginAvailable() {
-        return appProperties != null && appProperties.isPasswordLoginEnabled();
+        return authProperties != null && authProperties.isPasswordLoginEnabled();
     }
 
     /** Per user: the global kill switch is on and the account actually has a password. */

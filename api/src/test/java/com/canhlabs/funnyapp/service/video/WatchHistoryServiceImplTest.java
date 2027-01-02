@@ -2,7 +2,6 @@ package com.canhlabs.funnyapp.service.video;
 
 import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.cache.IncognitoCache;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.watchhistory.WatchHistoryItemDto;
 import com.canhlabs.funnyapp.dto.watchhistory.WatchSummaryDto;
 import com.canhlabs.funnyapp.entity.UserSettings;
@@ -50,16 +49,16 @@ class WatchHistoryServiceImplTest {
     @Mock
     private UserSettingsRepository settingsRepo;
 
-    private final AppProperties props = new AppProperties();
+    private final WatchHistoryProperties watchHistoryProps = new WatchHistoryProperties();
 
     private IncognitoCache incognitoCache;
     private WatchHistoryServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        props.getWatchHistory().setMaxEntries(500);
+        watchHistoryProps.setMaxEntries(500);
         incognitoCache = new IncognitoCache(TestCaches.factory());
-        service = new WatchHistoryServiceImpl(repo, settingsRepo, props, incognitoCache);
+        service = new WatchHistoryServiceImpl(repo, settingsRepo, watchHistoryProps, incognitoCache);
     }
 
     private void incognito(boolean on) {
@@ -73,7 +72,7 @@ class WatchHistoryServiceImplTest {
 
     @Test
     void recordWatch_firstWatch_upsertsAndTrimsToConfiguredCap() {
-        props.getWatchHistory().setMaxEntries(123);
+        watchHistoryProps.setMaxEntries(123);
         when(repo.upsertWatched(USER, VIDEO)).thenReturn(Optional.of(true));
 
         service.recordWatch(USER, VIDEO);

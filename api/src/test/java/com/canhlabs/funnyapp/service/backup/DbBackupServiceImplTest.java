@@ -1,6 +1,6 @@
 package com.canhlabs.funnyapp.service.backup;
 
-import com.canhlabs.funnyapp.config.AppProperties;
+import com.canhlabs.funnyapp.service.drive.GoogleOauthProperties;
 import com.canhlabs.funnyapp.service.backup.BackupErrorCode;
 import com.canhlabs.funnyapp.service.backup.BackupException;
 import com.canhlabs.funnyapp.service.backup.BackupFile;
@@ -47,7 +47,8 @@ class DbBackupServiceImplTest {
     private PgDumpRunner runner;
     private BackupStore store;
     private BackupAlertNotifier notifier;
-    private AppProperties props;
+    private GoogleOauthProperties googleOauthProps;
+    private BackupProperties backupProps;
     private SimpleMeterRegistry meters;
     private DbBackupServiceImpl service;
 
@@ -56,21 +57,22 @@ class DbBackupServiceImplTest {
         runner = mock(PgDumpRunner.class);
         store = mock(BackupStore.class);
         notifier = mock(BackupAlertNotifier.class);
-        props = new AppProperties();
-        props.getBackup().setEnabled(true);
-        props.getBackup().setFolderId("folder");
-        props.getBackup().setWorkDir(tmp.resolve("work").toString());
-        props.getBackup().getRetention().setDaily(2);
-        props.getGoogleOauth().setClientId("id");
-        props.getGoogleOauth().setClientSecret("secret");
-        props.getGoogleOauth().setRefreshToken("token");
+        googleOauthProps = new GoogleOauthProperties();
+        backupProps = new BackupProperties();
+        backupProps.setEnabled(true);
+        backupProps.setFolderId("folder");
+        backupProps.setWorkDir(tmp.resolve("work").toString());
+        backupProps.getRetention().setDaily(2);
+        googleOauthProps.setClientId("id");
+        googleOauthProps.setClientSecret("secret");
+        googleOauthProps.setRefreshToken("token");
         meters = new SimpleMeterRegistry();
         service = create();
         writeDumpOnDump();
     }
 
     private DbBackupServiceImpl create() {
-        return new DbBackupServiceImpl(runner, store, notifier, props, meters, URL, "user", "pw",
+        return new DbBackupServiceImpl(runner, store, notifier, googleOauthProps, backupProps, meters, URL, "user", "pw",
                 Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
@@ -129,7 +131,7 @@ class DbBackupServiceImplTest {
 
     @Test
     void disabledDoesNothing() {
-        props.getBackup().setEnabled(false);
+        backupProps.setEnabled(false);
         service.run(BackupTier.DAILY);
         verifyNoInteractions(runner, store, notifier);
         assertThat(counter("daily", "disabled")).isEqualTo(1);
@@ -137,13 +139,13 @@ class DbBackupServiceImplTest {
 
     @Test
     void blankFolderIsNotConfigured() {
-        props.getBackup().setFolderId(" ");
+        backupProps.setFolderId(" ");
         assertNotConfigured();
     }
 
     @Test
     void missingOauthIsNotConfigured() {
-        props.getGoogleOauth().setRefreshToken("");
+        googleOauthProps.setRefreshToken("");
         assertNotConfigured();
     }
 
@@ -158,7 +160,7 @@ class DbBackupServiceImplTest {
 
     @Test
     void badJdbcUrlFails() {
-        service = new DbBackupServiceImpl(runner, store, notifier, props, new SimpleMeterRegistry(), "mysql://x",
+        service = new DbBackupServiceImpl(runner, store, notifier, googleOauthProps, backupProps, new SimpleMeterRegistry(), "mysql://x",
                 "u", "p", Clock.fixed(NOW, ZoneOffset.UTC));
         assertThatThrownBy(() -> service.run(BackupTier.DAILY)).isInstanceOf(BackupException.class);
         verify(notifier).failure(any(), any(), anyString());
@@ -299,14 +301,14 @@ class DbBackupServiceImplTest {
 
     @Test
     void retentionBelowOneFailsConstruction() {
-        props.getBackup().getRetention().setWeekly(0);
+        backupProps.getRetention().setWeekly(0);
         assertThatThrownBy(this::create).isInstanceOf(RuntimeException.class).hasMessageContaining("weekly");
     }
 
     @Test
     void publicConstructorUsesSystemClock() {
-        var s = new DbBackupServiceImpl(runner, store, notifier, props, new SimpleMeterRegistry(), URL, "u", "p");
-        props.getBackup().setEnabled(false);
+        var s = new DbBackupServiceImpl(runner, store, notifier, googleOauthProps, backupProps, new SimpleMeterRegistry(), URL, "u", "p");
+        backupProps.setEnabled(false);
         s.run(BackupTier.MONTHLY);
         verifyNoInteractions(runner);
     }

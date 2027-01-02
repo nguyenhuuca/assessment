@@ -2,7 +2,6 @@ package com.canhlabs.funnyapp.service.aichat;
 
 import com.canhlabs.funnyapp.client.OpenAiClient;
 import com.canhlabs.funnyapp.client.OpenAiClient.EmbeddingResult;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
 import com.canhlabs.funnyapp.repo.HelpChunkRepository;
 import com.canhlabs.funnyapp.repo.HelpChunkRepository.NearestRow;
@@ -35,15 +34,15 @@ public class HelpSearchTool {
 
     private final OpenAiClient openAi;
     private final HelpChunkRepository chunks;
-    private final AppProperties props;
+    private final AiChatProperties aiChatProps;
     private final JsonMapper mapper;
     private final MeterRegistry meters;
 
-    public HelpSearchTool(OpenAiClient openAi, HelpChunkRepository chunks, AppProperties props, JsonMapper mapper,
+    public HelpSearchTool(OpenAiClient openAi, HelpChunkRepository chunks, AiChatProperties aiChatProps, JsonMapper mapper,
                           MeterRegistry meters) {
         this.openAi = openAi;
         this.chunks = chunks;
-        this.props = props;
+        this.aiChatProps = aiChatProps;
         this.mapper = mapper;
         this.meters = meters;
     }
@@ -85,7 +84,7 @@ public class HelpSearchTool {
         boolean admin = AdminRoles.isAdmin(user);
         String audience = admin ? "admin" : "all";
         try {
-            AppProperties.AiChat cfg = props.getAiChat();
+            AiChatProperties cfg = aiChatProps;
             EmbeddingResult emb = openAi.embed(cfg.getEmbeddingModel(), query);
             embeddingTokens.accept(emb.promptTokens());
             List<String> audiences = admin ? List.of("all", "admin") : List.of("all");

@@ -1,5 +1,6 @@
 package com.canhlabs.funnyapp.web;
 
+import com.canhlabs.funnyapp.service.user.AuthProperties;
 import com.canhlabs.funnyapp.aop.AuditLog;
 import com.canhlabs.funnyapp.aop.RateLimited;
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
@@ -11,7 +12,6 @@ import com.canhlabs.funnyapp.service.user.PasswordLoginService;
 import com.canhlabs.funnyapp.service.user.UserService;
 import com.canhlabs.funnyapp.service.user.InviteServiceImpl;
 import com.canhlabs.funnyapp.utils.AppConstant;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.webapi.ResultObjectInfo;
 import com.canhlabs.funnyapp.dto.auth.DisableRequest;
 import com.canhlabs.funnyapp.dto.auth.EnableRequest;
@@ -44,7 +44,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController extends BaseController {
 
     private UserService userService;
-    private AppProperties appProperties;
+    private AuthProperties authProperties;
     private InviteServiceImpl inviteService;
     private PasswordLoginService passwordLoginService;
 
@@ -59,8 +59,8 @@ public class UserController extends BaseController {
     }
 
     @Autowired
-    public void injectProp(AppProperties appProperties) {
-        this.appProperties = appProperties;
+    public void injectProp(AuthProperties authProperties) {
+        this.authProperties = authProperties;
     }
 
     @Autowired
@@ -101,7 +101,7 @@ public class UserController extends BaseController {
     @WithSpan
     public ResponseEntity<ResultObjectInfo<AuthOptionsDto>> authOptions() {
         return ok(AuthOptionsDto.builder()
-                .passwordLoginAvailable(appProperties.isPasswordLoginEnabled())
+                .passwordLoginAvailable(authProperties.isPasswordLoginEnabled())
                 .build());
     }
 

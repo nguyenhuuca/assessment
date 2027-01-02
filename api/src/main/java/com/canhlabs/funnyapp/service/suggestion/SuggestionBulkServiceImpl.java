@@ -1,7 +1,7 @@
 package com.canhlabs.funnyapp.service.suggestion;
 
+import com.canhlabs.funnyapp.client.VideoImportProperties;
 import com.canhlabs.funnyapp.service.support.BulkResultCollector;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.admin.BulkResultDto;
 import com.canhlabs.funnyapp.dto.suggestion.SuggestionBulkRequest;
 import com.canhlabs.funnyapp.enums.SuggestionRejectReason;
@@ -28,12 +28,12 @@ public class SuggestionBulkServiceImpl implements SuggestionBulkService {
     static final String KEY_NOT_FOUND = VideoSuggestionServiceImpl.KEY_NOT_FOUND;
 
     private VideoSuggestionService suggestionService;
-    private AppProperties appProps;
+    private VideoImportProperties videoImportProps;
 
     @Autowired
-    public void injectDependencies(VideoSuggestionService suggestionService, AppProperties appProps) {
+    public void injectDependencies(VideoSuggestionService suggestionService, VideoImportProperties videoImportProps) {
         this.suggestionService = suggestionService;
-        this.appProps = appProps;
+        this.videoImportProps = videoImportProps;
     }
 
     @Override
@@ -50,7 +50,7 @@ public class SuggestionBulkServiceImpl implements SuggestionBulkService {
 
     private void validateOnce(SuggestionBulkRequest request) {
         if (request.getAction() == SuggestionBulkRequest.Action.APPROVE) {
-            if (!appProps.getVideoImport().isEnabled()) {
+            if (!videoImportProps.isEnabled()) {
                 throw CustomException.of(HttpStatus.SERVICE_UNAVAILABLE, 4100, KEY_IMPORT_DISABLED);
             }
             return;

@@ -2,7 +2,6 @@ package com.canhlabs.funnyapp.service.aichat;
 
 import com.canhlabs.funnyapp.client.OpenAiClient;
 import com.canhlabs.funnyapp.client.OpenAiClient.EmbeddingResult;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.aichat.AiChatRequest;
 import com.canhlabs.funnyapp.entity.VideoSource;
 import com.canhlabs.funnyapp.enums.VideoStatus;
@@ -33,7 +32,7 @@ class AiChatRetrieverTest {
     private final VideoSourceRepository videos = mock(VideoSourceRepository.class);
     private final AiChatRetriever retriever =
             new AiChatRetriever(openAi, embeddings, videos, mock(HlsPlaybackService.class));
-    private final AppProperties.AiChat cfg = new AppProperties().getAiChat();
+    private final AiChatProperties cfg = new AiChatProperties();
 
     private static AiChatRequest request(String message) {
         AiChatRequest r = new AiChatRequest();

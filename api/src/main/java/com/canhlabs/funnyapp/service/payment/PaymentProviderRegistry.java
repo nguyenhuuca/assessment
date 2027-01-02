@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.service.payment;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
@@ -20,14 +19,14 @@ public class PaymentProviderRegistry {
     private final Map<String, PaymentProvider> providers = new LinkedHashMap<>();
     private final PaymentProvider active;
 
-    public PaymentProviderRegistry(List<PaymentProvider> all, AppProperties props) {
+    public PaymentProviderRegistry(List<PaymentProvider> all, PaymentProperties paymentProps) {
         for (PaymentProvider p : all) {
             if (providers.putIfAbsent(p.id(), p) != null) {
                 throw new IllegalStateException("Two payment providers share the id " + p.id());
             }
         }
-        String wanted = props.getPayment().getProvider() == null ? ""
-                : props.getPayment().getProvider().trim().toLowerCase(Locale.ROOT);
+        String wanted = paymentProps.getProvider() == null ? ""
+                : paymentProps.getProvider().trim().toLowerCase(Locale.ROOT);
         this.active = providers.get(wanted);
         if (active == null) {
             throw new IllegalStateException("app.payment.provider=" + wanted + " is not one of " + providers.keySet());

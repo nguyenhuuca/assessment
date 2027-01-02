@@ -1,9 +1,9 @@
 package com.canhlabs.funnyapp.service.ingest;
 
+import com.canhlabs.funnyapp.client.VideoImportProperties;
 import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.client.VideoMetadata;
 import com.canhlabs.funnyapp.client.YtDlpClient;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.admin.CreateVideoImportRequest;
 import com.canhlabs.funnyapp.dto.admin.CreateVideoImportResultDto;
 import com.canhlabs.funnyapp.dto.admin.ImportPreviewDto;
@@ -64,16 +64,16 @@ class VideoImportServiceImplTest {
     @Mock YtDlpClient ytDlpClient;
     @Mock VideoImportWorker worker;
 
-    private AppProperties props;
+    private VideoImportProperties videoImportProps;
     private VideoImportServiceImpl service;
     private final AtomicLong ids = new AtomicLong(100);
 
     @BeforeEach
     void setUp() {
-        props = new AppProperties();
-        props.getVideoImport().setEnabled(true);
+        videoImportProps = new VideoImportProperties();
+        videoImportProps.setEnabled(true);
         service = new VideoImportServiceImpl(jobRepository, videoSourceRepository, new ImportUrlResolver(new ImportUrlValidator(), url -> Optional.empty(), TestCaches.factory()),
-                ytDlpClient, worker, props);
+                ytDlpClient, worker, videoImportProps);
         when(jobRepository.save(any(VideoImportJob.class))).thenAnswer(inv -> {
             VideoImportJob j = inv.getArgument(0);
             j.setId(ids.incrementAndGet());
@@ -105,7 +105,7 @@ class VideoImportServiceImplTest {
 
     @Test
     void create_whenDisabled_rejectsWithImportDisabled() {
-        props.getVideoImport().setEnabled(false);
+        videoImportProps.setEnabled(false);
 
         assertError(() -> service.create(request(null, YT1), 1L), HttpStatus.SERVICE_UNAVAILABLE, "IMPORT_DISABLED");
         verify(jobRepository, never()).save(any());
@@ -145,7 +145,7 @@ class VideoImportServiceImplTest {
                 new ImportUrlResolver(new ImportUrlValidator(),
                         url -> FB_SHARE.equals(url) ? Optional.of(FB_REEL + "/?rdid=x") : Optional.empty(),
                         TestCaches.factory()),
-                ytDlpClient, worker, props);
+                ytDlpClient, worker, videoImportProps);
     }
 
     @Test
@@ -335,7 +335,7 @@ class VideoImportServiceImplTest {
 
     @Test
     void create_moreThanBulkMax_is400() {
-        props.getVideoImport().setBulkMax(2);
+        videoImportProps.setBulkMax(2);
 
         assertError(() -> service.create(request(null, YT1, YT2, "https://youtu.be/zzzzzzzzzzz"), 1L),
                 HttpStatus.BAD_REQUEST, "TOO_MANY_ITEMS");
@@ -344,7 +344,7 @@ class VideoImportServiceImplTest {
 
     @Test
     void create_exactlyBulkMax_isAccepted() {
-        props.getVideoImport().setBulkMax(2);
+        videoImportProps.setBulkMax(2);
 
         assertThat(service.create(request(null, YT1, YT2), 1L).getResults()).hasSize(2);
     }

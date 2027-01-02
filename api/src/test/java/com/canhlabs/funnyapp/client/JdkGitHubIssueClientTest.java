@@ -7,7 +7,6 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.canhlabs.funnyapp.client.GitHubIssueClient.GitHubException;
 import com.canhlabs.funnyapp.client.GitHubIssueClient.IssueState;
-import com.canhlabs.funnyapp.config.AppProperties;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import com.sun.net.httpserver.HttpServer;
@@ -45,14 +44,14 @@ class JdkGitHubIssueClientTest {
     private final AtomicInteger createStatus = new AtomicInteger(201);
     private HttpServer server;
     private URI base;
-    private AppProperties props;
+    private GitHubProperties gitHubProps;
     private ListAppender<ILoggingEvent> logs;
     private Logger logger;
 
     @BeforeEach
     void start() throws IOException {
-        props = new AppProperties();
-        props.getGithub().setToken(TOKEN);
+        gitHubProps = new GitHubProperties();
+        gitHubProps.setToken(TOKEN);
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/repos/nguyenhuuca/assessment/issues", ex -> {
             requests.incrementAndGet();
@@ -129,7 +128,7 @@ class JdkGitHubIssueClientTest {
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .connectTimeout(Duration.ofSeconds(5))
                 .build();
-        return new JdkGitHubIssueClient(http, base, timeout, props, mapper);
+        return new JdkGitHubIssueClient(http, base, timeout, gitHubProps, mapper);
     }
 
     private void assertNoTokenInLogs() {
@@ -157,7 +156,7 @@ class JdkGitHubIssueClientTest {
 
     @Test
     void create_notConfigured_throwsWithoutHttpCall() {
-        props.getGithub().setToken(" ");
+        gitHubProps.setToken(" ");
 
         assertThatThrownBy(() -> client().create("T", "B", List.of()))
                 .isInstanceOfSatisfying(GitHubException.class,
@@ -236,7 +235,7 @@ class JdkGitHubIssueClientTest {
 
     @Test
     void state_notConfigured_isUnknownWithoutHttpCall() {
-        props.getGithub().setToken("");
+        gitHubProps.setToken("");
 
         assertThat(client().state(1)).isEqualTo(IssueState.UNKNOWN);
         assertThat(requests.get()).isZero();

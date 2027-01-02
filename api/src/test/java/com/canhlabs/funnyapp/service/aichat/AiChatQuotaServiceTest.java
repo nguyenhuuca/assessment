@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.service.aichat;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
 import com.canhlabs.funnyapp.entity.AiChatUsage;
 import com.canhlabs.funnyapp.exception.CustomException;
@@ -32,7 +31,7 @@ class AiChatQuotaServiceTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 9);
     private static final LocalDate MONTH = LocalDate.of(2026, 12, 1);
 
-    private AppProperties props;
+    private AiChatProperties aiChatProps;
     private AiChatUsageRepository repo;
     private FeatureFlagService flags;
     private MutableClock clock;
@@ -41,15 +40,15 @@ class AiChatQuotaServiceTest {
 
     @BeforeEach
     void setUp() {
-        props = new AppProperties();
-        props.getAiChat().setEnabled(true);
+        aiChatProps = new AiChatProperties();
+        aiChatProps.setEnabled(true);
         repo = mock(AiChatUsageRepository.class);
         flags = mock(FeatureFlagService.class);
         when(flags.isEnabled(AppConstant.Flags.AI_VIDEO_CHAT, false)).thenReturn(true);
         when(repo.monthCostMicroUsd(MONTH)).thenReturn(0L);
         when(repo.findByUserAndDate(anyLong(), any())).thenReturn(Optional.empty());
         clock = new MutableClock(NOW);
-        service = new AiChatQuotaService(props, repo, flags, clock);
+        service = new AiChatQuotaService(aiChatProps, repo, flags, clock);
     }
 
     private void usage(int messages) {
@@ -84,7 +83,7 @@ class AiChatQuotaServiceTest {
 
     @Test
     void status_killSwitchOff_disabled() {
-        props.getAiChat().setEnabled(false);
+        aiChatProps.setEnabled(false);
         assertThat(service.status(user).enabled()).isFalse();
     }
 
@@ -116,7 +115,7 @@ class AiChatQuotaServiceTest {
 
     @Test
     void checkCanStart_killSwitch_503() {
-        props.getAiChat().setEnabled(false);
+        aiChatProps.setEnabled(false);
         CustomException e = failure();
         assertThat(e.getStatus()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
         assertThat(e.getMessageKey()).isEqualTo("error.aiChat.disabled");
@@ -130,7 +129,7 @@ class AiChatQuotaServiceTest {
 
     @Test
     void checkCanStart_globalStreamsFull_503_andFreesAgain() {
-        props.getAiChat().setMaxStreams(2);
+        aiChatProps.setMaxStreams(2);
         service.tryStartStream();
         service.tryStartStream();
         assertThat(failure().getMessageKey()).isEqualTo("error.aiChat.disabled");
@@ -140,7 +139,7 @@ class AiChatQuotaServiceTest {
 
     @Test
     void tryStartStream_neverExceedsMax_underConcurrentStarts() throws Exception {
-        props.getAiChat().setMaxStreams(5);
+        aiChatProps.setMaxStreams(5);
         for (int i = 0; i < 4; i++) {
             assertThat(service.tryStartStream()).isTrue();
         }
@@ -176,7 +175,7 @@ class AiChatQuotaServiceTest {
 
     @Test
     void streamEnded_neverGoesNegative() {
-        props.getAiChat().setMaxStreams(1);
+        aiChatProps.setMaxStreams(1);
         service.streamEnded();
         service.checkCanStart(user);
         service.tryStartStream();

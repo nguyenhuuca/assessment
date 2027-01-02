@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.service.payment;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.config.JsonMappers;
 import com.canhlabs.funnyapp.enums.TxSource;
 import com.canhlabs.funnyapp.enums.TransferDirection;
@@ -72,7 +71,7 @@ class PaymentReconcileServiceImplTest {
     /** Response body per page number; a missing page answers with an empty last page. */
     private final Map<Integer, String> pages = new ConcurrentHashMap<>();
     private HttpServer server;
-    private AppProperties props;
+    private PaymentProperties paymentProps;
     private boolean flagOn;
     private PaymentIngestionService webhookService;
     private PaymentTransactionRepository txRepo;
@@ -96,20 +95,20 @@ class PaymentReconcileServiceImplTest {
             ex.close();
         });
         server.start();
-        props = new AppProperties();
-        props.getPayment().getSepay().setApiToken(TOKEN);
-        props.getPayment().setBankAccount("1017588888");
+        paymentProps = new PaymentProperties();
+        paymentProps.getSepay().setApiToken(TOKEN);
+        paymentProps.setBankAccount("1017588888");
         flagOn = true;
         webhookService = mock(PaymentIngestionService.class);
         txRepo = mock(PaymentTransactionRepository.class);
         when(txRepo.findStoredTxIds(any(), anyCollection())).thenReturn(Set.of());
-        props.getPayment().getSepay().setApiBaseUrl("http://127.0.0.1:" + server.getAddress().getPort() + "/");
-        SepayTransferFeed feed = new SepayTransferFeed(HttpClient.newHttpClient(), Duration.ZERO, props,
+        paymentProps.getSepay().setApiBaseUrl("http://127.0.0.1:" + server.getAddress().getPort() + "/");
+        SepayTransferFeed feed = new SepayTransferFeed(HttpClient.newHttpClient(), Duration.ZERO, paymentProps,
                 JsonMappers.create());
         PaymentProviderRegistry registry = new PaymentProviderRegistry(
-                List.of(new SepayProvider(props, JsonMappers.create(), feed)), props);
+                List.of(new SepayProvider(paymentProps, JsonMappers.create(), feed)), paymentProps);
         service = new PaymentReconcileServiceImpl(registry, webhookService, txRepo,
-                (flag, def) -> AppConstant.Flags.PAYMENT_RECONCILE.equals(flag) && flagOn, props,
+                (flag, def) -> AppConstant.Flags.PAYMENT_RECONCILE.equals(flag) && flagOn, paymentProps,
                 Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
@@ -199,7 +198,7 @@ class PaymentReconcileServiceImplTest {
 
     @Test
     void blankToken_doesNotCallSepay() {
-        props.getPayment().getSepay().setApiToken(" ");
+        paymentProps.getSepay().setApiToken(" ");
 
         assertThat(service.reconcile()).isZero();
 
@@ -358,13 +357,13 @@ class PaymentReconcileServiceImplTest {
 
     @Test
     void checkCode_failures_throwWithConfiguredFlag() {
-        props.getPayment().getSepay().setApiToken("");
+        paymentProps.getSepay().setApiToken("");
         assertThatThrownBy(() -> service.checkCode("sepay", "FMAKN7GW7U", NOW))
                 .isInstanceOfSatisfying(ProviderApiException.class,
                         e -> assertThat(e.isConfigured()).isFalse());
         assertThat(requests.get()).isZero();
 
-        props.getPayment().getSepay().setApiToken(TOKEN);
+        paymentProps.getSepay().setApiToken(TOKEN);
         status.set(401);
         pages.put(1, "{\"status\":\"error\",\"error_code\":\"unauthorized\"}");
         assertThatThrownBy(() -> service.checkCode("sepay", "FMAKN7GW7U", NOW))
@@ -383,9 +382,9 @@ class PaymentReconcileServiceImplTest {
     @Test
     void publicConstructor_usesSystemClock() {
         PaymentReconcileServiceImpl s = new PaymentReconcileServiceImpl(
-                new PaymentProviderRegistry(List.of(new SepayProvider(props, JsonMappers.create(),
-                        new SepayTransferFeed(props, JsonMappers.create()))), props),
-                webhookService, txRepo, (flag, def) -> false, props);
+                new PaymentProviderRegistry(List.of(new SepayProvider(paymentProps, JsonMappers.create(),
+                        new SepayTransferFeed(paymentProps, JsonMappers.create()))), paymentProps),
+                webhookService, txRepo, (flag, def) -> false, paymentProps);
         assertThat(s.reconcile()).isZero();
     }
 }

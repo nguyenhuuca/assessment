@@ -1,11 +1,11 @@
 package com.canhlabs.funnyapp.service.suggestion;
 
+import com.canhlabs.funnyapp.client.VideoImportProperties;
 import com.canhlabs.funnyapp.service.ingest.ImportUrlResolver;
 import com.canhlabs.funnyapp.service.ingest.VideoImportServiceImpl;
 import com.canhlabs.funnyapp.service.ingest.VideoImportWorker;
 import com.canhlabs.funnyapp.cache.TestCaches;
 import com.canhlabs.funnyapp.utils.RedirectProbe;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.admin.CreateVideoImportResultDto;
 import com.canhlabs.funnyapp.dto.suggestion.SuggestionDto;
 import com.canhlabs.funnyapp.entity.User;
@@ -77,15 +77,17 @@ class VideoSuggestionServiceImplTest {
     @Mock ApplicationEventPublisher eventPublisher;
     @Mock PlatformTransactionManager transactionManager;
 
-    private AppProperties props;
+    private VideoImportProperties videoImportProps;
+    private VideoSuggestionProperties videoSuggestionProps;
     private VideoSuggestionServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        props = new AppProperties();
-        props.getVideoImport().setEnabled(true);
+        videoImportProps = new VideoImportProperties();
+        videoSuggestionProps = new VideoSuggestionProperties();
+        videoImportProps.setEnabled(true);
         service = new VideoSuggestionServiceImpl(repository, jobRepository, importService, importWorker,
-                new ImportUrlResolver(new ImportUrlValidator(), url -> Optional.empty(), TestCaches.factory()), userRepo, props, eventPublisher, transactionManager);
+                new ImportUrlResolver(new ImportUrlValidator(), url -> Optional.empty(), TestCaches.factory()), userRepo, videoImportProps, videoSuggestionProps, eventPublisher, transactionManager);
         when(repository.saveAndFlush(any(VideoSuggestion.class))).thenAnswer(inv -> {
             VideoSuggestion s = inv.getArgument(0);
             s.setId(55L);
@@ -96,7 +98,7 @@ class VideoSuggestionServiceImplTest {
 
     private VideoSuggestionServiceImpl serviceWithProbe(RedirectProbe probe) {
         return new VideoSuggestionServiceImpl(repository, jobRepository, importService, importWorker,
-                new ImportUrlResolver(new ImportUrlValidator(), probe, TestCaches.factory()), userRepo, props, eventPublisher, transactionManager);
+                new ImportUrlResolver(new ImportUrlValidator(), probe, TestCaches.factory()), userRepo, videoImportProps, videoSuggestionProps, eventPublisher, transactionManager);
     }
 
     private static VideoSuggestion pending(long id) {
@@ -230,7 +232,7 @@ class VideoSuggestionServiceImplTest {
 
     @Test
     void submit_limitIsConfigurable() {
-        props.getVideoSuggestion().setDailyLimit(2);
+        videoSuggestionProps.setDailyLimit(2);
         when(repository.countByUserIdAndCreatedAtAfter(eq(USER), any(Instant.class))).thenReturn(2L);
 
         assertError(() -> service.submit(USER, YT, null, null), HttpStatus.TOO_MANY_REQUESTS, "error.suggestion.dailyLimit");
@@ -476,7 +478,7 @@ class VideoSuggestionServiceImplTest {
 
     @Test
     void approve_importDisabled_503_beforeTouchingTheRow() {
-        props.getVideoImport().setEnabled(false);
+        videoImportProps.setEnabled(false);
 
         assertError(() -> service.approve(5L, null, ADMIN), HttpStatus.SERVICE_UNAVAILABLE, "error.import.disabled");
         verifyNoInteractions(repository);

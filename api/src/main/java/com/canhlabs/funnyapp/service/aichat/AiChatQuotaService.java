@@ -1,6 +1,5 @@
 package com.canhlabs.funnyapp.service.aichat;
 
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
 import com.canhlabs.funnyapp.entity.AiChatUsage;
 import com.canhlabs.funnyapp.exception.CustomException;
@@ -33,7 +32,7 @@ public class AiChatQuotaService {
     private static final long COST_CACHE_TTL_MS = 60_000L;
     private static final long MICRO_USD_PER_USD = 1_000_000L;
 
-    private final AppProperties props;
+    private final AiChatProperties aiChatProps;
     private final AiChatUsageRepository usageRepo;
     private final FeatureFlagService featureFlagService;
     private final Clock clock;
@@ -45,14 +44,14 @@ public class AiChatQuotaService {
     private volatile LocalDate cachedMonthStart;
 
     @Autowired
-    public AiChatQuotaService(AppProperties props, AiChatUsageRepository usageRepo,
+    public AiChatQuotaService(AiChatProperties aiChatProps, AiChatUsageRepository usageRepo,
                               FeatureFlagService featureFlagService) {
-        this(props, usageRepo, featureFlagService, Clock.systemUTC());
+        this(aiChatProps, usageRepo, featureFlagService, Clock.systemUTC());
     }
 
-    AiChatQuotaService(AppProperties props, AiChatUsageRepository usageRepo,
+    AiChatQuotaService(AiChatProperties aiChatProps, AiChatUsageRepository usageRepo,
                        FeatureFlagService featureFlagService, Clock clock) {
-        this.props = props;
+        this.aiChatProps = aiChatProps;
         this.usageRepo = usageRepo;
         this.featureFlagService = featureFlagService;
         this.clock = clock;
@@ -69,7 +68,7 @@ public class AiChatQuotaService {
     /** Quota numbers without the feature flag, so a streaming thread (no request identity) can call it. */
     @Transactional(readOnly = true)
     public QuotaStatus snapshot(UserDetailDto user) {
-        AppProperties.AiChat cfg = props.getAiChat();
+        AiChatProperties cfg = aiChatProps;
         int limit = cfg.getDailyLimit();
         int used = usedToday(user.getId());
         boolean enabled = cfg.isEnabled() && !capReached();
@@ -79,7 +78,7 @@ public class AiChatQuotaService {
     /** Pre-stream checks in the spec order: flag, kill switch / cap / streams, busy, daily quota. */
     @Transactional(readOnly = true)
     public void checkCanStart(UserDetailDto user) {
-        AppProperties.AiChat cfg = props.getAiChat();
+        AiChatProperties cfg = aiChatProps;
         if (!featureFlagService.isEnabled(AppConstant.Flags.AI_VIDEO_CHAT, false)) {
             throw CustomException.of(HttpStatus.FORBIDDEN, 403, "error.aiChat.notEnabled");
         }
@@ -109,7 +108,7 @@ public class AiChatQuotaService {
      * checkCanStart only reads the count for the early 503, so concurrent starts are capped here.
      */
     public boolean tryStartStream() {
-        int max = props.getAiChat().getMaxStreams();
+        int max = aiChatProps.getMaxStreams();
         if (activeStreams.incrementAndGet() > max) {
             activeStreams.decrementAndGet();
             return false;
@@ -132,19 +131,19 @@ public class AiChatQuotaService {
     /** Adds the embedding tokens of one chat message to the user's day row, priced at the embedding rate. */
     @Transactional
     public void recordEmbedding(Long userId, long tokens) {
-        long cost = Math.round(tokens * props.getAiChat().getPrice().getEmbedding());
+        long cost = Math.round(tokens * aiChatProps.getPrice().getEmbedding());
         usageRepo.increment(userId, today(), 0, tokens, 0, cost);
         refreshMonthCost();
     }
 
     /** Micro-USD of one chat call; the price is USD per 1M tokens, which equals micro-USD per token. */
     long costMicroUsd(long inTokens, long outTokens) {
-        AppProperties.AiChat.Price price = props.getAiChat().getPrice();
+        AiChatProperties.Price price = aiChatProps.getPrice();
         return Math.round(inTokens * price.getChatInput() + outTokens * price.getChatOutput());
     }
 
     private boolean capReached() {
-        return monthCostMicroUsd() >= props.getAiChat().getMonthlyBudgetUsd() * MICRO_USD_PER_USD;
+        return monthCostMicroUsd() >= aiChatProps.getMonthlyBudgetUsd() * MICRO_USD_PER_USD;
     }
 
     private long monthCostMicroUsd() {

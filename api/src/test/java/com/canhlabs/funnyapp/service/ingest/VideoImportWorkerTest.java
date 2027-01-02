@@ -1,9 +1,9 @@
 package com.canhlabs.funnyapp.service.ingest;
 
+import com.canhlabs.funnyapp.client.VideoImportProperties;
 import com.canhlabs.funnyapp.client.CancelToken;
 import com.canhlabs.funnyapp.client.VideoMetadata;
 import com.canhlabs.funnyapp.client.YtDlpClient;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.entity.VideoImportJob;
 import com.canhlabs.funnyapp.enums.ImportPlatform;
 import com.canhlabs.funnyapp.enums.ImportStatus;
@@ -55,16 +55,16 @@ class VideoImportWorkerTest {
     @Mock YtDlpClient ytDlp;
     @Mock DriveUploader uploader;
 
-    private AppProperties props;
+    private VideoImportProperties videoImportProps;
     private VideoImportJob job;
     private VideoImportWorker worker;
 
     @BeforeEach
     void setUp() {
-        props = new AppProperties();
-        props.getVideoImport().setEnabled(true);
-        props.getVideoImport().setWorkDir(tmp.toString());
-        props.getVideoImport().setMinFreeDiskBytes(0);
+        videoImportProps = new VideoImportProperties();
+        videoImportProps.setEnabled(true);
+        videoImportProps.setWorkDir(tmp.toString());
+        videoImportProps.setMinFreeDiskBytes(0);
         job = VideoImportJob.builder().id(ID).sourceUrl(URL).normalizedUrl(URL).platform(ImportPlatform.YOUTUBE)
                 .status(ImportStatus.DOWNLOADING).attempts(1).build();
         when(repo.findById(ID)).thenReturn(Optional.of(job));
@@ -74,7 +74,7 @@ class VideoImportWorkerTest {
     }
 
     private VideoImportWorker newWorker() {
-        VideoImportWorker w = new VideoImportWorker(props, repo, ytDlp, uploader, new ImportUrlValidator(), Runnable::run);
+        VideoImportWorker w = new VideoImportWorker(videoImportProps, repo, ytDlp, uploader, new ImportUrlValidator(), Runnable::run);
         w.markReady();
         return w;
     }
@@ -205,7 +205,7 @@ class VideoImportWorkerTest {
 
     @Test
     void lowDisk_failsBeforeDownloading() {
-        props.getVideoImport().setMinFreeDiskBytes(Long.MAX_VALUE);
+        videoImportProps.setMinFreeDiskBytes(Long.MAX_VALUE);
 
         worker.runJob(ID, new CancelToken());
 
@@ -373,7 +373,7 @@ class VideoImportWorkerTest {
 
     @Test
     void drain_featureDisabled_isNoOp() {
-        props.getVideoImport().setEnabled(false);
+        videoImportProps.setEnabled(false);
 
         worker.drain();
         worker.poll();
@@ -384,7 +384,7 @@ class VideoImportWorkerTest {
 
     @Test
     void drain_beforeStartupRecovery_isNoOp() {
-        VideoImportWorker notReady = new VideoImportWorker(props, repo, ytDlp, uploader, new ImportUrlValidator(), Runnable::run);
+        VideoImportWorker notReady = new VideoImportWorker(videoImportProps, repo, ytDlp, uploader, new ImportUrlValidator(), Runnable::run);
 
         notReady.poll();
         notReady.wakeUp();
@@ -404,9 +404,9 @@ class VideoImportWorkerTest {
 
     @Test
     void drain_respectsMaxConcurrent() {
-        props.getVideoImport().setMaxConcurrent(1);
+        videoImportProps.setMaxConcurrent(1);
         java.util.List<Runnable> queued = new java.util.ArrayList<>();
-        VideoImportWorker w = new VideoImportWorker(props, repo, ytDlp, uploader, new ImportUrlValidator(), queued::add);
+        VideoImportWorker w = new VideoImportWorker(videoImportProps, repo, ytDlp, uploader, new ImportUrlValidator(), queued::add);
         w.markReady();
         when(repo.claimNextDue()).thenReturn(Optional.of(ID), Optional.of(8L), Optional.empty());
 
@@ -418,7 +418,7 @@ class VideoImportWorkerTest {
 
     @Test
     void drain_rejectedExecutor_failsTheClaimedJob() {
-        VideoImportWorker w = new VideoImportWorker(props, repo, ytDlp, uploader, new ImportUrlValidator(), r -> {
+        VideoImportWorker w = new VideoImportWorker(videoImportProps, repo, ytDlp, uploader, new ImportUrlValidator(), r -> {
             throw new RejectedExecutionException("shutdown");
         });
         w.markReady();
@@ -445,7 +445,7 @@ class VideoImportWorkerTest {
         downloadCreatesFile();
         when(uploader.upload(any(), anyString(), anyString(), any(), any())).thenReturn("d");
         when(repo.claimNextDue()).thenReturn(Optional.of(ID), Optional.empty());
-        VideoImportWorker w = new VideoImportWorker(props, repo, ytDlp, uploader, new ImportUrlValidator());
+        VideoImportWorker w = new VideoImportWorker(videoImportProps, repo, ytDlp, uploader, new ImportUrlValidator());
         w.markReady();
 
         w.drain();
@@ -464,7 +464,7 @@ class VideoImportWorkerTest {
         when(repo.resetInterrupted()).thenReturn(2);
         when(ytDlp.version()).thenReturn(Optional.of("2026.10.01"));
         when(repo.claimNextDue()).thenReturn(Optional.empty());
-        VideoImportWorker fresh = new VideoImportWorker(props, repo, ytDlp, uploader, new ImportUrlValidator(), Runnable::run);
+        VideoImportWorker fresh = new VideoImportWorker(videoImportProps, repo, ytDlp, uploader, new ImportUrlValidator(), Runnable::run);
 
         fresh.onApplicationReady();
 
@@ -479,7 +479,7 @@ class VideoImportWorkerTest {
     void onApplicationReady_missingYtDlp_stillRecovers() {
         when(ytDlp.version()).thenReturn(Optional.empty());
         when(repo.claimNextDue()).thenReturn(Optional.empty());
-        VideoImportWorker fresh = new VideoImportWorker(props, repo, ytDlp, uploader, new ImportUrlValidator(), Runnable::run);
+        VideoImportWorker fresh = new VideoImportWorker(videoImportProps, repo, ytDlp, uploader, new ImportUrlValidator(), Runnable::run);
 
         fresh.onApplicationReady();
 
@@ -490,15 +490,15 @@ class VideoImportWorkerTest {
     void onApplicationReady_recoveryFailure_doesNotPreventStartup() {
         when(repo.resetInterrupted()).thenThrow(new IllegalStateException("db down"));
         when(ytDlp.version()).thenReturn(Optional.empty());
-        VideoImportWorker fresh = new VideoImportWorker(props, repo, ytDlp, uploader, new ImportUrlValidator(), Runnable::run);
+        VideoImportWorker fresh = new VideoImportWorker(videoImportProps, repo, ytDlp, uploader, new ImportUrlValidator(), Runnable::run);
 
         fresh.onApplicationReady();
     }
 
     @Test
     void onApplicationReady_featureDisabled_doesNothing() {
-        props.getVideoImport().setEnabled(false);
-        VideoImportWorker fresh = new VideoImportWorker(props, repo, ytDlp, uploader, new ImportUrlValidator(), Runnable::run);
+        videoImportProps.setEnabled(false);
+        VideoImportWorker fresh = new VideoImportWorker(videoImportProps, repo, ytDlp, uploader, new ImportUrlValidator(), Runnable::run);
 
         fresh.onApplicationReady();
 

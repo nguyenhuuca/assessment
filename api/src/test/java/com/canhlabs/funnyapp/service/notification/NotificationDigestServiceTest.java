@@ -48,15 +48,17 @@ class NotificationDigestServiceTest {
     @Mock EmailLocaleResolver localeResolver;
 
     AppProperties props;
+    EmailSettingProperties emailSettingProps;
     NotificationDigestService service;
 
     @BeforeEach
     void setUp() {
         props = new AppProperties();
+        emailSettingProps = new EmailSettingProperties();
         props.setDomain("https://app.example.com");
-        props.getEmailSetting().setMaxDailyEmails(200);
+        emailSettingProps.setMaxDailyEmails(200);
         lenient().when(localeResolver.forUser(anyLong())).thenReturn(I18nConfig.VI);
-        service = new NotificationDigestService(notificationRepository, userRepo, mailService, emailLimiter, props,
+        service = new NotificationDigestService(notificationRepository, userRepo, mailService, emailLimiter, props, emailSettingProps,
                 localeResolver, new I18nConfig().messageSource());
     }
 
@@ -310,7 +312,7 @@ class NotificationDigestServiceTest {
 
     @Test
     void sendDigests_zeroConfiguredBudget_sendsNothing() {
-        props.getEmailSetting().setMaxDailyEmails(0);
+        emailSettingProps.setMaxDailyEmails(0);
         when(notificationRepository.findUserIdsForDigest()).thenReturn(List.of(1L));
         when(emailLimiter.getDailyCount(any(LocalDate.class))).thenReturn(0);
 

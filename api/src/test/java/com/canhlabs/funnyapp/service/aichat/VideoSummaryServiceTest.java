@@ -39,13 +39,14 @@ class VideoSummaryServiceTest {
     OpenAiClient openAi = mock(OpenAiClient.class);
     HttpClient http = mock(HttpClient.class);
     AppProperties props = new AppProperties();
+    AiChatProperties aiChatProps = new AiChatProperties();
     VideoSummaryService service;
 
     @BeforeEach
     void setUp() {
         props.setGptKey("sk-test");
         props.setImageUrl("https://images.example.com");
-        service = new VideoSummaryService(summaries, usage, openAi, props, http);
+        service = new VideoSummaryService(summaries, usage, openAi, props, aiChatProps, http);
     }
 
     private record Missing(Long videoId, String title, String thumbnailPath)
@@ -120,9 +121,9 @@ class VideoSummaryServiceTest {
 
     @Test
     void syncMissing_disabledOrNoKey_doesNothing() {
-        props.getAiChat().setSummaryEnabled(false);
+        aiChatProps.setSummaryEnabled(false);
         assertThat(service.syncMissing(50, () -> { })).isEqualTo(new VideoSummaryService.SyncResult(0, 0));
-        props.getAiChat().setSummaryEnabled(true);
+        aiChatProps.setSummaryEnabled(true);
         props.setGptKey(" ");
         assertThat(service.syncMissing(50, () -> { })).isEqualTo(new VideoSummaryService.SyncResult(0, 0));
 

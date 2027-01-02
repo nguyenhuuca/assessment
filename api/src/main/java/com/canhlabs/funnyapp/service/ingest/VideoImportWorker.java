@@ -1,9 +1,9 @@
 package com.canhlabs.funnyapp.service.ingest;
 
+import com.canhlabs.funnyapp.client.VideoImportProperties;
 import com.canhlabs.funnyapp.client.CancelToken;
 import com.canhlabs.funnyapp.client.VideoMetadata;
 import com.canhlabs.funnyapp.client.YtDlpClient;
-import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.entity.VideoImportJob;
 import com.canhlabs.funnyapp.enums.ImportStatus;
 import com.canhlabs.funnyapp.exception.ImportErrorCode;
@@ -46,7 +46,7 @@ public class VideoImportWorker {
     private static final long PROGRESS_INTERVAL_NANOS = 2_000_000_000L;
     private static final int MAX_ERROR_MESSAGE = 500;
 
-    private final AppProperties props;
+    private final VideoImportProperties videoImportProps;
     private final VideoImportJobRepository jobRepository;
     private final YtDlpClient ytDlpClient;
     private final DriveUploader driveUploader;
@@ -59,20 +59,20 @@ public class VideoImportWorker {
     private long progressIntervalNanos = PROGRESS_INTERVAL_NANOS;
 
     @Autowired
-    public VideoImportWorker(AppProperties props, VideoImportJobRepository jobRepository, YtDlpClient ytDlpClient,
+    public VideoImportWorker(VideoImportProperties videoImportProps, VideoImportJobRepository jobRepository, YtDlpClient ytDlpClient,
                              DriveUploader driveUploader, ImportUrlValidator urlValidator) {
-        this(props, jobRepository, ytDlpClient, driveUploader, urlValidator, Executors.newVirtualThreadPerTaskExecutor());
+        this(videoImportProps, jobRepository, ytDlpClient, driveUploader, urlValidator, Executors.newVirtualThreadPerTaskExecutor());
     }
 
-    VideoImportWorker(AppProperties props, VideoImportJobRepository jobRepository, YtDlpClient ytDlpClient,
+    VideoImportWorker(VideoImportProperties videoImportProps, VideoImportJobRepository jobRepository, YtDlpClient ytDlpClient,
                       DriveUploader driveUploader, ImportUrlValidator urlValidator, Executor executor) {
-        this.props = props;
+        this.videoImportProps = videoImportProps;
         this.jobRepository = jobRepository;
         this.ytDlpClient = ytDlpClient;
         this.driveUploader = driveUploader;
         this.urlValidator = urlValidator;
         this.executor = executor;
-        this.permits = new Semaphore(Math.max(1, props.getVideoImport().getMaxConcurrent()));
+        this.permits = new Semaphore(Math.max(1, videoImportProps.getMaxConcurrent()));
     }
 
     void markReady() {
@@ -171,7 +171,7 @@ public class VideoImportWorker {
     }
 
     private boolean enabled() {
-        return props.getVideoImport().isEnabled();
+        return videoImportProps.isEnabled();
     }
 
     // ── one job ───────────────────────────────────────────────────────────────
@@ -259,7 +259,7 @@ public class VideoImportWorker {
         Path dir = workDir();
         try {
             Files.createDirectories(dir);
-            if (Files.getFileStore(dir).getUsableSpace() < props.getVideoImport().getMinFreeDiskBytes()) {
+            if (Files.getFileStore(dir).getUsableSpace() < videoImportProps.getMinFreeDiskBytes()) {
                 throw new ImportException(ImportErrorCode.DISK_LOW);
             }
         } catch (IOException e) {
@@ -339,7 +339,7 @@ public class VideoImportWorker {
     // ── work dir ──────────────────────────────────────────────────────────────
 
     private Path workDir() {
-        return Path.of(props.getVideoImport().getWorkDir());
+        return Path.of(videoImportProps.getWorkDir());
     }
 
     /** At startup nothing is running, so numeric job directories left by a crash can go. */
