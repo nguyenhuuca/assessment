@@ -3404,12 +3404,19 @@ input[aria-busy="true"] { cursor: progress; opacity: .5; }
 [data-theme="light"] .aichat-panel { box-shadow: -8px 0 32px rgba(25, 28, 29, 0.14); }
 .aichat-list {
   flex: 1;
+  /* without it the flex item grows with long answers instead of scrolling */
+  min-height: 0;
   overflow-y: auto;
   padding: 8px 20px 12px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  /* the global rule hides scrollbars; long answers need a visible one here */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
 }
+.aichat-list::-webkit-scrollbar { width: 6px; }
+.aichat-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 .aichat-starters { display: flex; flex-direction: column; gap: 8px; margin: auto 0; align-items: center; }
 .aichat-starter {
   background: var(--bg-card);
