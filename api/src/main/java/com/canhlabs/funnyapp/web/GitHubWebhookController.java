@@ -1,6 +1,6 @@
 package com.canhlabs.funnyapp.web;
 
-import com.canhlabs.funnyapp.service.GitHubWebhookService;
+import com.canhlabs.funnyapp.service.report.GitHubWebhookService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;

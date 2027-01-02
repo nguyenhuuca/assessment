@@ -1,7 +1,7 @@
 package com.canhlabs.funnyapp.web;
 
 import com.canhlabs.funnyapp.aop.AuditLog;
-import com.canhlabs.funnyapp.service.ShareService;
+import com.canhlabs.funnyapp.service.video.ShareService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import com.canhlabs.funnyapp.dto.webapi.ResultListInfo;
 import com.canhlabs.funnyapp.dto.webapi.ResultObjectInfo;

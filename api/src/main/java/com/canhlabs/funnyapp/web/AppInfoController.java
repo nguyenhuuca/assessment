@@ -2,7 +2,7 @@ package com.canhlabs.funnyapp.web;
 
 import com.canhlabs.funnyapp.dto.webapi.ResultObjectInfo;
 import com.canhlabs.funnyapp.enums.ResultStatus;
-import com.canhlabs.funnyapp.service.FeatureFlagService;
+import com.canhlabs.funnyapp.service.user.FeatureFlagService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;

@@ -5,11 +5,11 @@ import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.cache.CacheStat;
 import com.canhlabs.funnyapp.entity.VideoSource;
 import com.canhlabs.funnyapp.repo.VideoSourceRepository;
-import com.canhlabs.funnyapp.service.FfmpegService;
-import com.canhlabs.funnyapp.service.StreamVideoService;
-import com.canhlabs.funnyapp.service.VideoAccessService;
-import com.canhlabs.funnyapp.service.VideoStorageService;
-import com.canhlabs.funnyapp.service.YouTubeVideoService;
+import com.canhlabs.funnyapp.service.ingest.FfmpegService;
+import com.canhlabs.funnyapp.service.video.StreamVideoService;
+import com.canhlabs.funnyapp.service.support.VideoAccessService;
+import com.canhlabs.funnyapp.service.ingest.VideoStorageService;
+import com.canhlabs.funnyapp.service.ingest.YouTubeVideoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -53,8 +53,8 @@ class AppSchedulerTest {
     @Mock YouTubeVideoService youTubeVideoService;
     @Mock com.canhlabs.funnyapp.service.notification.NotificationDigestService notificationDigestService;
 
-    @Mock com.canhlabs.funnyapp.service.PaymentOrderService paymentOrderService;
-    @Mock com.canhlabs.funnyapp.service.PaymentReconcileService paymentReconcileService;
+    @Mock com.canhlabs.funnyapp.service.payment.PaymentOrderService paymentOrderService;
+    @Mock com.canhlabs.funnyapp.service.payment.PaymentReconcileService paymentReconcileService;
 
     @Mock com.canhlabs.funnyapp.service.aichat.VideoEmbeddingService videoEmbeddingService;
 

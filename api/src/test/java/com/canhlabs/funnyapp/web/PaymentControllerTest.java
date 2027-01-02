@@ -14,7 +14,7 @@ import com.canhlabs.funnyapp.exception.CustomException;
 import com.canhlabs.funnyapp.exception.UnauthorizedException;
 import com.canhlabs.funnyapp.filter.JWTAuthenticationFilter;
 import com.canhlabs.funnyapp.filter.JwtProvider;
-import com.canhlabs.funnyapp.service.PaymentOrderService;
+import com.canhlabs.funnyapp.service.payment.PaymentOrderService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

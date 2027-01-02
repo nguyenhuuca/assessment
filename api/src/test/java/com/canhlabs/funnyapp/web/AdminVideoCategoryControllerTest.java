@@ -3,7 +3,7 @@ package com.canhlabs.funnyapp.web;
 import com.canhlabs.funnyapp.dto.category.VideoCategoryDto;
 import com.canhlabs.funnyapp.dto.category.VideoCategoryRequest;
 import com.canhlabs.funnyapp.enums.ResultStatus;
-import com.canhlabs.funnyapp.service.VideoCategoryService;
+import com.canhlabs.funnyapp.service.video.VideoCategoryService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

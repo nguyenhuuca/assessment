@@ -10,7 +10,7 @@ import com.canhlabs.funnyapp.dto.webapi.ResultListInfo;
 import com.canhlabs.funnyapp.dto.webapi.ResultObjectInfo;
 import com.canhlabs.funnyapp.enums.Permission;
 import com.canhlabs.funnyapp.enums.ResultStatus;
-import com.canhlabs.funnyapp.service.ScheduledJobService;
+import com.canhlabs.funnyapp.service.job.ScheduledJobService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

@@ -10,7 +10,7 @@ import com.canhlabs.funnyapp.dto.user.UserDetailDto;
 import com.canhlabs.funnyapp.dto.webapi.ResultListInfo;
 import com.canhlabs.funnyapp.dto.webapi.ResultObjectInfo;
 import com.canhlabs.funnyapp.enums.ResultStatus;
-import com.canhlabs.funnyapp.service.PaymentOrderService;
+import com.canhlabs.funnyapp.service.payment.PaymentOrderService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import com.canhlabs.funnyapp.utils.AppUtils;
 import io.swagger.v3.oas.annotations.Operation;

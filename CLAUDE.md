@@ -76,7 +76,7 @@ cp api/.env.example api/.env
 
 **Error handling:** `@ControllerAdvice` + custom exceptions extending `Error`
 
-**Services:** Interface in `service/`, impl in `service/impl/`
+**Services:** `service/<feature>/` holds the interface and its `Impl`
 
 **Validation:** Use `Contract` and `ContractDSL`:
 ```java

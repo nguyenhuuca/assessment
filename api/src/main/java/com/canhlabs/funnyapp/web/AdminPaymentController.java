@@ -18,7 +18,7 @@ import com.canhlabs.funnyapp.enums.PaymentOrderStatus;
 import com.canhlabs.funnyapp.enums.PaymentType;
 import com.canhlabs.funnyapp.enums.Permission;
 import com.canhlabs.funnyapp.enums.ResultStatus;
-import com.canhlabs.funnyapp.service.AdminPaymentService;
+import com.canhlabs.funnyapp.service.payment.AdminPaymentService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;

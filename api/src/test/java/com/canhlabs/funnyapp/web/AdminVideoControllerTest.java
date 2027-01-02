@@ -8,7 +8,7 @@ import com.canhlabs.funnyapp.dto.webapi.ResultObjectInfo;
 import com.canhlabs.funnyapp.enums.ResultStatus;
 import com.canhlabs.funnyapp.enums.VideoStatus;
 import com.canhlabs.funnyapp.enums.VideoVisibility;
-import com.canhlabs.funnyapp.service.AdminVideoService;
+import com.canhlabs.funnyapp.service.admin.AdminVideoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;

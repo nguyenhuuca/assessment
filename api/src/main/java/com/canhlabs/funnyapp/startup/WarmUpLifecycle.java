@@ -2,11 +2,11 @@ package com.canhlabs.funnyapp.startup;
 
 import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.video.VideoDto;
-import com.canhlabs.funnyapp.service.HlsPlaybackService;
-import com.canhlabs.funnyapp.service.PaymentOrderService;
-import com.canhlabs.funnyapp.service.StreamVideoService;
-import com.canhlabs.funnyapp.service.VideoCollectionService;
-import com.canhlabs.funnyapp.service.VideoReactionService;
+import com.canhlabs.funnyapp.service.video.HlsPlaybackService;
+import com.canhlabs.funnyapp.service.payment.PaymentOrderService;
+import com.canhlabs.funnyapp.service.video.StreamVideoService;
+import com.canhlabs.funnyapp.service.collection.VideoCollectionService;
+import com.canhlabs.funnyapp.service.video.VideoReactionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;

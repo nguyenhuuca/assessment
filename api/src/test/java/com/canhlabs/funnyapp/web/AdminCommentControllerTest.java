@@ -5,7 +5,7 @@ import com.canhlabs.funnyapp.dto.admin.ModerateCommentRequest;
 import com.canhlabs.funnyapp.dto.webapi.ResultObjectInfo;
 import com.canhlabs.funnyapp.enums.CommentModerationAction;
 import com.canhlabs.funnyapp.enums.CommentStatus;
-import com.canhlabs.funnyapp.service.AdminCommentService;
+import com.canhlabs.funnyapp.service.admin.AdminCommentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;

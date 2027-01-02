@@ -2,8 +2,8 @@ package com.canhlabs.funnyapp.web;
 
 import com.canhlabs.funnyapp.aop.LoadTestBypass;
 import com.canhlabs.funnyapp.dto.user.UserDetailDto;
-import com.canhlabs.funnyapp.service.VideoViewService;
-import com.canhlabs.funnyapp.service.WatchHistoryService;
+import com.canhlabs.funnyapp.service.video.VideoViewService;
+import com.canhlabs.funnyapp.service.video.WatchHistoryService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import com.canhlabs.funnyapp.utils.AppUtils;
 import io.swagger.v3.oas.annotations.Operation;

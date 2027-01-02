@@ -1,6 +1,6 @@
 package com.canhlabs.funnyapp.web;
 
-import com.canhlabs.funnyapp.service.YouTubeVideoService;
+import com.canhlabs.funnyapp.service.ingest.YouTubeVideoService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import com.canhlabs.funnyapp.dto.webapi.ResultListInfo;
 import com.canhlabs.funnyapp.dto.video.VideoDto;
@@ -18,7 +18,7 @@ import java.util.List;
 @RestController
 public class YoutubeController {
 
-    private final com.canhlabs.funnyapp.service.YouTubeVideoService youTubeVideoService;
+    private final com.canhlabs.funnyapp.service.ingest.YouTubeVideoService youTubeVideoService;
 
     public YoutubeController(YouTubeVideoService youTubeVideoService) {
         this.youTubeVideoService = youTubeVideoService;

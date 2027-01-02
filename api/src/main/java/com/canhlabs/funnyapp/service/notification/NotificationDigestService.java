@@ -8,8 +8,6 @@ import com.canhlabs.funnyapp.enums.NotificationType;
 import com.canhlabs.funnyapp.enums.UserStatus;
 import com.canhlabs.funnyapp.repo.NotificationRepository;
 import com.canhlabs.funnyapp.repo.UserRepo;
-import com.canhlabs.funnyapp.service.EmailLocaleResolver;
-import com.canhlabs.funnyapp.service.MailService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;

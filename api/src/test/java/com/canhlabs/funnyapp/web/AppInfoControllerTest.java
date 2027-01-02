@@ -1,6 +1,6 @@
 package com.canhlabs.funnyapp.web;
 
-import com.canhlabs.funnyapp.service.FeatureFlagService;
+import com.canhlabs.funnyapp.service.user.FeatureFlagService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import org.junit.jupiter.api.Test;
 

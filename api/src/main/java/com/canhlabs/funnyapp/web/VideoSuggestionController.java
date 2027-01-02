@@ -10,7 +10,7 @@ import com.canhlabs.funnyapp.dto.webapi.ResultObjectInfo;
 import com.canhlabs.funnyapp.enums.ResultStatus;
 import com.canhlabs.funnyapp.enums.SuggestionFilter;
 import com.canhlabs.funnyapp.exception.CustomException;
-import com.canhlabs.funnyapp.service.VideoSuggestionService;
+import com.canhlabs.funnyapp.service.suggestion.VideoSuggestionService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import com.canhlabs.funnyapp.utils.AppUtils;
 import jakarta.validation.Valid;

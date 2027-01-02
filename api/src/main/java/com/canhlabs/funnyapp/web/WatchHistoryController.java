@@ -9,7 +9,7 @@ import com.canhlabs.funnyapp.dto.webapi.ResultListInfo;
 import com.canhlabs.funnyapp.dto.webapi.ResultObjectInfo;
 import com.canhlabs.funnyapp.enums.ResultStatus;
 import com.canhlabs.funnyapp.exception.CustomException;
-import com.canhlabs.funnyapp.service.WatchHistoryService;
+import com.canhlabs.funnyapp.service.video.WatchHistoryService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import com.canhlabs.funnyapp.utils.AppUtils;
 import io.swagger.v3.oas.annotations.Operation;

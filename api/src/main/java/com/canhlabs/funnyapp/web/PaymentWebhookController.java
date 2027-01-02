@@ -1,7 +1,7 @@
 package com.canhlabs.funnyapp.web;
 
 import com.canhlabs.funnyapp.enums.TxSource;
-import com.canhlabs.funnyapp.service.PaymentIngestionService;
+import com.canhlabs.funnyapp.service.payment.PaymentIngestionService;
 import com.canhlabs.funnyapp.service.payment.BankTransfer;
 import com.canhlabs.funnyapp.service.payment.PaymentProvider;
 import com.canhlabs.funnyapp.service.payment.PaymentProviderRegistry;

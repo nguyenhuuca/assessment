@@ -4,7 +4,7 @@ import com.canhlabs.funnyapp.dto.video.ShareRequestDto;
 import com.canhlabs.funnyapp.dto.video.VideoDto;
 import com.canhlabs.funnyapp.dto.webapi.ResultListInfo;
 import com.canhlabs.funnyapp.dto.webapi.ResultObjectInfo;
-import com.canhlabs.funnyapp.service.ShareService;
+import com.canhlabs.funnyapp.service.video.ShareService;
 import com.canhlabs.funnyapp.enums.ResultStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -5,7 +5,7 @@ import com.canhlabs.funnyapp.dto.user.UserDetailDto;
 import com.canhlabs.funnyapp.dto.webapi.ResultObjectInfo;
 import com.canhlabs.funnyapp.enums.ResultStatus;
 import com.canhlabs.funnyapp.enums.UserRole;
-import com.canhlabs.funnyapp.service.AdminAccountService;
+import com.canhlabs.funnyapp.service.admin.AdminAccountService;
 import com.canhlabs.funnyapp.utils.AppUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

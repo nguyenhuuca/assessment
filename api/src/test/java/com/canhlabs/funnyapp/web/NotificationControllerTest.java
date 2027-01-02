@@ -9,7 +9,7 @@ import com.canhlabs.funnyapp.exception.CustomException;
 import com.canhlabs.funnyapp.exception.UnauthorizedException;
 import com.canhlabs.funnyapp.filter.JWTAuthenticationFilter;
 import com.canhlabs.funnyapp.filter.JwtProvider;
-import com.canhlabs.funnyapp.service.NotificationService;
+import com.canhlabs.funnyapp.service.notification.NotificationService;
 import com.canhlabs.funnyapp.service.notification.NotificationStream;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import org.junit.jupiter.api.BeforeEach;

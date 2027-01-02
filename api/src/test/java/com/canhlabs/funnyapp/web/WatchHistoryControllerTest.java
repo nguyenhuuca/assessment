@@ -11,7 +11,7 @@ import com.canhlabs.funnyapp.exception.CustomException;
 import com.canhlabs.funnyapp.exception.UnauthorizedException;
 import com.canhlabs.funnyapp.filter.JWTAuthenticationFilter;
 import com.canhlabs.funnyapp.filter.JwtProvider;
-import com.canhlabs.funnyapp.service.WatchHistoryService;
+import com.canhlabs.funnyapp.service.video.WatchHistoryService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import com.canhlabs.funnyapp.utils.AppUtils;
 import org.junit.jupiter.api.BeforeEach;

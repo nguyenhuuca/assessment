@@ -9,7 +9,7 @@ import com.canhlabs.funnyapp.enums.JobRunResult;
 import com.canhlabs.funnyapp.enums.JobTrigger;
 import com.canhlabs.funnyapp.jobs.lock.ClusterJobLock;
 import com.canhlabs.funnyapp.repo.ScheduledJobRepository;
-import com.canhlabs.funnyapp.service.JobRunService;
+import com.canhlabs.funnyapp.service.job.JobRunService;
 import com.canhlabs.funnyapp.service.notification.NotificationDigestService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

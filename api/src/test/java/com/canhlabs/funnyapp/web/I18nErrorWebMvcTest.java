@@ -7,7 +7,7 @@ import com.canhlabs.funnyapp.config.I18nConfig;
 import com.canhlabs.funnyapp.dto.usersettings.UpdateUserSettingsRequest;
 import com.canhlabs.funnyapp.exception.CustomException;
 import com.canhlabs.funnyapp.filter.JWTAuthenticationFilter;
-import com.canhlabs.funnyapp.service.UserSettingsService;
+import com.canhlabs.funnyapp.service.user.UserSettingsService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletRequest;

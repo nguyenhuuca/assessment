@@ -5,7 +5,7 @@ import com.canhlabs.funnyapp.dto.user.UserDetailDto;
 import com.canhlabs.funnyapp.entity.AiChatUsage;
 import com.canhlabs.funnyapp.exception.CustomException;
 import com.canhlabs.funnyapp.repo.AiChatUsageRepository;
-import com.canhlabs.funnyapp.service.FeatureFlagService;
+import com.canhlabs.funnyapp.service.user.FeatureFlagService;
 import com.canhlabs.funnyapp.utils.AdminRoles;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import org.springframework.beans.factory.annotation.Autowired;

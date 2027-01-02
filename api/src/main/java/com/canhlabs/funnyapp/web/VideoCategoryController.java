@@ -3,7 +3,7 @@ package com.canhlabs.funnyapp.web;
 import com.canhlabs.funnyapp.dto.category.VideoCategoryDto;
 import com.canhlabs.funnyapp.dto.webapi.ResultListInfo;
 import com.canhlabs.funnyapp.enums.ResultStatus;
-import com.canhlabs.funnyapp.service.VideoCategoryService;
+import com.canhlabs.funnyapp.service.video.VideoCategoryService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;

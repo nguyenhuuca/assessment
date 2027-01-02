@@ -20,7 +20,7 @@ import com.canhlabs.funnyapp.exception.OpenAiUpstreamException;
 import com.canhlabs.funnyapp.repo.VideoEmbeddingRepository;
 import com.canhlabs.funnyapp.repo.VideoEmbeddingRepository.NearestRow;
 import com.canhlabs.funnyapp.repo.VideoSourceRepository;
-import com.canhlabs.funnyapp.service.HlsPlaybackService;
+import com.canhlabs.funnyapp.service.video.HlsPlaybackService;
 import com.canhlabs.funnyapp.service.aichat.analytics.AdminAnalyticsTools;
 import com.canhlabs.funnyapp.client.OpenAiClient.ToolCall;
 import com.canhlabs.funnyapp.client.OpenAiClient.ChatMessage;

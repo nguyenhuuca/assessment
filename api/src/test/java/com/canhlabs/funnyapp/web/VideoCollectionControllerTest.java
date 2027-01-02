@@ -13,7 +13,7 @@ import com.canhlabs.funnyapp.exception.CustomException;
 import com.canhlabs.funnyapp.exception.UnauthorizedException;
 import com.canhlabs.funnyapp.filter.JWTAuthenticationFilter;
 import com.canhlabs.funnyapp.filter.JwtProvider;
-import com.canhlabs.funnyapp.service.VideoCollectionService;
+import com.canhlabs.funnyapp.service.collection.VideoCollectionService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -90,7 +90,7 @@ class VideoCollectionControllerTest {
     VideoCollectionService collectionService;
 
     @MockitoBean
-    com.canhlabs.funnyapp.service.CollectionBulkService collectionBulkService;
+    com.canhlabs.funnyapp.service.collection.CollectionBulkService collectionBulkService;
 
     @MockitoBean
     JwtProvider jwtProvider;

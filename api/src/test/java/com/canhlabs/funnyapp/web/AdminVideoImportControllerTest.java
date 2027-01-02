@@ -13,10 +13,10 @@ import com.canhlabs.funnyapp.enums.UserRole;
 import com.canhlabs.funnyapp.exception.CustomException;
 import com.canhlabs.funnyapp.filter.JWTAuthenticationFilter;
 import com.canhlabs.funnyapp.filter.WebSecurityConfig;
-import com.canhlabs.funnyapp.service.FeatureFlagService;
-import com.canhlabs.funnyapp.service.PermissionService;
-import com.canhlabs.funnyapp.service.VideoImportService;
-import com.canhlabs.funnyapp.service.impl.PermissionServiceImpl;
+import com.canhlabs.funnyapp.service.user.FeatureFlagService;
+import com.canhlabs.funnyapp.service.user.PermissionService;
+import com.canhlabs.funnyapp.service.ingest.VideoImportService;
+import com.canhlabs.funnyapp.service.user.PermissionServiceImpl;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletRequest;
@@ -106,7 +106,7 @@ class AdminVideoImportControllerTest {
     @MockitoBean FeatureFlagService featureFlagService;
     @MockitoBean JWTAuthenticationFilter jwtFilter;
     @MockitoBean VideoImportService videoImportService;
-    @MockitoBean com.canhlabs.funnyapp.service.ImportBulkService importBulkService;
+    @MockitoBean com.canhlabs.funnyapp.service.ingest.ImportBulkService importBulkService;
 
     @Autowired MockMvc mockMvc;
 

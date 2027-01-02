@@ -2,7 +2,7 @@ package com.canhlabs.funnyapp.web;
 
 import com.canhlabs.funnyapp.dto.video.VideoDto;
 import com.canhlabs.funnyapp.dto.webapi.ResultListInfo;
-import com.canhlabs.funnyapp.service.YouTubeVideoService;
+import com.canhlabs.funnyapp.service.ingest.YouTubeVideoService;
 import com.canhlabs.funnyapp.enums.ResultStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

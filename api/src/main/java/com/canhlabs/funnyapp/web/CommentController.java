@@ -7,7 +7,7 @@ import com.canhlabs.funnyapp.dto.comment.CreateCommentResponse;
 import com.canhlabs.funnyapp.dto.webapi.ResultListInfo;
 import com.canhlabs.funnyapp.dto.webapi.ResultObjectInfo;
 import com.canhlabs.funnyapp.enums.ResultStatus;
-import com.canhlabs.funnyapp.service.impl.VideoCommentServiceImpl;
+import com.canhlabs.funnyapp.service.video.VideoCommentServiceImpl;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;

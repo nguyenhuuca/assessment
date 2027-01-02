@@ -5,7 +5,7 @@ import com.canhlabs.funnyapp.dto.reaction.ReactionRequest;
 import com.canhlabs.funnyapp.dto.reaction.ReactionSummaryDto;
 import com.canhlabs.funnyapp.dto.webapi.ResultObjectInfo;
 import com.canhlabs.funnyapp.enums.ResultStatus;
-import com.canhlabs.funnyapp.service.VideoReactionService;
+import com.canhlabs.funnyapp.service.video.VideoReactionService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;

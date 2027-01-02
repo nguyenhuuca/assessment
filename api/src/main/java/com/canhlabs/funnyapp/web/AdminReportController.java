@@ -7,7 +7,7 @@ import com.canhlabs.funnyapp.dto.admin.ReportDto;
 import com.canhlabs.funnyapp.dto.webapi.ResultObjectInfo;
 import com.canhlabs.funnyapp.enums.ResultStatus;
 import com.canhlabs.funnyapp.exception.CustomException;
-import com.canhlabs.funnyapp.service.ReportService;
+import com.canhlabs.funnyapp.service.report.ReportService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;

@@ -7,7 +7,7 @@ import com.canhlabs.funnyapp.dto.webapi.ResultObjectInfo;
 import com.canhlabs.funnyapp.enums.NotificationCategory;
 import com.canhlabs.funnyapp.enums.ResultStatus;
 import com.canhlabs.funnyapp.exception.CustomException;
-import com.canhlabs.funnyapp.service.NotificationService;
+import com.canhlabs.funnyapp.service.notification.NotificationService;
 import com.canhlabs.funnyapp.service.notification.NotificationStream;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import com.canhlabs.funnyapp.utils.AppUtils;

@@ -1,6 +1,6 @@
 package com.canhlabs.funnyapp.jobs;
 
-import com.canhlabs.funnyapp.service.DbBackupService;
+import com.canhlabs.funnyapp.service.backup.DbBackupService;
 import com.canhlabs.funnyapp.service.backup.BackupTier;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;

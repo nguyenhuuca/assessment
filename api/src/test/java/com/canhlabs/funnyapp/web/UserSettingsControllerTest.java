@@ -7,7 +7,7 @@ import com.canhlabs.funnyapp.dto.usersettings.DeleteAccountRequest;
 import com.canhlabs.funnyapp.dto.usersettings.UpdateUserSettingsRequest;
 import com.canhlabs.funnyapp.dto.usersettings.UserSettingsDto;
 import com.canhlabs.funnyapp.filter.JWTAuthenticationFilter;
-import com.canhlabs.funnyapp.service.UserSettingsService;
+import com.canhlabs.funnyapp.service.user.UserSettingsService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import tools.jackson.databind.json.JsonMapper;
 import jakarta.servlet.FilterChain;

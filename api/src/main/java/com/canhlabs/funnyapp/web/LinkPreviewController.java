@@ -2,7 +2,7 @@ package com.canhlabs.funnyapp.web;
 
 import com.canhlabs.funnyapp.config.AppProperties;
 import com.canhlabs.funnyapp.dto.video.VideoDto;
-import com.canhlabs.funnyapp.service.StreamVideoService;
+import com.canhlabs.funnyapp.service.video.StreamVideoService;
 import com.canhlabs.funnyapp.utils.AppConstant;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.CacheControl;
